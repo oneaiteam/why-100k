@@ -65,3 +65,15 @@ Les détails et les critères de qualité sont dans [CONTRIBUTING.md](CONTRIBUTI
 - **Three.js** dans `assets/why3d/` : MIT, Copyright © 2010-2025 three.js authors. Voir [assets/why3d/THREE-LICENSE.txt](assets/why3d/THREE-LICENSE.txt).
 
 © One AI Team
+
+## Soutien / Pourboire volontaire
+
+Si vous souhaitez soutenir le travail open source et créatif de One AI Team, vous pouvez envoyer un pourboire volontaire à cette unique adresse EVM :
+
+```
+0x74c55952496A25f3CA3197BE65645007fe28769F
+```
+
+Elle accepte n’importe quel jeton sur n’importe quel réseau compatible EVM (par exemple ETH, USDT, USDC ou tout ERC-20 sur Ethereum, Arbitrum, Optimism, Polygon, Base, BNB Chain, etc.). Merci de ne rien envoyer depuis une chaîne non EVM comme TRON ou Solana.
+
+Les pourboires sont purement volontaires et non remboursables ; ils ne constituent ni un investissement, ni une participation, ni un reçu de don, ni un achat de biens ou de services.

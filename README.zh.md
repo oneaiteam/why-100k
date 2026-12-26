@@ -63,3 +63,15 @@ scripts/validate.mjs        检查每个页面（CI 也会运行）
 - `assets/why3d/` 中的 **Three.js**：MIT，Copyright © 2010-2025 three.js authors，见 [assets/why3d/THREE-LICENSE.txt](assets/why3d/THREE-LICENSE.txt)。
 
 © One AI Team
+
+## 支持 / 自愿打赏
+
+如果你愿意支持 One AI Team 的开源与创作，可以通过这一个 EVM 地址自愿打赏：
+
+```
+0x74c55952496A25f3CA3197BE65645007fe28769F
+```
+
+该地址可接收任意 EVM 兼容网络上的任意代币（例如 Ethereum、Arbitrum、Optimism、Polygon、Base、BNB Chain 等网络上的 ETH、USDT、USDC 或任意 ERC-20 代币）。请勿从 TRON、Solana 等非 EVM 链发送。
+
+打赏完全自愿，且不可退还；它不构成投资、股权、捐赠收据，也不代表购买任何商品或服务。

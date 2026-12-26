@@ -63,3 +63,15 @@ Details and the quality bar are in [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Three.js** in `assets/why3d/`: MIT, Copyright © 2010-2025 three.js authors. See [assets/why3d/THREE-LICENSE.txt](assets/why3d/THREE-LICENSE.txt).
 
 © One AI Team
+
+## Support / Voluntary Tipping
+
+If you would like to support One AI Team's open-source and creative work, you can send a voluntary tip to this single EVM address:
+
+```
+0x74c55952496A25f3CA3197BE65645007fe28769F
+```
+
+It accepts any token on any EVM-compatible network (for example ETH, USDT, USDC, or any ERC-20 on Ethereum, Arbitrum, Optimism, Polygon, Base, BNB Chain, and others). Please do not send from non-EVM chains such as TRON or Solana.
+
+Tips are purely voluntary and non-refundable, and are not an investment, equity, a donation receipt, or a purchase of goods or services.
