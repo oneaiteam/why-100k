@@ -1,8 +1,10 @@
-# Contributing · 贡献指南
+# Contributing · 贡献指南 · Guide de contribution
 
-Thank you for helping kids see science in 3D. This guide is in English, with a Chinese summary at the end.
+Thank you for helping kids see science in 3D. This guide is in English, with a Chinese summary and a French summary at the end.
 
-[简体中文摘要](#中文摘要)
+[中文摘要](#中文摘要) · [Résumé en français](#résumé-en-français)
+
+**Default standard · 默认标准 · Norme par défaut:** every project document and every scene is trilingual (中文 / EN / FR). 本项目的文档和场景默认都是三语（中文 / EN / FR）。 Par défaut, tous les documents et toutes les scènes du projet sont trilingues (中文 / EN / FR).
 
 ## Architecture: one question, one file
 
@@ -120,5 +122,16 @@ No dependencies are needed beyond Node.js 18 or newer. The same check runs on ev
 - **优化**：直接修改对应的 `questions/<id>/index.html`，尽量一个 PR 只改一道题。
 - **质量标准**：讲解适合孩子、科学准确；有真正可操作的 3D 场景和交互控件；适配 360px / 390px 手机宽度；支持 中文 / EN / FR 切换；默认无声，由用户手动开启；页脚显示 `© One AI Team`；不含追踪和外部请求。
 - **校验**：提交前运行 `node scripts/validate.mjs`，每个 PR 也会自动运行同样的检查。
+
+## Résumé en français
+
+- **Norme par défaut** : tous les documents du projet et toutes les scènes sont trilingues (中文 / EN / FR).
+- **Structure** : une question, un fichier, à l'emplacement `questions/<id>/index.html`, où `<id>` est un numéro à six chiffres. La page contient tout le HTML, le CSS, l'explication trilingue et le code de la scène.
+- **Three.js** : chargé par une import map depuis la copie locale `/assets/why3d/three.module.min.js` (Three.js r180), sans aucun CDN externe.
+- **Aperçu local** : à la racine du dépôt, lancez `python3 -m http.server 8000`, puis ouvrez `http://localhost:8000/questions/000101/`.
+- **Nouvelle question** : copiez `templates/question-template.html` vers un nouveau `questions/<id>/index.html`, puis ajoutez l'entrée dans `catalog.json`.
+- **Amélioration** : modifiez directement le `questions/<id>/index.html` concerné, idéalement une question par pull request.
+- **Critères de qualité** : explication adaptée aux enfants et scientifiquement juste ; vraie scène 3D manipulable avec des commandes ; affichage correct en 360 px et 390 px de large ; bascule 中文 / EN / FR ; son coupé par défaut et activé seulement par le visiteur ; `© One AI Team` affiché ; aucun traceur ni requête externe.
+- **Vérification** : lancez `node scripts/validate.mjs` avant d'envoyer. La même vérification tourne automatiquement sur chaque pull request.
 
 © One AI Team

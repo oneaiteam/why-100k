@@ -51,6 +51,23 @@ for (const f of ['assets/why3d/three.module.min.js', 'assets/why3d/three.core.mi
   if (!fs.existsSync(path.join(ROOT, f))) fail(f, 'missing local Three.js runtime file');
 }
 
+// 1b. Trilingual docs (中文 / EN / FR) are the project default.
+const READMES = ['README.md', 'README.zh.md', 'README.fr.md'];
+for (const f of READMES) {
+  const abs = path.join(ROOT, f);
+  if (!fs.existsSync(abs)) { fail(f, 'missing trilingual README'); continue; }
+  const text = read(f);
+  if (text.trim().length === 0) { fail(f, 'file is empty'); continue; }
+  for (const other of READMES) {
+    if (!text.includes('](' + other + ')')) fail(f, `language switcher must link to ${other}`);
+  }
+  if (!text.includes('One AI Team')) fail(f, 'missing "One AI Team" copyright notice');
+}
+if (fs.existsSync(path.join(ROOT, 'CONTRIBUTING.md'))) {
+  const contrib = read('CONTRIBUTING.md');
+  if (!contrib.includes('Résumé en français')) fail('CONTRIBUTING.md', 'missing French summary');
+}
+
 // 2. Question folders.
 const questionsDir = path.join(ROOT, 'questions');
 const questionIds = [];

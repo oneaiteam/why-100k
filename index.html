@@ -16,19 +16,98 @@
     li a:hover { border-color: #ffbe3b; }
     .id { color: #ffbe3b; font-family: ui-monospace, Menlo, monospace; margin-right: 8px; }
     footer { margin-top: 28px; color: #8498c4; }
+    .langs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+    .langs button { appearance: none; border: 1px solid rgba(132,174,255,.35); background: rgba(16,25,52,.72); color: #f4f7ff; border-radius: 999px; padding: 8px 14px; font: inherit; cursor: pointer; }
+    .langs button[aria-pressed="true"] { border-color: #ffbe3b; color: #ffbe3b; }
   </style>
 </head>
 <body>
   <main>
-    <h1>3D 十万个为什么 · 3D 100,000 Whys</h1>
-    <p>本地预览 · Local preview. <a href="https://why.oneaiteam.com/rich/">在线交互精选 · Live showcase</a> · <a href="https://github.com/oneaiteam/why-100k">GitHub</a></p>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+    </div>
+    <h1 id="heading">3D 十万个为什么 · 3D 100,000 Whys</h1>
+    <p id="subtitle"></p>
     <ul id="list"></ul>
     <footer>© One AI Team</footer>
   </main>
   <script>
-    fetch('catalog.json').then((r) => r.json()).then((c) => {
+    const COPY = {
+      zh: {
+        htmlLang: 'zh-CN',
+        title: '3D 十万个为什么 · 3D 100,000 Whys',
+        heading: '3D 十万个为什么 · 3D 100,000 Whys',
+        preview: '本地预览。',
+        showcase: '在线交互精选',
+        github: 'GitHub',
+        listLabel: '精选场景'
+      },
+      en: {
+        htmlLang: 'en',
+        title: '3D 100,000 Whys · 3D 十万个为什么',
+        heading: '3D 100,000 Whys · 3D 十万个为什么',
+        preview: 'Local preview.',
+        showcase: 'Live showcase',
+        github: 'GitHub',
+        listLabel: 'Showcase scenes'
+      },
+      fr: {
+        htmlLang: 'fr',
+        title: '3D 100 000 Pourquoi · 3D 十万个为什么',
+        heading: '3D 100 000 Pourquoi · 3D 十万个为什么',
+        preview: 'Aperçu en local.',
+        showcase: 'Vitrine interactive',
+        github: 'GitHub',
+        listLabel: 'Scènes sélectionnées'
+      }
+    };
+    const TITLES = {
+      '000101': { zh: '为什么行星都绕着太阳转？', en: 'Why do all the planets orbit around the Sun?', fr: 'Pourquoi toutes les planètes tournent-elles autour du Soleil ?' },
+      '000106': { zh: '为什么月亮会绕着地球转？', en: 'Why does the Moon orbit the Earth instead of drifting away?', fr: 'Pourquoi la Lune tourne-t-elle autour de la Terre ?' },
+      '000108': { zh: '为什么小行星都挤在火星和木星之间？', en: 'Why are so many asteroids gathered between Mars and Jupiter?', fr: 'Pourquoi y a-t-il tant d’astéroïdes entre Mars et Jupiter ?' },
+      '000126': { zh: '为什么彗星的轨道常常是又扁又长的？', en: 'Why do comets often follow very long, stretched-out orbits?', fr: 'Pourquoi les comètes ont-elles souvent des orbites très longues et étirées ?' },
+      '000205': { zh: '为什么外太阳系行星大多拥有行星环？', en: 'Why do most outer planets have planetary rings?', fr: 'Pourquoi la plupart des planètes externes ont-elles des anneaux ?' },
+      '000213': { zh: '为什么拉格朗日点能让小天体跟着行星一起稳稳绕转？', en: 'Why do Lagrange points let small bodies co-orbit steadily with planets?', fr: 'Pourquoi les points de Lagrange permettent-ils à de petits corps de tourner avec les planètes ?' },
+      '000245': { zh: '为什么太阳对行星的引力只沿连线方向而不改变角动量？', en: "Why does the Sun's central force act only along the line to a planet and leave angular momentum unchanged?", fr: 'Pourquoi la force centrale du Soleil agit-elle uniquement selon la ligne Soleil-planète et conserve-t-elle le moment cinétique ?' },
+      '000250': { zh: '为什么太阳和行星其实是在绕共同质心旋转？', en: 'Why do the Sun and planets actually orbit around a common center of mass?', fr: 'Pourquoi le Soleil et les planètes tournent-ils autour d’un centre de masse commun ?' },
+      '000261': { zh: '为什么行星绕太阳一圈叫一年？', en: 'Why is one full orbit of a planet around the Sun called a year?', fr: "Pourquoi appelle-t-on une année un tour complet d'une planète autour du Soleil ?" },
+      '000491': { zh: '怎么会金星是倒立着绕太阳转的？', en: 'How is Venus spinning upside down as it orbits the Sun?', fr: 'Comment se fait-il que Vénus tourne la tête en bas autour du Soleil ?' }
+    };
+    let questions = [];
+    let lang = 'zh';
+
+    function apply(next) {
+      lang = COPY[next] ? next : 'zh';
+      const c = COPY[lang];
+      document.documentElement.lang = c.htmlLang;
+      document.title = c.title;
+      document.getElementById('heading').textContent = c.heading;
+      const sub = document.getElementById('subtitle');
+      sub.textContent = '';
+      sub.appendChild(document.createTextNode(c.preview + ' '));
+      const showcase = document.createElement('a');
+      showcase.href = 'https://why.oneaiteam.com/rich/';
+      showcase.textContent = c.showcase;
+      sub.appendChild(showcase);
+      sub.appendChild(document.createTextNode(' · '));
+      const gh = document.createElement('a');
+      gh.href = 'https://github.com/oneaiteam/why-100k';
+      gh.textContent = c.github;
+      sub.appendChild(gh);
+      document.getElementById('list').setAttribute('aria-label', c.listLabel);
+      for (const btn of document.querySelectorAll('.langs button')) {
+        btn.setAttribute('aria-pressed', btn.dataset.lang === lang ? 'true' : 'false');
+      }
+      render();
+      try { localStorage.setItem('why100k.lang', lang); } catch (e) {}
+    }
+
+    function render() {
       const list = document.getElementById('list');
-      for (const q of c.questions || []) {
+      list.textContent = '';
+      for (const q of questions) {
         const li = document.createElement('li');
         const a = document.createElement('a');
         a.href = 'questions/' + q.id + '/';
@@ -36,11 +115,23 @@
         id.className = 'id';
         id.textContent = q.id;
         a.appendChild(id);
-        a.appendChild(document.createTextNode(q.title));
+        const titles = TITLES[q.id];
+        a.appendChild(document.createTextNode((titles && titles[lang]) || q.title));
         li.appendChild(a);
         list.appendChild(li);
       }
-    });
+    }
+
+    for (const btn of document.querySelectorAll('.langs button')) {
+      btn.addEventListener('click', () => apply(btn.dataset.lang));
+    }
+
+    let saved = 'zh';
+    try { saved = localStorage.getItem('why100k.lang') || 'zh'; } catch (e) {}
+    fetch('catalog.json').then((r) => r.json()).then((c) => {
+      questions = c.questions || [];
+      apply(saved);
+    }).catch(() => apply(saved));
   </script>
 </body>
 </html>

@@ -2,9 +2,11 @@
 
 **面向孩子和家长的开源交互式 3D 科学百科。**
 
-[English](README.md) · [在线网站](https://why.oneaiteam.com/) · [交互精选](https://why.oneaiteam.com/rich/)
+[English](README.md) | [中文](README.zh.md) | [Français](README.fr.md) · [在线网站](https://why.oneaiteam.com/) · [交互精选](https://why.oneaiteam.com/rich/)
 
 每一道题都是一个独立的 HTML 页面：用中文 / English / Français 讲清楚一个孩子会问的「为什么」，再配一个可以拖动、滑动、亲手玩的真 3D 场景。不需要构建，不需要打包，不依赖任何外部 CDN。用浏览器打开就能玩。
+
+本项目的文档和场景默认都是三语（中文 / EN / FR）。
 
 ## 在线体验
 

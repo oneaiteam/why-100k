@@ -2,9 +2,11 @@
 
 **An open-source, interactive 3D science encyclopedia for kids and parents.**
 
-[简体中文](README.zh.md) · [Live site](https://why.oneaiteam.com/) · [Interactive showcase](https://why.oneaiteam.com/rich/)
+[English](README.md) | [中文](README.zh.md) | [Français](README.fr.md) · [Live site](https://why.oneaiteam.com/) · [Interactive showcase](https://why.oneaiteam.com/rich/)
 
 Every question is one standalone HTML page: a kid-friendly explanation in 中文 / English / Français, plus a real 3D scene you can drag, slide and play with. No build step, no bundler, no external CDN. Open a file in a browser and it runs.
+
+By default, every project document and every scene is trilingual (中文 / EN / FR).
 
 ## See it live
 

@@ -39,3 +39,14 @@ Three.js in `assets/why3d/` is licensed under the MIT License, Copyright © 2010
 - **教育科普内容**（题目标题、讲解文字、中文 / English / Français 译文及其他学习材料）采用知识共享署名 4.0 国际许可协议（CC BY 4.0），© One AI Team。转载或改编时请署名 **One AI Team**，附上许可链接，并说明是否做过修改。
 
 © One AI Team
+
+---
+
+## Licence du contenu
+
+Ce projet utilise deux licences :
+
+- **Code** (structure HTML, scripts, styles, outils) : [licence MIT](LICENSE), Copyright (c) 2026 One AI Team.
+- **Contenu pédagogique** (titres des questions, explications, traductions en 中文 / English / Français et autres supports d'apprentissage) : licence Creative Commons Attribution 4.0 International (CC BY 4.0), © One AI Team. En cas de partage ou d'adaptation, créditez **One AI Team**, ajoutez un lien vers la licence et indiquez si des modifications ont été faites.
+
+© One AI Team
