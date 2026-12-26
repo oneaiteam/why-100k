@@ -37,8 +37,8 @@ python3 -m http.server 8000
 2. Copy the starter:
 
    ```bash
-   mkdir -p questions/000999
-   cp templates/question-template.html questions/000999/index.html
+   mkdir -p questions/999999
+   cp templates/question-template.html questions/999999/index.html
    ```
 
 3. Replace the placeholder ID, title and explanation. Build a 3D scene where the child can change something and immediately see the result.
@@ -46,10 +46,10 @@ python3 -m http.server 8000
 
    ```json
    {
-     "id": "000999",
+     "id": "999999",
      "title": "为什么……？",
-     "path": "questions/000999/index.html",
-     "live_url": "https://why.oneaiteam.com/q/000999/"
+     "path": "questions/999999/index.html",
+     "live_url": "https://why.oneaiteam.com/q/999999/"
    }
    ```
 
