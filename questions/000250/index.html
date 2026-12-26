@@ -1,0 +1,2790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>为什么太阳和行星其实是在绕共同质心旋转？ | 3D 十万个为什么</title>
+  <meta name="description" content="通过可交互3D天文物理模型探索共同质心（Barycenter）原理：为什么太阳并非静止不动，而是与木星、地球等行星一起围绕共同质心公转？支持中英法三语互动实验。">
+  <script type="importmap">{"imports":{"three":"/assets/why3d/three.module.min.js"}}</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "为什么太阳和行星其实是在绕共同质心旋转？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "因为万有引力是相互的：太阳在吸引行星的同时，行星也以大小相等、方向相反的引力拉着太阳。根据牛顿运动定律，两颗天体会共同围绕系统的质量平衡点——共同质心（Barycenter）做公转运动，并满足 m₁r₁ = m₂r₂。由于太阳质量极大，它的公转轨道非常小，看起来就像在原地微微晃动；而在太阳—木星系统中，共同质心甚至落在了太阳表面之外约 1.07 倍太阳半径处。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-mid: #0a1126;
+      --surface: rgba(13, 21, 44, 0.78);
+      --surface-strong: rgba(16, 26, 54, 0.92);
+      --border: rgba(130, 178, 255, 0.18);
+      --border-glow: rgba(56, 232, 255, 0.42);
+      --text-main: #eef4ff;
+      --text-muted: #9eb2d6;
+      --text-dim: #7388b0;
+      --solar: #ffb238;
+      --solar-soft: rgba(255, 178, 56, 0.18);
+      --cyan: #38e8ff;
+      --cyan-soft: rgba(56, 232, 255, 0.16);
+      --violet: #9a7bff;
+      --emerald: #34e89e;
+      --rose: #ff6b8a;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 18px 46px rgba(2, 6, 18, 0.55);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% -10%, rgba(44, 92, 186, 0.28), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 85% 25%, rgba(255, 152, 48, 0.10), transparent 60%),
+        linear-gradient(180deg, #060a18 0%, #050814 55%, #070d1e 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(6, 10, 24, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-size: 0.98rem;
+      text-decoration: none;
+    }
+    .brand:hover {
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .brand-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff4c2 0%, #ffb238 45%, #d95b16 100%);
+      box-shadow: 0 0 16px rgba(255, 178, 56, 0.65), inset 0 0 6px rgba(255, 255, 255, 0.6);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .brand-orb::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px dashed rgba(56, 232, 255, 0.65);
+    }
+
+    .meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 232, 255, 0.11);
+      border: 1px solid rgba(56, 232, 255, 0.25);
+      color: #a8f4ff;
+      letter-spacing: 0.03em;
+    }
+    .pill-tag.warm {
+      background: rgba(255, 178, 56, 0.12);
+      border-color: rgba(255, 178, 56, 0.28);
+      color: #ffd58a;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(16, 26, 52, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .lang-btn:hover {
+      color: #ffffff;
+    }
+    .lang-btn.active {
+      background: linear-gradient(135deg, #2298d9, #38e8ff);
+      color: #041022;
+      box-shadow: 0 0 14px rgba(56, 232, 255, 0.45);
+    }
+
+    /* Main Container */
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 22px 20px 56px;
+    }
+
+    .hero-header {
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.5rem, 3.2vw, 2.35rem);
+      line-height: 1.24;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      background: linear-gradient(95deg, #ffffff 0%, #d4eeff 52%, #ffd78c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: clamp(0.92rem, 1.4vw, 1.05rem);
+      max-width: 860px;
+    }
+
+    /* 3D Exhibit Stage */
+    .exhibit-shell {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #040712;
+      box-shadow: var(--shadow-card), 0 0 60px rgba(24, 72, 168, 0.16);
+      margin-bottom: 28px;
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      min-height: 440px;
+      max-height: 700px;
+      background: radial-gradient(circle at 50% 48%, #0b1633 0%, #040712 72%);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #scene-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating Telemetry HUD */
+    .hud-panel {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      width: min(295px, calc(100% - 28px));
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 13, 30, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(110, 175, 255, 0.24);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(130, 178, 255, 0.15);
+    }
+
+    .hud-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(52, 232, 158, 0.16);
+      border: 1px solid rgba(52, 232, 158, 0.42);
+      color: #84ffca;
+      white-space: nowrap;
+    }
+    .status-badge.inside {
+      background: rgba(255, 178, 56, 0.16);
+      border-color: rgba(255, 178, 56, 0.45);
+      color: #ffd588;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+    }
+
+    .hud-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .hud-label {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+    .hud-value {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .hud-value.solar {
+      color: #ffd17a;
+    }
+    .hud-value.cyan {
+      color: #79f2ff;
+    }
+
+    .wobble-meter {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(130, 178, 255, 0.14);
+    }
+    .wobble-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .wobble-track {
+      position: relative;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(56, 189, 255, 0.32) 0%, rgba(255, 255, 255, 0.10) 50%, rgba(255, 107, 138, 0.34) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .wobble-center-tick {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .wobble-needle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px #38e8ff;
+      transform: translate(-50%, -50%);
+      transition: background 0.1s ease;
+    }
+
+    /* Legend & Drag Hint Badges */
+    .stage-legend {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(7, 13, 30, 0.66);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(130, 178, 255, 0.2);
+      pointer-events: none;
+      font-size: 0.74rem;
+      color: #d7e6ff;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .swatch-star { background: #ffb238; box-shadow: 0 0 8px #ffb238; }
+    .swatch-planet { background: #4bd8ff; box-shadow: 0 0 8px #4bd8ff; }
+    .swatch-bary {
+      background: #34e89e;
+      box-shadow: 0 0 8px #34e89e;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      width: 9px;
+      height: 9px;
+    }
+    .swatch-force {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      background: #ff7b9c;
+      box-shadow: 0 0 8px #ff7b9c;
+    }
+
+    .drag-hint {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(8, 14, 34, 0.74);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(130, 178, 255, 0.26);
+      color: #cfe2ff;
+      font-size: 0.76rem;
+      pointer-events: none;
+    }
+
+    .scale-note {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 10;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(8, 14, 34, 0.65);
+      border: 1px solid rgba(130, 178, 255, 0.16);
+      color: var(--text-muted);
+      font-size: 0.71rem;
+      pointer-events: none;
+    }
+
+    /* Interactive Control Deck */
+    .control-deck {
+      background: linear-gradient(180deg, rgba(11, 19, 40, 0.96), rgba(8, 14, 30, 0.98));
+      border-top: 1px solid var(--border);
+      padding: 16px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .deck-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .group-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid rgba(130, 178, 255, 0.24);
+      background: rgba(20, 34, 68, 0.68);
+      color: #dbe9ff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .preset-btn:hover {
+      border-color: rgba(56, 232, 255, 0.55);
+      background: rgba(28, 48, 92, 0.85);
+      transform: translateY(-1px);
+    }
+    .preset-btn.active {
+      background: linear-gradient(135deg, rgba(255, 178, 56, 0.25), rgba(56, 232, 255, 0.24));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(56, 232, 255, 0.25);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1px solid rgba(130, 178, 255, 0.28);
+      background: rgba(20, 34, 68, 0.85);
+      color: #eef5ff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .action-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(30, 52, 98, 0.95);
+    }
+    .action-btn.primary {
+      background: linear-gradient(135deg, #1b8fd6, #28c8e8);
+      border-color: transparent;
+      color: #031122;
+    }
+    .action-btn.primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .slider-card {
+      background: rgba(15, 26, 54, 0.65);
+      border: 1px solid rgba(130, 178, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .slider-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #d7e6ff;
+    }
+
+    .slider-readout {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(130, 178, 255, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #38e8ff 55%, #1280b8 100%);
+      border: 2px solid #041022;
+      box-shadow: 0 0 10px rgba(56, 232, 255, 0.75);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #38e8ff;
+      border: 2px solid #041022;
+      box-shadow: 0 0 10px rgba(56, 232, 255, 0.75);
+      cursor: pointer;
+    }
+
+    .toggles-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 26, 54, 0.72);
+      border: 1px solid rgba(130, 178, 255, 0.18);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cfe0ff;
+      user-select: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .toggle-pill:hover {
+      border-color: rgba(56, 232, 255, 0.45);
+    }
+    .toggle-pill input {
+      accent-color: #38e8ff;
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* 4 Layered Science Content Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .info-card {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .info-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--card-accent, #38e8ff), transparent 85%);
+    }
+
+    .card-quick {
+      grid-column: 1 / -1;
+      --card-accent: #ffb238;
+      background: linear-gradient(135deg, rgba(34, 29, 18, 0.74), rgba(13, 21, 44, 0.84));
+      border-color: rgba(255, 178, 56, 0.28);
+    }
+    .card-story { --card-accent: #34e89e; }
+    .card-science { --card-accent: #38e8ff; }
+    .card-try {
+      grid-column: 1 / -1;
+      --card-accent: #9a7bff;
+    }
+
+    .card-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--card-accent);
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .quick-lead {
+      margin: 0;
+      font-size: clamp(1.04rem, 1.6vw, 1.2rem);
+      line-height: 1.72;
+      color: #fff6e5;
+      font-weight: 500;
+    }
+
+    .card-body {
+      margin: 0;
+      color: #d6e3fb;
+      font-size: 0.97rem;
+      line-height: 1.82;
+    }
+    .card-body p {
+      margin: 0 0 12px;
+    }
+    .card-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .formula-strip {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(6, 12, 28, 0.72);
+      border: 1px solid rgba(56, 232, 255, 0.22);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: #9bf3ff;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      align-items: center;
+    }
+
+    .experiments-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .exp-item {
+      background: rgba(8, 14, 34, 0.65);
+      border: 1px solid rgba(154, 123, 255, 0.22);
+      border-radius: 14px;
+      padding: 16px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exp-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(154, 123, 255, 0.22);
+      border: 1px solid rgba(154, 123, 255, 0.45);
+      color: #d7c7ff;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .exp-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .exp-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .exp-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.68;
+      color: #c7d8f7;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: rgba(5, 8, 20, 0.88);
+      padding: 24px 20px;
+      margin-top: 18px;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 1024px) {
+      .sliders-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .experiments-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .page-wrap {
+        padding: 16px 14px 40px;
+      }
+      .stage-viewport {
+        height: 48vh;
+        min-height: 350px;
+      }
+      .stage-legend {
+        display: none;
+      }
+      .hud-panel {
+        width: min(240px, calc(100% - 24px));
+        padding: 10px 12px;
+        top: 10px;
+        left: 10px;
+      }
+      .hud-value {
+        font-size: 0.82rem;
+      }
+      .scale-note {
+        display: none;
+      }
+      .drag-hint {
+        right: 10px;
+        bottom: 10px;
+        font-size: 0.72rem;
+        padding: 5px 10px;
+      }
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .info-card {
+        padding: 20px 18px;
+      }
+      .meta-pills {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span id="ui-brand">3D 十万个为什么</span>
+      </a>
+      <div class="meta-pills">
+        <span class="pill-tag" id="ui-discipline">天文学 · 万有引力</span>
+        <span class="pill-tag warm" id="ui-qid">#000250 · A4 深度探索</span>
+      </div>
+      <div class="lang-switcher" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="zh" aria-pressed="true">中文</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero-header">
+      <h1 class="hero-title" id="ui-question">为什么太阳和行星其实是在绕共同质心旋转？</h1>
+      <p class="hero-subtitle" id="ui-subtitle">拖动质量比、天体间距与轨道偏心率，亲眼观察恒星与行星如何在相互引力牵引下围绕“共同质心”翩翩起舞。</p>
+    </section>
+
+    <section class="exhibit-shell" aria-label="Interactive 3D Barycenter Exhibit">
+      <div class="stage-viewport" id="stage-viewport">
+        <canvas id="scene-canvas"></canvas>
+
+        <!-- Floating Real-Time Telemetry HUD -->
+        <aside class="hud-panel" aria-live="polite">
+          <div class="hud-header">
+            <span class="hud-title" id="hud-title">实时轨道遥测</span>
+            <span class="status-badge" id="hud-status-badge">
+              <span class="status-dot"></span>
+              <span id="hud-status-text">质心在主星外部</span>
+            </span>
+          </div>
+          <div class="hud-grid">
+            <div class="hud-metric">
+              <span class="hud-label" id="hud-lbl-ratio">质量比 m₂ : m₁</span>
+              <span class="hud-value cyan" id="hud-val-ratio">1 : 1,047</span>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-label" id="hud-lbl-r1">主星质心距 r₁</span>
+              <span class="hud-value solar" id="hud-val-r1">1.07 R₁</span>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-label" id="hud-lbl-vratio">公转速率比 v₂/v₁</span>
+              <span class="hud-value" id="hud-val-vratio">1,047×</span>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-label" id="hud-lbl-force">相互引力 F₁₂ = F₂₁</span>
+              <span class="hud-value" id="hud-val-force">1.00× F₀</span>
+            </div>
+          </div>
+          <div class="wobble-meter">
+            <div class="wobble-top">
+              <span id="hud-lbl-wobble">主星视线晃动（蓝移 ↔ 红移）</span>
+              <span id="hud-val-wobble" style="font-family:var(--font-mono);color:#cfe4ff;">0.0%</span>
+            </div>
+            <div class="wobble-track">
+              <div class="wobble-center-tick"></div>
+              <div class="wobble-needle" id="hud-wobble-needle"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Visual Legend -->
+        <div class="stage-legend">
+          <div class="legend-item">
+            <span class="legend-swatch swatch-star"></span>
+            <span id="leg-primary">主星（太阳 / 主体）</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch swatch-planet"></span>
+            <span id="leg-secondary">行星 / 伴星</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch swatch-bary"></span>
+            <span id="leg-bary">共同质心（平衡支点）</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch swatch-force"></span>
+            <span id="leg-force">等大反向万有引力</span>
+          </div>
+        </div>
+
+        <div class="scale-note" id="ui-scale-note">提示：质心与主星表面位置为 1:1 真实比例，超远外轨采用平滑对数缩放以便同屏观察</div>
+        <div class="drag-hint" id="ui-drag-hint">🖱️ 拖动旋转 3D 视角 · 滚轮 / 双指缩放</div>
+      </div>
+
+      <!-- Interactive Control Deck -->
+      <div class="control-deck">
+        <div class="deck-top-row">
+          <div class="preset-group">
+            <span class="group-label" id="ui-presets-label">经典天体预设：</span>
+            <button type="button" class="preset-btn active" data-preset="sun-jupiter" id="preset-sun-jupiter">☀️ 太阳—木星</button>
+            <button type="button" class="preset-btn" data-preset="sun-earth" id="preset-sun-earth">🌍 太阳—地球</button>
+            <button type="button" class="preset-btn" data-preset="pluto-charon" id="preset-pluto-charon">❄️ 冥王星—卡戎</button>
+            <button type="button" class="preset-btn" data-preset="binary-stars" id="preset-binary-stars">✨ 等质量双星</button>
+          </div>
+          <div class="action-group">
+            <button type="button" class="action-btn primary" id="btn-play">⏸ <span id="btn-play-text">暂停</span></button>
+            <button type="button" class="action-btn" id="btn-reset">↺ <span id="btn-reset-text">重置</span></button>
+          </div>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-card">
+            <div class="slider-head">
+              <label class="slider-name" for="slider-mass" id="lbl-mass">伴星质量比 (m₂/m₁)</label>
+              <span class="slider-readout" id="val-mass">0.00095</span>
+            </div>
+            <input type="range" id="slider-mass" min="0" max="1000" step="1" value="451">
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-head">
+              <label class="slider-name" for="slider-sep" id="lbl-sep">天体间距 (D / R₁)</label>
+              <span class="slider-readout" id="val-sep">1,118 R₁</span>
+            </div>
+            <input type="range" id="slider-sep" min="0" max="1000" step="1" value="944">
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-head">
+              <label class="slider-name" for="slider-ecc" id="lbl-ecc">轨道偏心率 (e)</label>
+              <span class="slider-readout" id="val-ecc">0.05</span>
+            </div>
+            <input type="range" id="slider-ecc" min="0" max="0.50" step="0.01" value="0.05">
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-head">
+              <label class="slider-name" for="slider-speed" id="lbl-speed">时间流速</label>
+              <span class="slider-readout" id="val-speed">1.0×</span>
+            </div>
+            <input type="range" id="slider-speed" min="0.2" max="3.0" step="0.1" value="1.0">
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="toggle-pill">
+            <input type="checkbox" id="toggle-forces" checked>
+            <span id="lbl-toggle-forces">引力箭头与平衡杆</span>
+          </label>
+          <label class="toggle-pill">
+            <input type="checkbox" id="toggle-well" checked>
+            <span id="lbl-toggle-well">时空引力势阱网格</span>
+          </label>
+          <label class="toggle-pill">
+            <input type="checkbox" id="toggle-trails" checked>
+            <span id="lbl-toggle-trails">双体轨道与发光尾迹</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Layered Educational Cards -->
+    <section class="cards-grid" aria-label="Science Explanations">
+      <!-- Card 1: Quick Answer -->
+      <article class="info-card card-quick">
+        <div class="card-kicker" id="c1-kicker">⚡ 一句话秒懂</div>
+        <h2 class="card-title" id="c1-title">核心答案</h2>
+        <p class="quick-lead" id="c1-body">引力从来不是“单向牵引”：太阳在拉行星的同时，行星也用大小完全相等的力反拉太阳。因此双方只能共同围绕整个系统的质量平衡点——“共同质心”旋转，只是太阳重得多，画出的圆圈特别小。</p>
+      </article>
+
+      <!-- Card 2: Kid-Friendly Story & Analogy -->
+      <article class="info-card card-story">
+        <div class="card-kicker" id="c2-kicker">🎡 趣味故事与比喻</div>
+        <h2 class="card-title" id="c2-title">小朋友也能懂：溜冰场上的手拉手转圈</h2>
+        <div class="card-body" id="c2-body">
+          <p>想象一下，在光滑的溜冰场上，高大的爸爸和娇小的孩子面对面拉紧双手，一起欢快地转圈圈。你仔细看就会发现，爸爸并不是像一根钉死在冰面上的木桩那样一动不动！孩子被甩出去划出一个又大又快的圆圈，而爸爸的身体也在微微向后仰、脚下踩着一个小圈跟着转。这是因为拉手时的拉力是相互的：爸爸在拉着孩子不飞出去，孩子也在用力拉着爸爸呢。</p>
+          <p>如果把他们俩想象成坐在一块跷跷板的两头，为了让跷跷板保持平衡，支点必须靠在很重很重的爸爸这一边。转圈时，他们真正共同围绕的中心，正是这个“平衡支点”。在宇宙里，太阳就是那位体重超群的“大爸爸”，行星就是轻巧的“小朋友”。太阳和行星被看不见的引力绳牵着，谁也离不开谁，所以太阳其实也在悄悄画着圆圈，只是步伐特别小，看起来像在原地轻轻晃动。</p>
+        </div>
+      </article>
+
+      <!-- Card 3: Deeper Science Mechanism -->
+      <article class="info-card card-science">
+        <div class="card-kicker" id="c3-kicker">🔭 科学原理深挖</div>
+        <h2 class="card-title" id="c3-title">牛顿定律、两体平衡与系外行星猎手</h2>
+        <div class="card-body" id="c3-body">
+          <p>从物理学角度看，这一现象由牛顿万有引力定律与牛顿第二、第三定律共同决定。两颗天体之间的引力大小相等、方向相反（F = G·m₁m₂/d²），但根据加速度公式 a = F/m，相同的引力作用在质量悬殊的天体上，产生的加速度却截然不同：质量巨大的太阳只获得极微小的向心加速度，而较轻的行星则获得巨大的向心加速度。</p>
+          <p>两体系统围绕总动量守恒的“共同质心”做共焦椭圆公转，满足杠杆平衡关系 m₁r₁ = m₂r₂，即主星轨道半径 r₁ = D·m₂/(m₁+m₂)。在太阳—地球系统中，太阳质量约是地球的 33 万倍，质心距离太阳中心仅约 449 公里，深藏于太阳内部；但太阳—木星的质量比约为 1047:1，加上 5.2 天文单位的遥远间距，两者的共同质心竟然落在了太阳表面之外约 1.07 倍太阳半径处！更令人惊叹的是，天文学家正是通过精确捕捉遥远恒星因绕质心公转而产生的周期性“微微晃动”（多普勒视向速度法），成功发现了数百颗看不见的系外行星。</p>
+        </div>
+        <div class="formula-strip">
+          <span>F₁₂ = −F₂₁ = G·m₁m₂ / d²</span>
+          <span>m₁ · r₁ = m₂ · r₂</span>
+          <span>r₁ = D · m₂ / (m₁ + m₂)</span>
+        </div>
+      </article>
+
+      <!-- Card 4: Try It Yourself -->
+      <article class="info-card card-try">
+        <div class="card-kicker" id="c4-kicker">🧪 动手玩一玩</div>
+        <h2 class="card-title" id="c4-title">3 个立刻上手的 3D 小实验</h2>
+        <div class="experiments-list">
+          <div class="exp-item">
+            <div class="exp-head">
+              <span class="exp-num">01</span>
+              <h3 class="exp-title" id="e1-title">把共同质心“拽”出太阳表面</h3>
+            </div>
+            <p class="exp-desc" id="e1-desc">先点击「🌍 太阳—地球」，观察绿色菱形质心深埋在太阳核心内部；再切换「☀️ 太阳—木星」，留意太阳整个球体开始绕着表面外的质心晃动！接着向左拖动「天体间距」滑块，看木星靠近后质心如何重新缩回太阳内部。</p>
+          </div>
+          <div class="exp-item">
+            <div class="exp-head">
+              <span class="exp-num">02</span>
+              <h3 class="exp-title" id="e2-title">打造势均力敌的宇宙双星</h3>
+            </div>
+            <p class="exp-desc" id="e2-desc">先点「❄️ 冥王星—卡戎」，感受这对矮行星在太空中互相起舞；再把「伴星质量比」滑块一路推到最右（或点「✨ 等质量双星」）。观察下方时空引力势阱如何从“一大一小”变成两口完全对称的深井，两颗恒星共享同一条轨道！</p>
+          </div>
+          <div class="exp-item">
+            <div class="exp-head">
+              <span class="exp-num">03</span>
+              <h3 class="exp-title" id="e3-title">见证椭圆轨道上的等大引力脉动</h3>
+            </div>
+            <p class="exp-desc" id="e3-desc">保持「引力箭头与平衡杆」开启，将「轨道偏心率」拉到 0.45。你会看到两条轨道拉伸为共享同一焦点的椭圆：每当两星彼此靠近，它们同时加速，两根相向的粉红引力箭头也同步伸长且始终等长，完美印证牛顿第三定律！</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-links">
+        <a href="/" id="ui-home-link">← 返回《3D 十万个为什么》首页</a>
+      </div>
+      <div id="ui-copyright">© One AI Team · Interactive 3D Science Encyclopedia</div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // 1. TRILINGUAL DICTIONARY (ZH / EN / FR)
+    // =========================================================================
+    const I18N = {
+      zh: {
+        pageTitle: '为什么太阳和行星其实是在绕共同质心旋转？ | 3D 十万个为什么',
+        brand: '3D 十万个为什么',
+        discipline: '天文学 · 万有引力',
+        qid: '#000250 · A4 深度探索',
+        question: '为什么太阳和行星其实是在绕共同质心旋转？',
+        subtitle: '拖动质量比、天体间距与轨道偏心率，亲眼观察恒星与行星如何在相互引力牵引下围绕“共同质心”翩翩起舞。',
+        hudTitle: '实时轨道遥测',
+        statusOutside: '质心在主星外部',
+        statusInside: '质心在主星内部',
+        hudLblRatio: '质量比 m₂ : m₁',
+        hudLblR1: '主星质心距 r₁',
+        hudLblVratio: '公转速率比 v₂/v₁',
+        hudLblForce: '相互引力 F₁₂ = F₂₁',
+        hudLblWobble: '主星视线晃动（蓝移 ↔ 红移）',
+        legPrimary: '主星（太阳 / 主体）',
+        legSecondary: '行星 / 伴星',
+        legBary: '共同质心（平衡支点）',
+        legForce: '等大反向万有引力',
+        scaleNote: '提示：质心与主星表面位置为 1:1 真实比例，超远外轨采用平滑对数缩放以便同屏观察',
+        dragHint: '🖱️ 拖动旋转 3D 视角 · 滚轮 / 双指缩放',
+        presetsLabel: '经典天体预设：',
+        presetSunJupiter: '☀️ 太阳—木星',
+        presetSunEarth: '🌍 太阳—地球',
+        presetPlutoCharon: '❄️ 冥王星—卡戎',
+        presetBinaryStars: '✨ 等质量双星',
+        btnPause: '暂停',
+        btnPlay: '继续',
+        btnReset: '重置',
+        lblMass: '伴星质量比 (m₂/m₁)',
+        lblSep: '天体间距 (D / R₁)',
+        lblEcc: '轨道偏心率 (e)',
+        lblSpeed: '时间流速',
+        lblToggleForces: '引力箭头与平衡杆',
+        lblToggleWell: '时空引力势阱网格',
+        lblToggleTrails: '双体轨道与发光尾迹',
+        c1Kicker: '⚡ 一句话秒懂',
+        c1Title: '核心答案',
+        c1Body: '引力从来不是“单向牵引”：太阳在拉行星的同时，行星也用大小完全相等的力反拉太阳。因此双方只能共同围绕整个系统的质量平衡点——“共同质心”旋转，只是太阳重得多，画出的圆圈特别小。',
+        c2Kicker: '🎡 趣味故事与比喻',
+        c2Title: '小朋友也能懂：溜冰场上的手拉手转圈',
+        c2Body: [
+          '想象一下，在光滑的溜冰场上，高大的爸爸和娇小的孩子面对面拉紧双手，一起欢快地转圈圈。你仔细看就会发现，爸爸并不是像一根钉死在冰面上的木桩那样一动不动！孩子被甩出去划出一个又大又快的圆圈，而爸爸的身体也在微微向后仰、脚下踩着一个小圈跟着转。这是因为拉手时的拉力是相互的：爸爸在拉着孩子不飞出去，孩子也在用力拉着爸爸呢。',
+          '如果把他们俩想象成坐在一块跷跷板的两头，为了让跷跷板保持平衡，支点必须靠在很重很重的爸爸这一边。转圈时，他们真正共同围绕的中心，正是这个“平衡支点”。在宇宙里，太阳就是那位体重超群的“大爸爸”，行星就是轻巧的“小朋友”。太阳和行星被看不见的引力绳牵着，谁也离不开谁，所以太阳其实也在悄悄画着圆圈，只是步伐特别小，看起来像在原地轻轻晃动。'
+        ],
+        c3Kicker: '🔭 科学原理深挖',
+        c3Title: '牛顿定律、两体平衡与系外行星猎手',
+        c3Body: [
+          '从物理学角度看，这一现象由牛顿万有引力定律与牛顿第二、第三定律共同决定。两颗天体之间的引力大小相等、方向相反（F = G·m₁m₂/d²），但根据加速度公式 a = F/m，相同的引力作用在质量悬殊的天体上，产生的加速度却截然不同：质量巨大的太阳只获得极微小的向心加速度，而较轻的行星则获得巨大的向心加速度。',
+          '两体系统围绕总动量守恒的“共同质心”做共焦椭圆公转，满足杠杆平衡关系 m₁r₁ = m₂r₂，即主星轨道半径 r₁ = D·m₂/(m₁+m₂)。在太阳—地球系统中，太阳质量约是地球的 33 万倍，质心距离太阳中心仅约 449 公里，深藏于太阳内部；但太阳—木星的质量比约为 1047:1，加上 5.2 天文单位的遥远间距，两者的共同质心竟然落在了太阳表面之外约 1.07 倍太阳半径处！更令人惊叹的是，天文学家正是通过精确捕捉遥远恒星因绕质心公转而产生的周期性“微微晃动”（多普勒视向速度法），成功发现了数百颗看不见的系外行星。'
+        ],
+        c4Kicker: '🧪 动手玩一玩',
+        c4Title: '3 个立刻上手的 3D 小实验',
+        e1Title: '把共同质心“拽”出太阳表面',
+        e1Desc: '先点击「🌍 太阳—地球」，观察绿色菱形质心深埋在太阳核心内部；再切换「☀️ 太阳—木星」，留意太阳整个球体开始绕着表面外的质心晃动！接着向左拖动「天体间距」滑块，看木星靠近后质心如何重新缩回太阳内部。',
+        e2Title: '打造势均力敌的宇宙双星',
+        e2Desc: '先点「❄️ 冥王星—卡戎」，感受这对矮行星在太空中互相起舞；再把「伴星质量比」滑块一路推到最右（或点「✨ 等质量双星」）。观察下方时空引力势阱如何从“一大一小”变成两口完全对称的深井，两颗恒星共享同一条轨道！',
+        e3Title: '见证椭圆轨道上的等大引力脉动',
+        e3Desc: '保持「引力箭头与平衡杆」开启，将「轨道偏心率」拉到 0.45。你会看到两条轨道拉伸为共享同一焦点的椭圆：每当两星彼此靠近，它们同时加速，两根相向的粉红引力箭头也同步伸长且始终等长，完美印证牛顿第三定律！',
+        homeLink: '← 返回《3D 十万个为什么》首页',
+        copyright: '© One AI Team · 3D 十万个为什么互动科学馆'
+      },
+      en: {
+        pageTitle: 'Why Do the Sun and Planets Orbit a Common Center of Mass? | 3D 100k Why',
+        brand: '3D 100k Why',
+        discipline: 'Astronomy · Gravity',
+        qid: '#000250 · Age 13+ Deep Dive',
+        question: 'Why do the Sun and planets actually orbit around a common center of mass?',
+        subtitle: 'Adjust mass ratio, separation, and orbital eccentricity to watch how mutual gravity pulls both star and planet around their shared barycenter.',
+        hudTitle: 'Live Orbital Telemetry',
+        statusOutside: 'Barycenter Outside Primary',
+        statusInside: 'Barycenter Inside Primary',
+        hudLblRatio: 'Mass Ratio m₂ : m₁',
+        hudLblR1: 'Primary Offset r₁',
+        hudLblVratio: 'Speed Ratio v₂ / v₁',
+        hudLblForce: 'Mutual Force F₁₂ = F₂₁',
+        hudLblWobble: 'Star Radial Wobble (Blue ↔ Red)',
+        legPrimary: 'Primary (Sun / Main Body)',
+        legSecondary: 'Planet / Companion',
+        legBary: 'Barycenter (Balance Point)',
+        legForce: 'Equal & Opposite Gravity',
+        scaleNote: 'Note: Barycenter vs. primary surface is 1:1 true scale; distant outer orbits use smooth log scaling to stay in frame.',
+        dragHint: '🖱️ Drag to orbit 3D view · Scroll / Pinch to zoom',
+        presetsLabel: 'Cosmic Presets:',
+        presetSunJupiter: '☀️ Sun–Jupiter',
+        presetSunEarth: '🌍 Sun–Earth',
+        presetPlutoCharon: '❄️ Pluto–Charon',
+        presetBinaryStars: '✨ Binary Stars',
+        btnPause: 'Pause',
+        btnPlay: 'Play',
+        btnReset: 'Reset',
+        lblMass: 'Companion Mass Ratio (m₂/m₁)',
+        lblSep: 'Separation (D / R₁)',
+        lblEcc: 'Orbital Eccentricity (e)',
+        lblSpeed: 'Time Speed',
+        lblToggleForces: 'Force Vectors & Lever Bar',
+        lblToggleWell: 'Spacetime Gravity Well',
+        lblToggleTrails: 'Orbits & Luminous Trails',
+        c1Kicker: '⚡ Quick Answer',
+        c1Title: 'The Core Idea',
+        c1Body: 'Gravity is never a one-way pull: while the Sun tugs on a planet, the planet tugs back on the Sun with an exactly equal force. Because both bodies pull each other, they orbit a shared balance point called the barycenter—the Sun is simply so massive that its circle is tiny.',
+        c2Kicker: '🎡 Kid-Friendly Story & Analogy',
+        c2Title: 'Holding Hands on an Ice Rink',
+        c2Body: [
+          'Picture a tall dad and a little kid holding hands face-to-face on a slippery ice rink and spinning around in joy. Watch closely: Dad does not stay frozen in place like a wooden pole bolted to the ice! While the child whips around in a wide, speedy circle, Dad leans slightly back and traces a small circle of his own. That happens because the pull between their hands goes both ways—Dad pulls the child inward, and the child pulls Dad right back.',
+          'Now imagine putting the two of them on opposite ends of a seesaw. To balance them, the fulcrum has to sit right next to the much heavier dad. When they spin, that exact balance point is the true hub they both circle around. In space, the Sun is that super-heavy dad and a planet is the light little kid. Bound by an invisible rope of gravity, neither stays completely still—the Sun quietly orbits in a tiny loop that looks like a gentle wobble.'
+        ],
+        c3Kicker: '🔭 Deeper Science Mechanism',
+        c3Title: 'Newton’s Laws, Two-Body Balance & Exoplanet Hunting',
+        c3Body: [
+          'In physics, barycentric motion follows directly from Newton’s Law of Universal Gravitation together with his Second and Third Laws. Two bodies attract each other with equal and opposite gravitational forces (F = G·m₁m₂/d²). Yet according to a = F/m, applying the exact same force to vastly different masses yields vastly different accelerations: the colossal Sun experiences only a tiny centripetal acceleration, while a much lighter planet whips into a sweeping orbit.',
+          'Conserving total momentum, both bodies trace confocal ellipses around their common center of mass (barycenter), obeying the lever balance m₁r₁ = m₂r₂, which gives r₁ = D·m₂/(m₁+m₂). For the Sun–Earth pair (mass ratio ~1:333,000), the barycenter lies just ~449 km from the Sun’s center, deep inside its 696,000 km radius. For Sun–Jupiter (~1:1,047), however, Jupiter’s huge 5.2 AU distance places the barycenter at ~1.07 solar radii—actually outside the Sun’s surface! Astronomers exploit this exact stellar wobble via periodic Doppler shifts in starlight (the radial-velocity method) to discover hundreds of hidden exoplanets.'
+        ],
+        c4Kicker: '🧪 Try It Yourself',
+        c4Title: '3 Hands-On 3D Mini-Experiments',
+        e1Title: 'Pull the Barycenter Outside the Sun',
+        e1Desc: 'Click “🌍 Sun–Earth” and spot the glowing green barycenter buried deep inside the Sun. Now switch to “☀️ Sun–Jupiter” to watch the entire Sun swing around a point just outside its surface! Then slide “Separation” down and see the barycenter slip back inside.',
+        e2Title: 'Forge Equal Twin Stars',
+        e2Desc: 'Try “❄️ Pluto–Charon” to see two icy worlds dancing around empty space, then slide “Companion Mass Ratio” all the way right (or click “✨ Binary Stars”). Watch the Gravity Well reshape into two identical funnels as both stars share one perfectly symmetric orbit.',
+        e3Title: 'Watch Equal Gravity Pulse on an Ellipse',
+        e3Desc: 'Keep “Force Vectors & Lever Bar” enabled and drag “Orbital Eccentricity” to 0.45. Both orbits stretch into confocal ellipses sharing the barycenter focus. As the bodies swoop closest together, both speed up in sync and the opposing pink force arrows grow identically—Newton’s Third Law in action!',
+        homeLink: '← Back to 3D 100k Why Home',
+        copyright: '© One AI Team · Interactive 3D Science Encyclopedia'
+      },
+      fr: {
+        pageTitle: 'Pourquoi le Soleil et les planètes tournent-ils autour d’un centre de masse commun ? | 3D 100k Why',
+        brand: '3D 100 000 Pourquoi',
+        discipline: 'Astronomie · Gravitation',
+        qid: '#000250 · Niveau 13+ Approfondi',
+        question: 'Pourquoi le Soleil et les planètes tournent-ils en réalité autour d\'un centre de masse commun ?',
+        subtitle: 'Modifiez le rapport de masse, la distance et l\'excentricité pour observer comment l\'attraction mutuelle fait danser étoile et planète autour de leur barycentre.',
+        hudTitle: 'Télémétrie Orbitale en Direct',
+        statusOutside: 'Barycentre hors de l\'astre',
+        statusInside: 'Barycentre dans l\'astre',
+        hudLblRatio: 'Rapport m₂ : m₁',
+        hudLblR1: 'Rayon primaire r₁',
+        hudLblVratio: 'Rapport vitesses v₂/v₁',
+        hudLblForce: 'Force mutuelle F₁₂ = F₂₁',
+        hudLblWobble: 'Oscillation radiale (Bleu ↔ Rouge)',
+        legPrimary: 'Astre principal (Soleil)',
+        legSecondary: 'Planète / Compagnon',
+        legBary: 'Barycentre (Point d\'équilibre)',
+        legForce: 'Gravité égale et opposée',
+        scaleNote: 'Note : La position du barycentre face à la surface est à l\'échelle 1:1 ; les grandes orbites sont compressées en échelle logarithmique.',
+        dragHint: '🖱️ Glisser pour pivoter en 3D · Molette / Pincer pour zoomer',
+        presetsLabel: 'Systèmes célèbres :',
+        presetSunJupiter: '☀️ Soleil–Jupiter',
+        presetSunEarth: '🌍 Soleil–Terre',
+        presetPlutoCharon: '❄️ Pluton–Charon',
+        presetBinaryStars: '✨ Étoiles binaires',
+        btnPause: 'Pause',
+        btnPlay: 'Lire',
+        btnReset: 'Réinitialiser',
+        lblMass: 'Rapport de masse (m₂/m₁)',
+        lblSep: 'Distance (D / R₁)',
+        lblEcc: 'Excentricité orbitale (e)',
+        lblSpeed: 'Vitesse du temps',
+        lblToggleForces: 'Vecteurs de force et levier',
+        lblToggleWell: 'Puits gravitationnel 3D',
+        lblToggleTrails: 'Orbites et traînées lumineuses',
+        c1Kicker: '⚡ En un clin d’œil',
+        c1Title: 'La réponse essentielle',
+        c1Body: 'La gravité n’est jamais à sens unique : pendant que le Soleil attire une planète, la planète tire sur le Soleil avec une force exactement égale. Les deux astres tournent donc autour d’un point d’équilibre commun appelé barycentre — le Soleil étant immense, son cercle est juste minuscule.',
+        c2Kicker: '🎡 L’histoire pour comprendre',
+        c2Title: 'Tourner main dans la main sur une patinoire',
+        c2Body: [
+          'Imagine un grand papa et un tout petit enfant qui se tiennent par les mains sur une patinoire bien lisse et tournent ensemble en riant. Regarde bien : le papa ne reste pas planté sur place comme un poteau figé dans la glace ! L’enfant décrit un grand cercle rapide, tandis que le papa se penche légèrement en arrière et trace lui aussi un petit rond sous ses patins. Pourquoi ? Parce que la traction dans leurs bras est mutuelle : le papa retient l’enfant, mais l’enfant tire tout autant sur le papa.',
+          'Imagine maintenant qu’on les installe aux deux bouts d’une balançoire à bascule. Pour qu’elle reste en équilibre, le pivot doit être placé tout près du papa, bien plus lourd. En tournant, c’est exactement autour de ce point d’équilibre qu’ils pivotent ensemble. Dans l’espace, le Soleil est ce papa géant et la planète est le petit enfant. Reliés par le fil invisible de la gravité, ils tournent tous deux autour du même pivot, mais le Soleil fait de si petits pas qu’il semble à peine vaciller.'
+        ],
+        c3Kicker: '🔭 Le mécanisme scientifique',
+        c3Title: 'Lois de Newton, équilibre à deux corps et exoplanètes',
+        c3Body: [
+          'En astrophysique, ce mouvement découle directement de la loi universelle de la gravitation et des deuxième et troisième lois de Newton. Deux astres s’attirent avec des forces égales et opposées (F = G·m₁m₂/d²). Or, selon a = F/m, une même force appliquée à des masses très différentes produit des accélérations très différentes : le Soleil, massif, subit une accélération centripète infime, alors que la planète, bien plus légère, parcourt une immense orbite.',
+          'Par conservation de la quantité de mouvement, les deux astres suivent des ellipses confocales autour de leur centre de masse commun (barycentre), vérifiant l’équilibre m₁r₁ = m₂r₂, soit r₁ = D·m₂/(m₁+m₂). Pour le couple Soleil–Terre (rapport ~1:333 000), le barycentre se trouve à seulement ~449 km du centre du Soleil, profondément à l’intérieur. Mais pour Soleil–Jupiter (~1:1 047), la grande distance de 5,2 UA place le barycentre à ~1,07 rayon solaire — juste hors de la surface du Soleil ! Les astronomes détectent justement cette minuscule oscillation des étoiles lointaines par effet Doppler (méthode des vitesses radiales) pour découvrir des centaines d’exoplanètes.'
+        ],
+        c4Kicker: '🧪 À toi de jouer',
+        c4Title: '3 mini-expériences 3D à tester',
+        e1Title: 'Faire sortir le barycentre du Soleil',
+        e1Desc: 'Clique sur « 🌍 Soleil–Terre » pour voir le barycentre vert enfoui au cœur du Soleil, puis passe à « ☀️ Soleil–Jupiter » : tout le Soleil se met à tourner autour d’un point hors de sa surface ! Réduis ensuite le curseur « Distance » pour le voir rentrer dans l’étoile.',
+        e2Title: 'Créer des étoiles jumelles équilibrées',
+        e2Desc: 'Essaie « ❄️ Pluton–Charon » pour observer leur valse dans le vide, puis pousse le « Rapport de masse » au maximum (ou clique sur « ✨ Étoiles binaires »). Regarde le puits gravitationnel devenir parfaitement symétrique avec deux orbites identiques.',
+        e3Title: 'Observer la gravité pulser sur une ellipse',
+        e3Desc: 'Garde « Vecteurs de force et levier » activé et monte l’« Excentricité orbitale » à 0,45. Les deux ellipses partagent le même foyer : à l’approche minimale, les deux astres accélèrent ensemble et les deux flèches roses s’allongent exactement pareil !',
+        homeLink: '← Retour à l’accueil 3D 100 000 Pourquoi',
+        copyright: '© One AI Team · Encyclopédie Scientifique 3D Interactive'
+      }
+    };
+
+    let currentLang = 'zh';
+
+    // =========================================================================
+    // 2. PRESETS & PHYSICAL SIMULATION STATE
+    // =========================================================================
+    const PRESETS = {
+      'sun-jupiter': {
+        q: 1 / 1047.35,      // Jupiter / Sun mass ratio
+        sepR1: 1118,         // 5.20 AU / R_sun
+        ecc: 0.05,
+        primaryType: 'sun',
+        secondaryType: 'jupiter',
+        camTheta: 0.62,
+        camPhi: 1.02,
+        camRadius: 27.5
+      },
+      'sun-earth': {
+        q: 1 / 332946,       // Earth / Sun mass ratio
+        sepR1: 215,          // 1.00 AU / R_sun
+        ecc: 0.02,
+        primaryType: 'sun',
+        secondaryType: 'earth',
+        camTheta: 0.58,
+        camPhi: 1.04,
+        camRadius: 23.0
+      },
+      'pluto-charon': {
+        q: 0.1218,           // Charon / Pluto mass ratio
+        sepR1: 16.5,         // 19,591 km / 1,188 km
+        ecc: 0.00,
+        primaryType: 'pluto',
+        secondaryType: 'charon',
+        camTheta: 0.72,
+        camPhi: 0.96,
+        camRadius: 17.5
+      },
+      'binary-stars': {
+        q: 1.0,              // Equal binary stars
+        sepR1: 12.0,
+        ecc: 0.25,
+        primaryType: 'sun',
+        secondaryType: 'bluestar',
+        camTheta: 0.68,
+        camPhi: 0.98,
+        camRadius: 19.5
+      }
+    };
+
+    const LOG_Q_MIN = Math.log10(1 / 332946); // ~ -5.52237
+    const LOG_Q_MAX = 0.0;                    // 1.0
+    const LOG_SEP_MIN = Math.log10(8);
+    const LOG_SEP_MAX = Math.log10(1500);
+
+    function sliderToQ(val) {
+      const t = val / 1000;
+      return Math.pow(10, LOG_Q_MIN + t * (LOG_Q_MAX - LOG_Q_MIN));
+    }
+    function qToSlider(q) {
+      const clamped = Math.max(Math.pow(10, LOG_Q_MIN), Math.min(1, q));
+      const t = (Math.log10(clamped) - LOG_Q_MIN) / (LOG_Q_MAX - LOG_Q_MIN);
+      return Math.round(t * 1000);
+    }
+    function sliderToSep(val) {
+      const t = val / 1000;
+      return Math.pow(10, LOG_SEP_MIN + t * (LOG_SEP_MAX - LOG_SEP_MIN));
+    }
+    function sepToSlider(sep) {
+      const clamped = Math.max(8, Math.min(1500, sep));
+      const t = (Math.log10(clamped) - LOG_SEP_MIN) / (LOG_SEP_MAX - LOG_SEP_MIN);
+      return Math.round(t * 1000);
+    }
+
+    const sim = {
+      presetKey: 'sun-jupiter',
+      q: PRESETS['sun-jupiter'].q,
+      sepR1: PRESETS['sun-jupiter'].sepR1,
+      ecc: PRESETS['sun-jupiter'].ecc,
+      speed: 1.0,
+      playing: true,
+      showForces: true,
+      showWell: true,
+      showTrails: true,
+      primaryType: 'sun',
+      secondaryType: 'jupiter',
+      meanAnomaly: 0.55,
+      r1Phys: 0,
+      r2Phys: 0,
+      r1Vis: 0,
+      r2Vis: 0,
+      primaryRadiusVis: 1.55,
+      secondaryRadiusVis: 0.62
+    };
+
+    // Smooth C1 distance mapper: 1:1 exact up to 1.4 R1 so inside/outside surface is 100% accurate!
+    function mapDistR1ToUnits(xInR1, r1VisUnit) {
+      const linearCap = 1.4;
+      const logScale = 1.45;
+      const mapped = xInR1 <= linearCap
+        ? xInR1
+        : linearCap + logScale * Math.log1p((xInR1 - linearCap) / logScale);
+      return mapped * r1VisUnit;
+    }
+
+    // =========================================================================
+    // 3. PROCEDURAL CANVAS TEXTURES (NO EXTERNAL IMAGES)
+    // =========================================================================
+    function createStarTexture(isBlue) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      if (isBlue) {
+        grad.addColorStop(0, '#78c4ff');
+        grad.addColorStop(0.5, '#d6f0ff');
+        grad.addColorStop(1, '#6bb8ff');
+      } else {
+        grad.addColorStop(0, '#e86814');
+        grad.addColorStop(0.5, '#ffb838');
+        grad.addColorStop(1, '#de5d12');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Convective plasma cells
+      for (let i = 0; i < 900; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 256;
+        const r = 2 + Math.random() * 14;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        if (isBlue) {
+          const bright = Math.random() > 0.35;
+          g.addColorStop(0, bright ? 'rgba(255,255,255,0.45)' : 'rgba(60,145,255,0.35)');
+          g.addColorStop(1, 'rgba(100,180,255,0)');
+        } else {
+          const bright = Math.random() > 0.38;
+          g.addColorStop(0, bright ? 'rgba(255,244,175,0.48)' : 'rgba(196,62,10,0.32)');
+          g.addColorStop(1, 'rgba(255,150,40,0)');
+        }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Sunspots / magnetic active regions
+      if (!isBlue) {
+        for (let i = 0; i < 14; i++) {
+          const x = Math.random() * 512;
+          const y = 55 + Math.random() * 146;
+          const r = 3 + Math.random() * 6;
+          ctx.fillStyle = 'rgba(115, 28, 4, 0.55)';
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(60, 12, 0, 0.72)';
+          ctx.beginPath();
+          ctx.arc(x, y, r * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      return tex;
+    }
+
+    function createJupiterTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      const bands = [
+        [0.00, '#7c6b5a'], [0.10, '#c6ab8e'], [0.18, '#a46b47'],
+        [0.26, '#e5d4bc'], [0.34, '#c27b48'], [0.42, '#f0e2cb'],
+        [0.50, '#d28f5b'], [0.58, '#eddac0'], [0.67, '#b5633a'],
+        [0.76, '#dfc9ae'], [0.85, '#9d6e4c'], [0.93, '#c8b298'],
+        [1.00, '#756352']
+      ];
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      bands.forEach(([stop, col]) => grad.addColorStop(stop, col));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Subtle wavy turbulent shear bands
+      for (let i = 0; i < 48; i++) {
+        const y = Math.random() * 256;
+        const h = 2 + Math.random() * 6;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,244,225,0.14)' : 'rgba(128,58,28,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        for (let x = 0; x <= 512; x += 32) {
+          ctx.lineTo(x, y + Math.sin(x * 0.04 + i) * 3.2);
+        }
+        ctx.lineTo(512, y + h);
+        ctx.lineTo(0, y + h);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Great Red Spot
+      ctx.save();
+      ctx.translate(310, 166);
+      ctx.scale(1.6, 1.0);
+      const grs = ctx.createRadialGradient(0, 0, 2, 0, 0, 18);
+      grs.addColorStop(0, '#c74224');
+      grs.addColorStop(0.55, '#db653c');
+      grs.addColorStop(0.85, '#ebac88');
+      grs.addColorStop(1, 'rgba(235,172,136,0)');
+      ctx.fillStyle = grs;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createEarthTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      const ocean = ctx.createLinearGradient(0, 0, 0, 256);
+      ocean.addColorStop(0, '#dff2ff');
+      ocean.addColorStop(0.11, '#12539e');
+      ocean.addColorStop(0.5, '#0b3c7d');
+      ocean.addColorStop(0.89, '#12539e');
+      ocean.addColorStop(1, '#dff2ff');
+      ctx.fillStyle = ocean;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Stylized landmasses
+      const blobs = [
+        [110, 92, 46, 26, '#3b945e'], [145, 145, 28, 38, '#4ba366'],
+        [275, 86, 54, 28, '#55a665'], [290, 138, 34, 34, '#c4a668'],
+        [375, 102, 58, 34, '#44995c'], [420, 170, 26, 18, '#c9935b']
+      ];
+      blobs.forEach(([x, y, rx, ry, col]) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Soft swirling cloud wisps
+      for (let i = 0; i < 120; i++) {
+        const x = Math.random() * 512;
+        const y = 26 + Math.random() * 204;
+        const rx = 10 + Math.random() * 34;
+        const ry = 2 + Math.random() * 6;
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, (Math.random() - 0.5) * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createPlutoTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#d8ccb8');
+      g.addColorStop(0.45, '#b69074');
+      g.addColorStop(0.62, '#7d503d');
+      g.addColorStop(1, '#c8b9a5');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 256);
+
+      for (let i = 0; i < 160; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 256;
+        const r = 3 + Math.random() * 16;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(240,226,205,0.16)' : 'rgba(92,52,36,0.18)';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Bright nitrogen-ice heart (Tombaugh Regio)
+      ctx.fillStyle = 'rgba(246, 238, 224, 0.85)';
+      ctx.beginPath();
+      ctx.ellipse(250, 122, 26, 30, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(282, 124, 24, 26, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createCharonTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#8d5748'); // Mordor Macula reddish north pole
+      g.addColorStop(0.22, '#9fa5b0');
+      g.addColorStop(0.75, '#868d99');
+      g.addColorStop(1, '#a9b0ba');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 256);
+
+      for (let i = 0; i < 190; i++) {
+        const x = Math.random() * 512;
+        const y = 30 + Math.random() * 200;
+        const r = 2 + Math.random() * 10;
+        ctx.strokeStyle = 'rgba(225,232,244,0.22)';
+        ctx.fillStyle = 'rgba(65,72,84,0.24)';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createGlowTexture(innerRGBA, midRGBA, outerRGBA) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+      g.addColorStop(0.0, innerRGBA);
+      g.addColorStop(0.28, midRGBA);
+      g.addColorStop(0.65, outerRGBA);
+      g.addColorStop(1.0, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // =========================================================================
+    // 4. THREE.JS SCENE SETUP
+    // =========================================================================
+    const viewportEl = document.getElementById('stage-viewport');
+    const canvas = document.getElementById('scene-canvas');
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x040712);
+
+    const camera = new THREE.PerspectiveCamera(44, 16 / 10, 0.1, 450);
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0x9bc4ff, 0x162244, 0.55);
+    scene.add(hemiLight);
+
+    const ambientLight = new THREE.AmbientLight(0x6c88c4, 0.35);
+    scene.add(ambientLight);
+
+    // Distant key directional light (brightens non-star presets like Pluto-Charon)
+    const dirLight = new THREE.DirectionalLight(0xeef6ff, 0.85);
+    dirLight.position.set(22, 18, 14);
+    scene.add(dirLight);
+
+    // Star's own light illuminating the planet
+    const primaryPointLight = new THREE.PointLight(0xffcf88, 3.6, 120, 0.6);
+    scene.add(primaryPointLight);
+
+    // Secondary star light (enabled for Binary Stars preset)
+    const secondaryPointLight = new THREE.PointLight(0x88ccff, 0.0, 120, 0.6);
+    scene.add(secondaryPointLight);
+
+    // Procedural Textures Cache
+    const textures = {
+      sun: createStarTexture(false),
+      bluestar: createStarTexture(true),
+      jupiter: createJupiterTexture(),
+      earth: createEarthTexture(),
+      pluto: createPlutoTexture(),
+      charon: createCharonTexture(),
+      glowGold: createGlowTexture('rgba(255,248,215,0.95)', 'rgba(255,176,58,0.52)', 'rgba(255,102,22,0.12)'),
+      glowBlue: createGlowTexture('rgba(235,248,255,0.95)', 'rgba(92,190,255,0.52)', 'rgba(40,120,255,0.12)'),
+      glowCyan: createGlowTexture('rgba(220,255,248,0.95)', 'rgba(52,232,158,0.45)', 'rgba(56,232,255,0.08)')
+    };
+
+    // Deep Cosmos Multi-Layered Starfield
+    function createStarfield() {
+      const count = 1800;
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const palette = [
+        new THREE.Color(0xffffff),
+        new THREE.Color(0xc9e2ff),
+        new THREE.Color(0xffe7c2),
+        new THREE.Color(0x98c4ff)
+      ];
+
+      for (let i = 0; i < count; i++) {
+        const r = 75 + Math.random() * 145;
+        const theta = Math.random() * Math.PI * 2;
+        const u = Math.random() * 2 - 1;
+        const s = Math.sqrt(1 - u * u);
+        positions[i * 3] = r * s * Math.cos(theta);
+        positions[i * 3 + 1] = r * u;
+        positions[i * 3 + 2] = r * s * Math.sin(theta);
+
+        const col = palette[Math.floor(Math.random() * palette.length)];
+        const dim = 0.45 + Math.random() * 0.55;
+        colors[i * 3] = col.r * dim;
+        colors[i * 3 + 1] = col.g * dim;
+        colors[i * 3 + 2] = col.b * dim;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      const mat = new THREE.PointsMaterial({
+        size: 0.65,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.85,
+        depthWrite: false
+      });
+      return new THREE.Points(geo, mat);
+    }
+    const starfield = createStarfield();
+    scene.add(starfield);
+
+    // Subtle Orbital Reference Polar Rings (centered on the Barycenter!)
+    const refGroup = new THREE.Group();
+    const polarRings = [4, 8, 12, 16];
+    polarRings.forEach((rad) => {
+      const pts = [];
+      for (let i = 0; i <= 96; i++) {
+        const a = (i / 96) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * rad, -0.02, Math.sin(a) * rad));
+      }
+      const g = new THREE.BufferGeometry().setFromPoints(pts);
+      const m = new THREE.LineBasicMaterial({
+        color: 0x3b6cb8,
+        transparent: true,
+        opacity: 0.14
+      });
+      refGroup.add(new THREE.Line(g, m));
+    });
+    scene.add(refGroup);
+
+    // =========================================================================
+    // 5. BARYCENTER BEACON ("共同质心") — ALWAYS VISIBLE EVEN INSIDE THE SUN
+    // =========================================================================
+    const baryGroup = new THREE.Group();
+
+    // Vertical sighting beam through (0, 0, 0)
+    const axisGeo = new THREE.CylinderGeometry(0.022, 0.022, 7.6, 12);
+    const axisMat = new THREE.MeshBasicMaterial({
+      color: 0x34e89e,
+      transparent: true,
+      opacity: 0.55
+    });
+    const baryAxis = new THREE.Mesh(axisGeo, axisMat);
+    baryAxis.position.y = 0.2;
+    baryGroup.add(baryAxis);
+
+    // Core glowing diamond (X-ray visible even when inside primary body!)
+    const baryCoreGeo = new THREE.OctahedronGeometry(0.24, 0);
+    const baryCoreMat = new THREE.MeshBasicMaterial({
+      color: 0x52ffb8,
+      transparent: true,
+      opacity: 0.96,
+      depthTest: false
+    });
+    const baryCore = new THREE.Mesh(baryCoreGeo, baryCoreMat);
+    baryCore.renderOrder = 20;
+    baryGroup.add(baryCore);
+
+    // Crisp horizontal crosshair ring on orbital plane (X-ray visible)
+    const baryRingGeo = new THREE.RingGeometry(0.42, 0.52, 48);
+    const baryRingMat = new THREE.MeshBasicMaterial({
+      color: 0x34e89e,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.85,
+      depthTest: false
+    });
+    const baryRing = new THREE.Mesh(baryRingGeo, baryRingMat);
+    baryRing.rotation.x = -Math.PI / 2;
+    baryRing.renderOrder = 19;
+    baryGroup.add(baryRing);
+
+    // Crosshair ticks around the barycenter ring
+    const crossPts = [
+      new THREE.Vector3(-0.95, 0, 0), new THREE.Vector3(-0.32, 0, 0),
+      new THREE.Vector3(0.32, 0, 0), new THREE.Vector3(0.95, 0, 0),
+      new THREE.Vector3(0, 0, -0.95), new THREE.Vector3(0, 0, -0.32),
+      new THREE.Vector3(0, 0, 0.32), new THREE.Vector3(0, 0, 0.95)
+    ];
+    const crossGeo = new THREE.BufferGeometry().setFromPoints(crossPts);
+    const crossMat = new THREE.LineBasicMaterial({
+      color: 0x6bffc6,
+      transparent: true,
+      opacity: 0.85,
+      depthTest: false
+    });
+    const baryCross = new THREE.LineSegments(crossGeo, crossMat);
+    baryCross.renderOrder = 19;
+    baryGroup.add(baryCross);
+
+    // Soft additive halo at barycenter
+    const baryHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: textures.glowCyan,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    }));
+    baryHalo.scale.set(2.4, 2.4, 1);
+    baryGroup.add(baryHalo);
+
+    // Top pointer diamond above the star so you immediately spot the axis
+    const topPin = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.16, 0),
+      new THREE.MeshBasicMaterial({ color: 0x6bffc6 })
+    );
+    topPin.position.y = 4.05;
+    baryGroup.add(topPin);
+
+    scene.add(baryGroup);
+
+    // =========================================================================
+    // 6. PRIMARY & SECONDARY CELESTIAL BODIES
+    // =========================================================================
+    const sphereGeo = new THREE.SphereGeometry(1, 48, 36);
+
+    // Primary Body Group
+    const primaryGroup = new THREE.Group();
+    const primaryMat = new THREE.MeshStandardMaterial({
+      map: textures.sun,
+      emissiveMap: textures.sun,
+      emissive: new THREE.Color(0xffb44c),
+      emissiveIntensity: 1.15,
+      roughness: 0.75,
+      metalness: 0.05
+    });
+    const primaryMesh = new THREE.Mesh(sphereGeo, primaryMat);
+    primaryGroup.add(primaryMesh);
+
+    const primaryCorona = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: textures.glowGold,
+      transparent: true,
+      opacity: 0.88,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    }));
+    primaryCorona.scale.set(4.1, 4.1, 1);
+    primaryGroup.add(primaryCorona);
+
+    // Subtle crisp equatorial photosphere rim ring to make inside/outside barycenter crystal clear
+    const photosphereRimGeo = new THREE.RingGeometry(0.995, 1.03, 64);
+    const photosphereRimMat = new THREE.MeshBasicMaterial({
+      color: 0xffd584,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.55
+    });
+    const photosphereRim = new THREE.Mesh(photosphereRimGeo, photosphereRimMat);
+    photosphereRim.rotation.x = -Math.PI / 2;
+    primaryGroup.add(photosphereRim);
+    scene.add(primaryGroup);
+
+    // Secondary Body Group
+    const secondaryGroup = new THREE.Group();
+    const secondaryMat = new THREE.MeshStandardMaterial({
+      map: textures.jupiter,
+      emissiveMap: textures.jupiter,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0.0,
+      roughness: 0.68,
+      metalness: 0.06
+    });
+    const secondaryMesh = new THREE.Mesh(sphereGeo, secondaryMat);
+    secondaryGroup.add(secondaryMesh);
+
+    const secondaryCorona = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: textures.glowBlue,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    }));
+    secondaryCorona.scale.set(4.0, 4.0, 1);
+    secondaryGroup.add(secondaryCorona);
+
+    // Soft planetary atmosphere glow ring
+    const secondaryHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(1.07, 32, 24),
+      new THREE.MeshBasicMaterial({
+        color: 0x52c8ff,
+        transparent: true,
+        opacity: 0.16,
+        blending: THREE.AdditiveBlending,
+        side: THREE.BackSide,
+        depthWrite: false
+      })
+    );
+    secondaryGroup.add(secondaryHalo);
+    scene.add(secondaryGroup);
+
+    // =========================================================================
+    // 7. ORBIT ELLIPSES & DYNAMIC LUMINOUS TRAILS
+    // =========================================================================
+    const ORBIT_SEGMENTS = 160;
+    const trailsGroup = new THREE.Group();
+
+    function createOrbitLine(colorHex, opacity) {
+      const arr = new Float32Array((ORBIT_SEGMENTS + 1) * 3);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+      const mat = new THREE.LineBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity
+      });
+      return new THREE.Line(geo, mat);
+    }
+
+    const orbitLine1 = createOrbitLine(0xffb84d, 0.72);
+    const orbitLine2 = createOrbitLine(0x38e8ff, 0.62);
+    trailsGroup.add(orbitLine1, orbitLine2);
+
+    const TRAIL_LEN = 76;
+    function createMotionTrail(baseColorHex) {
+      const pos = new Float32Array(TRAIL_LEN * 3);
+      const col = new Float32Array(TRAIL_LEN * 3);
+      const base = new THREE.Color(baseColorHex);
+      for (let i = 0; i < TRAIL_LEN; i++) {
+        const fade = i / (TRAIL_LEN - 1);
+        const f = fade * fade;
+        col[i * 3] = base.r * f;
+        col[i * 3 + 1] = base.g * f;
+        col[i * 3 + 2] = base.b * f;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const mat = new THREE.LineBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      return { line: new THREE.Line(geo, mat), pos };
+    }
+
+    const trail1 = createMotionTrail(0xffcc66);
+    const trail2 = createMotionTrail(0x52f2ff);
+    trailsGroup.add(trail1.line, trail2.line);
+    scene.add(trailsGroup);
+
+    // =========================================================================
+    // 8. FORCE VECTORS, BALANCE LEVER BAR & GRAVITY FLUX PARTICLES
+    // =========================================================================
+    const forcesGroup = new THREE.Group();
+
+    // Two-tone balance lever bar connecting Primary -> Barycenter -> Secondary
+    const leverPos = new Float32Array(9); // 3 vertices: P1, Bary(0,0,0), P2
+    const leverCol = new Float32Array([
+      1.0, 0.72, 0.25,  // Primary side gold
+      0.22, 0.94, 0.64, // Fulcrum emerald
+      0.25, 0.90, 1.0   // Secondary side cyan
+    ]);
+    const leverGeo = new THREE.BufferGeometry();
+    leverGeo.setAttribute('position', new THREE.BufferAttribute(leverPos, 3));
+    leverGeo.setAttribute('color', new THREE.BufferAttribute(leverCol, 3));
+    const leverLine = new THREE.Line(
+      leverGeo,
+      new THREE.LineBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.78
+      })
+    );
+    forcesGroup.add(leverLine);
+
+    // 3D Force Arrow builder (points along local +Z so Object3D.lookAt works natively)
+    function createForceArrow(colorHex) {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity: 0.95
+      });
+
+      const shaftGeo = new THREE.CylinderGeometry(0.065, 0.065, 1.0, 12);
+      const shaft = new THREE.Mesh(shaftGeo, mat);
+      shaft.rotation.x = Math.PI / 2;
+      shaft.name = 'shaft';
+      grp.add(shaft);
+
+      const headGeo = new THREE.ConeGeometry(0.21, 0.52, 16);
+      const head = new THREE.Mesh(headGeo, mat);
+      head.rotation.x = Math.PI / 2;
+      head.name = 'head';
+      grp.add(head);
+
+      return grp;
+    }
+
+    const forceArrow1 = createForceArrow(0xff6b95);
+    const forceArrow2 = createForceArrow(0xff6b95);
+    forcesGroup.add(forceArrow1, forceArrow2);
+
+    // Flowing bidirectional gravity-flux beads along the tether
+    const FLUX_COUNT = 16;
+    const fluxPos = new Float32Array(FLUX_COUNT * 3);
+    const fluxGeo = new THREE.BufferGeometry();
+    fluxGeo.setAttribute('position', new THREE.BufferAttribute(fluxPos, 3));
+    const fluxMat = new THREE.PointsMaterial({
+      color: 0xff9ec0,
+      size: 0.24,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const fluxPoints = new THREE.Points(fluxGeo, fluxMat);
+    forcesGroup.add(fluxPoints);
+
+    scene.add(forcesGroup);
+
+    // =========================================================================
+    // 9. REAL-TIME DEFORMING SPACETIME GRAVITY WELL MESH
+    // =========================================================================
+    const WELL_SEG = 56;
+    const WELL_SIZE = 38;
+    const wellGeo = new THREE.PlaneGeometry(WELL_SIZE, WELL_SIZE, WELL_SEG, WELL_SEG);
+    wellGeo.rotateX(-Math.PI / 2);
+
+    const wellCount = wellGeo.attributes.position.count;
+    const wellBaseX = new Float32Array(wellCount);
+    const wellBaseZ = new Float32Array(wellCount);
+    const wellRadialFade = new Float32Array(wellCount);
+    const wellColors = new Float32Array(wellCount * 3);
+
+    for (let i = 0; i < wellCount; i++) {
+      const vx = wellGeo.attributes.position.getX(i);
+      const vz = wellGeo.attributes.position.getZ(i);
+      wellBaseX[i] = vx;
+      wellBaseZ[i] = vz;
+      const r = Math.hypot(vx, vz);
+      // Circular smooth fade to zero at edge of disk
+      wellRadialFade[i] = Math.max(0, 1 - Math.pow(r / (WELL_SIZE * 0.49), 2.4));
+    }
+    wellGeo.setAttribute('color', new THREE.BufferAttribute(wellColors, 3));
+
+    const wellMat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.42,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const gravityWell = new THREE.Mesh(wellGeo, wellMat);
+    gravityWell.position.y = -2.55;
+    scene.add(gravityWell);
+
+    function updateGravityWell(x1, z1, x2, z2) {
+      if (!sim.showWell) return;
+      const posAttr = wellGeo.attributes.position;
+      const colAttr = wellGeo.attributes.color;
+
+      // Primary well strength vs secondary well strength (smoothly legible across all mass ratios)
+      const qFrac = sim.q / (1 + sim.q); // 0 .. 0.5
+      const w1 = 3.9 * (1 - 0.32 * qFrac);
+      const w2 = 0.55 + 3.45 * Math.pow(sim.q, 0.34);
+
+      for (let i = 0; i < wellCount; i++) {
+        const fade = wellRadialFade[i];
+        const vx = wellBaseX[i];
+        const vz = wellBaseZ[i];
+
+        if (fade <= 0.002) {
+          posAttr.setY(i, 0);
+          colAttr.setXYZ(i, 0, 0, 0);
+          continue;
+        }
+
+        const d1sq = (vx - x1) * (vx - x1) + (vz - z1) * (vz - z1);
+        const d2sq = (vx - x2) * (vx - x2) + (vz - z2) * (vz - z2);
+
+        const p1 = w1 / Math.sqrt(d1sq + 2.4);
+        const p2 = w2 / Math.sqrt(d2sq + 1.45);
+        const depth = Math.min(5.6, (p1 + p2) * fade);
+
+        posAttr.setY(i, -depth);
+
+        // Color map: deep cosmic blue rim -> cyan near planet -> warm gold near primary
+        const t1 = Math.min(1, p1 * 0.45);
+        const t2 = Math.min(1, p2 * 0.55);
+        const r = (0.14 + 0.86 * t1 + 0.12 * t2) * fade;
+        const g = (0.28 + 0.42 * t1 + 0.58 * t2) * fade;
+        const b = (0.64 - 0.32 * t1 + 0.36 * t2) * fade;
+        colAttr.setXYZ(i, r, g, b);
+      }
+
+      posAttr.needsUpdate = true;
+      colAttr.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 10. ORBIT MATH & VISUAL RECOMPUTATION
+    // =========================================================================
+    function solveKepler(M, e) {
+      let E = M;
+      for (let i = 0; i < 6; i++) {
+        E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      }
+      const sinV = (Math.sqrt(1 - e * e) * Math.sin(E)) / (1 - e * Math.cos(E));
+      const cosV = (Math.cos(E) - e) / (1 - e * Math.cos(E));
+      return Math.atan2(sinV, cosV);
+    }
+
+    function updateBodyVisualStyles() {
+      // Primary body material & scale
+      const isPrimaryStar = sim.primaryType === 'sun';
+      if (isPrimaryStar) {
+        primaryMat.map = textures.sun;
+        primaryMat.emissiveMap = textures.sun;
+        primaryMat.emissive.setHex(0xffb44c);
+        primaryMat.emissiveIntensity = 1.2;
+        primaryCorona.visible = true;
+        primaryPointLight.intensity = 3.8;
+        photosphereRimMat.color.setHex(0xffd584);
+      } else {
+        primaryMat.map = textures.pluto;
+        primaryMat.emissiveMap = null;
+        primaryMat.emissive.setHex(0x281e18);
+        primaryMat.emissiveIntensity = 0.25;
+        primaryCorona.visible = false;
+        primaryPointLight.intensity = 0.4;
+        photosphereRimMat.color.setHex(0x9fc8ff);
+      }
+      primaryMat.needsUpdate = true;
+
+      // Secondary visual radius scales gracefully with mass ratio q
+      const qNorm = Math.pow(sim.q, 0.22); // 0.06 .. 1.0
+      sim.secondaryRadiusVis = 0.44 + (sim.primaryRadiusVis - 0.44) * Math.min(1, Math.max(0, (qNorm - 0.08) / 0.92));
+
+      // Decide secondary material (auto-ignite into companion star if user drags q high on a star preset!)
+      const isTwinStar = sim.secondaryType === 'bluestar' || (isPrimaryStar && sim.q > 0.38);
+
+      if (isTwinStar) {
+        secondaryMat.map = textures.bluestar;
+        secondaryMat.emissiveMap = textures.bluestar;
+        secondaryMat.emissive.setHex(0x88ccff);
+        secondaryMat.emissiveIntensity = 1.25;
+        secondaryCorona.material.opacity = 0.85;
+        secondaryHalo.visible = false;
+        secondaryPointLight.intensity = 3.0;
+      } else {
+        const texMap = sim.secondaryType === 'earth'
+          ? textures.earth
+          : sim.secondaryType === 'charon'
+            ? textures.charon
+            : textures.jupiter;
+        secondaryMat.map = texMap;
+        secondaryMat.emissiveMap = null;
+        secondaryMat.emissive.setHex(0x16243d);
+        secondaryMat.emissiveIntensity = 0.22;
+        secondaryCorona.material.opacity = 0.0;
+        secondaryHalo.visible = sim.secondaryType !== 'charon';
+        secondaryHalo.material.color.setHex(sim.secondaryType === 'earth' ? 0x4cc4ff : 0xffcc88);
+        secondaryPointLight.intensity = 0.0;
+      }
+      secondaryMat.needsUpdate = true;
+
+      primaryGroup.scale.setScalar(sim.primaryRadiusVis);
+      secondaryGroup.scale.setScalar(sim.secondaryRadiusVis);
+    }
+
+    function recomputeOrbits(resetTrails) {
+      const q = sim.q;
+      const D = sim.sepR1;
+      sim.r1Phys = D * (q / (1 + q));
+      sim.r2Phys = D * (1 / (1 + q));
+
+      sim.r1Vis = mapDistR1ToUnits(sim.r1Phys, sim.primaryRadiusVis);
+      sim.r2Vis = mapDistR1ToUnits(sim.r2Phys, sim.primaryRadiusVis);
+
+      // Update elliptical orbit geometry buffers
+      const pos1 = orbitLine1.geometry.attributes.position.array;
+      const pos2 = orbitLine2.geometry.attributes.position.array;
+      const e = sim.ecc;
+
+      for (let i = 0; i <= ORBIT_SEGMENTS; i++) {
+        const ang = (i / ORBIT_SEGMENTS) * Math.PI * 2;
+        const df = (1 - e * e) / (1 + e * Math.cos(ang));
+        const c = Math.cos(ang);
+        const s = Math.sin(ang);
+
+        pos1[i * 3] = -sim.r1Vis * df * c;
+        pos1[i * 3 + 1] = 0;
+        pos1[i * 3 + 2] = -sim.r1Vis * df * s;
+
+        pos2[i * 3] = sim.r2Vis * df * c;
+        pos2[i * 3 + 1] = 0;
+        pos2[i * 3 + 2] = sim.r2Vis * df * s;
+      }
+      orbitLine1.geometry.attributes.position.needsUpdate = true;
+      orbitLine2.geometry.attributes.position.needsUpdate = true;
+
+      updateBodyVisualStyles();
+
+      if (resetTrails) {
+        const nu = solveKepler(sim.meanAnomaly, sim.ecc);
+        const df = (1 - e * e) / (1 + e * Math.cos(nu));
+        const x1 = -sim.r1Vis * df * Math.cos(nu);
+        const z1 = -sim.r1Vis * df * Math.sin(nu);
+        const x2 = sim.r2Vis * df * Math.cos(nu);
+        const z2 = sim.r2Vis * df * Math.sin(nu);
+        for (let i = 0; i < TRAIL_LEN; i++) {
+          trail1.pos[i * 3] = x1;
+          trail1.pos[i * 3 + 1] = 0;
+          trail1.pos[i * 3 + 2] = z1;
+          trail2.pos[i * 3] = x2;
+          trail2.pos[i * 3 + 1] = 0;
+          trail2.pos[i * 3 + 2] = z2;
+        }
+        trail1.line.geometry.attributes.position.needsUpdate = true;
+        trail2.line.geometry.attributes.position.needsUpdate = true;
+      }
+
+      updateStaticReadouts();
+    }
+
+    // =========================================================================
+    // 11. CUSTOM SMOOTH ORBIT CAMERA (SPHERICAL COORDS + POINTER/TOUCH/PINCH)
+    // =========================================================================
+    const camState = {
+      theta: PRESETS['sun-jupiter'].camTheta,
+      phi: PRESETS['sun-jupiter'].camPhi,
+      radius: PRESETS['sun-jupiter'].camRadius,
+      targetTheta: PRESETS['sun-jupiter'].camTheta,
+      targetPhi: PRESETS['sun-jupiter'].camPhi,
+      targetRadius: PRESETS['sun-jupiter'].camRadius
+    };
+
+    const activePointers = new Map();
+    let lastPinchDist = 0;
+
+    function getPinchDistance() {
+      const pts = Array.from(activePointers.values());
+      if (pts.length < 2) return 0;
+      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+
+    canvas.addEventListener('pointerdown', (ev) => {
+      canvas.setPointerCapture(ev.pointerId);
+      activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (activePointers.size === 2) {
+        lastPinchDist = getPinchDistance();
+      }
+    });
+
+    canvas.addEventListener('pointermove', (ev) => {
+      if (!activePointers.has(ev.pointerId)) return;
+      const prev = activePointers.get(ev.pointerId);
+      const dx = ev.clientX - prev.x;
+      const dy = ev.clientY - prev.y;
+      activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+
+      if (activePointers.size === 1) {
+        camState.targetTheta -= dx * 0.0065;
+        camState.targetPhi = Math.max(0.14, Math.min(Math.PI - 0.22, camState.targetPhi - dy * 0.0065));
+      } else if (activePointers.size === 2) {
+        const dist = getPinchDistance();
+        if (lastPinchDist > 0) {
+          const scale = lastPinchDist / dist;
+          camState.targetRadius = Math.max(8, Math.min(48, camState.targetRadius * scale));
+        }
+        lastPinchDist = dist;
+      }
+    });
+
+    function releasePointer(ev) {
+      activePointers.delete(ev.pointerId);
+      if (activePointers.size < 2) lastPinchDist = 0;
+    }
+    canvas.addEventListener('pointerup', releasePointer);
+    canvas.addEventListener('pointercancel', releasePointer);
+
+    canvas.addEventListener('wheel', (ev) => {
+      ev.preventDefault();
+      const factor = ev.deltaY > 0 ? 1.08 : 0.925;
+      camState.targetRadius = Math.max(8, Math.min(48, camState.targetRadius * factor));
+    }, { passive: false });
+
+    // =========================================================================
+    // 12. DOM REFERENCES, HUD FORMATTING & LANGUAGE SWITCHING
+    // =========================================================================
+    const el = {
+      hudStatusBadge: document.getElementById('hud-status-badge'),
+      hudStatusText: document.getElementById('hud-status-text'),
+      hudValRatio: document.getElementById('hud-val-ratio'),
+      hudValR1: document.getElementById('hud-val-r1'),
+      hudValVratio: document.getElementById('hud-val-vratio'),
+      hudValForce: document.getElementById('hud-val-force'),
+      hudValWobble: document.getElementById('hud-val-wobble'),
+      hudWobbleNeedle: document.getElementById('hud-wobble-needle'),
+
+      sliderMass: document.getElementById('slider-mass'),
+      sliderSep: document.getElementById('slider-sep'),
+      sliderEcc: document.getElementById('slider-ecc'),
+      sliderSpeed: document.getElementById('slider-speed'),
+      valMass: document.getElementById('val-mass'),
+      valSep: document.getElementById('val-sep'),
+      valEcc: document.getElementById('val-ecc'),
+      valSpeed: document.getElementById('val-speed'),
+
+      toggleForces: document.getElementById('toggle-forces'),
+      toggleWell: document.getElementById('toggle-well'),
+      toggleTrails: document.getElementById('toggle-trails'),
+
+      btnPlay: document.getElementById('btn-play'),
+      btnPlayText: document.getElementById('btn-play-text'),
+      btnReset: document.getElementById('btn-reset')
+    };
+
+    function formatRatio(q) {
+      const inv = 1 / q;
+      if (inv >= 10000) return `1 : ${Math.round(inv).toLocaleString('en-US')}`;
+      if (inv >= 100) return `1 : ${Math.round(inv).toLocaleString('en-US')}`;
+      if (inv >= 10) return `1 : ${inv.toFixed(1)}`;
+      return `1 : ${inv.toFixed(2)}`;
+    }
+
+    function formatR1(r1) {
+      if (r1 < 0.001) return `${r1.toFixed(4)} R₁`;
+      if (r1 < 0.1) return `${r1.toFixed(3)} R₁`;
+      return `${r1.toFixed(2)} R₁`;
+    }
+
+    function formatVratio(q) {
+      const inv = 1 / q;
+      if (inv >= 1000) return `${Math.round(inv).toLocaleString('en-US')}×`;
+      if (inv >= 10) return `${inv.toFixed(1)}×`;
+      return `${inv.toFixed(2)}×`;
+    }
+
+    function updateStaticReadouts() {
+      const dict = I18N[currentLang];
+      const outside = sim.r1Phys >= 1.0;
+
+      el.hudStatusBadge.classList.toggle('inside', !outside);
+      el.hudStatusText.textContent = outside ? dict.statusOutside : dict.statusInside;
+
+      el.hudValRatio.textContent = formatRatio(sim.q);
+      el.hudValR1.textContent = formatR1(sim.r1Phys);
+      el.hudValVratio.textContent = formatVratio(sim.q);
+
+      el.valMass.textContent = sim.q < 0.001 ? sim.q.toExponential(1) : sim.q < 0.01 ? sim.q.toFixed(4) : sim.q.toFixed(3);
+      el.valSep.textContent = `${Math.round(sim.sepR1).toLocaleString('en-US')} R₁`;
+      el.valEcc.textContent = sim.ecc.toFixed(2);
+      el.valSpeed.textContent = `${sim.speed.toFixed(1)}×`;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const d = I18N[lang];
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      document.title = d.pageTitle;
+
+      const textMap = {
+        'ui-brand': d.brand,
+        'ui-discipline': d.discipline,
+        'ui-qid': d.qid,
+        'ui-question': d.question,
+        'ui-subtitle': d.subtitle,
+        'hud-title': d.hudTitle,
+        'hud-lbl-ratio': d.hudLblRatio,
+        'hud-lbl-r1': d.hudLblR1,
+        'hud-lbl-vratio': d.hudLblVratio,
+        'hud-lbl-force': d.hudLblForce,
+        'hud-lbl-wobble': d.hudLblWobble,
+        'leg-primary': d.legPrimary,
+        'leg-secondary': d.legSecondary,
+        'leg-bary': d.legBary,
+        'leg-force': d.legForce,
+        'ui-scale-note': d.scaleNote,
+        'ui-drag-hint': d.dragHint,
+        'ui-presets-label': d.presetsLabel,
+        'preset-sun-jupiter': d.presetSunJupiter,
+        'preset-sun-earth': d.presetSunEarth,
+        'preset-pluto-charon': d.presetPlutoCharon,
+        'preset-binary-stars': d.presetBinaryStars,
+        'btn-reset-text': d.btnReset,
+        'lbl-mass': d.lblMass,
+        'lbl-sep': d.lblSep,
+        'lbl-ecc': d.lblEcc,
+        'lbl-speed': d.lblSpeed,
+        'lbl-toggle-forces': d.lblToggleForces,
+        'lbl-toggle-well': d.lblToggleWell,
+        'lbl-toggle-trails': d.lblToggleTrails,
+        'c1-kicker': d.c1Kicker,
+        'c1-title': d.c1Title,
+        'c1-body': d.c1Body,
+        'c2-kicker': d.c2Kicker,
+        'c2-title': d.c2Title,
+        'c3-kicker': d.c3Kicker,
+        'c3-title': d.c3Title,
+        'c4-kicker': d.c4Kicker,
+        'c4-title': d.c4Title,
+        'e1-title': d.e1Title,
+        'e1-desc': d.e1Desc,
+        'e2-title': d.e2Title,
+        'e2-desc': d.e2Desc,
+        'e3-title': d.e3Title,
+        'e3-desc': d.e3Desc,
+        'ui-home-link': d.homeLink,
+        'ui-copyright': d.copyright
+      };
+
+      for (const [id, txt] of Object.entries(textMap)) {
+        const node = document.getElementById(id);
+        if (node) node.textContent = txt;
+      }
+
+      document.getElementById('c2-body').innerHTML = d.c2Body.map((p) => `<p>${p}</p>`).join('');
+      document.getElementById('c3-body').innerHTML = d.c3Body.map((p) => `<p>${p}</p>`).join('');
+
+      updatePlayButtonUI();
+      updateStaticReadouts();
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const isAct = btn.dataset.lang === lang;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-pressed', String(isAct));
+      });
+    }
+
+    function updatePlayButtonUI() {
+      const d = I18N[currentLang];
+      el.btnPlay.firstChild.textContent = sim.playing ? '⏸ ' : '▶ ';
+      el.btnPlayText.textContent = sim.playing ? d.btnPause : d.btnPlay;
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      sim.presetKey = key;
+      sim.q = p.q;
+      sim.sepR1 = p.sepR1;
+      sim.ecc = p.ecc;
+      sim.primaryType = p.primaryType;
+      sim.secondaryType = p.secondaryType;
+
+      el.sliderMass.value = String(qToSlider(sim.q));
+      el.sliderSep.value = String(sepToSlider(sim.sepR1));
+      el.sliderEcc.value = String(sim.ecc);
+
+      camState.targetTheta = p.camTheta;
+      camState.targetPhi = p.camPhi;
+      camState.targetRadius = p.camRadius;
+
+      document.querySelectorAll('.preset-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.preset === key);
+      });
+
+      recomputeOrbits(true);
+    }
+
+    // Bind UI Event Listeners
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    el.sliderMass.addEventListener('input', () => {
+      sim.q = sliderToQ(Number(el.sliderMass.value));
+      document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+      recomputeOrbits(true);
+    });
+
+    el.sliderSep.addEventListener('input', () => {
+      sim.sepR1 = sliderToSep(Number(el.sliderSep.value));
+      document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+      recomputeOrbits(true);
+    });
+
+    el.sliderEcc.addEventListener('input', () => {
+      sim.ecc = Number(el.sliderEcc.value);
+      recomputeOrbits(true);
+    });
+
+    el.sliderSpeed.addEventListener('input', () => {
+      sim.speed = Number(el.sliderSpeed.value);
+      updateStaticReadouts();
+    });
+
+    el.toggleForces.addEventListener('change', () => {
+      sim.showForces = el.toggleForces.checked;
+      forcesGroup.visible = sim.showForces;
+    });
+
+    el.toggleWell.addEventListener('change', () => {
+      sim.showWell = el.toggleWell.checked;
+      gravityWell.visible = sim.showWell;
+    });
+
+    el.toggleTrails.addEventListener('change', () => {
+      sim.showTrails = el.toggleTrails.checked;
+      trailsGroup.visible = sim.showTrails;
+    });
+
+    el.btnPlay.addEventListener('click', () => {
+      sim.playing = !sim.playing;
+      updatePlayButtonUI();
+    });
+
+    el.btnReset.addEventListener('click', () => {
+      sim.speed = 1.0;
+      sim.playing = true;
+      sim.showForces = true;
+      sim.showWell = true;
+      sim.showTrails = true;
+      el.sliderSpeed.value = '1.0';
+      el.toggleForces.checked = true;
+      el.toggleWell.checked = true;
+      el.toggleTrails.checked = true;
+      forcesGroup.visible = true;
+      gravityWell.visible = true;
+      trailsGroup.visible = true;
+      updatePlayButtonUI();
+      applyPreset('sun-jupiter');
+    });
+
+    // =========================================================================
+    // 13. RESIZE HANDLER
+    // =========================================================================
+    function handleResize() {
+      const w = viewportEl.clientWidth;
+      const h = viewportEl.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // =========================================================================
+    // 14. ANIMATION LOOP (CLAMPED DELTA TIME, SMOOTH 60FPS PHYSICS)
+    // =========================================================================
+    const tmpP1 = new THREE.Vector3();
+    const tmpP2 = new THREE.Vector3();
+    const tmpDir = new THREE.Vector3();
+    const tmpStart1 = new THREE.Vector3();
+    const tmpStart2 = new THREE.Vector3();
+
+    let lastTime = performance.now();
+    let elapsed = 0;
+    let trailAccum = 0;
+
+    function updateForceArrow(arrow, startPos, targetPos, arrowLen) {
+      const shaft = arrow.getObjectByName('shaft');
+      const head = arrow.getObjectByName('head');
+      const headLen = 0.52;
+      const shaftLen = Math.max(0.15, arrowLen - headLen);
+
+      arrow.position.copy(startPos);
+      arrow.lookAt(targetPos);
+
+      shaft.scale.set(1, shaftLen, 1);
+      shaft.position.z = shaftLen * 0.5;
+      head.position.z = shaftLen + headLen * 0.5;
+    }
+
+    // Initialize default preset before first frame
+    applyPreset('sun-jupiter');
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.max(0, Math.min(0.08, (now - lastTime) / 1000));
+      lastTime = now;
+      elapsed += dt;
+
+      // Smooth camera spherical damping
+      const damp = 1 - Math.exp(-8.5 * dt);
+      camState.theta += (camState.targetTheta - camState.theta) * damp;
+      camState.phi += (camState.targetPhi - camState.phi) * damp;
+      camState.radius += (camState.targetRadius - camState.radius) * damp;
+
+      const sinPhi = Math.sin(camState.phi);
+      camera.position.set(
+        camState.radius * sinPhi * Math.sin(camState.theta),
+        camState.radius * Math.cos(camState.phi),
+        camState.radius * sinPhi * Math.cos(camState.theta)
+      );
+      camera.lookAt(0, -0.35, 0);
+
+      // Advance orbital anomaly (Kepler-inspired pace: tighter orbits spin slightly brisker)
+      if (sim.playing) {
+        const sepFactor = Math.pow(35 / Math.max(8, sim.sepR1), 0.14);
+        const omega = 0.85 * sepFactor * sim.speed;
+        sim.meanAnomaly = (sim.meanAnomaly + omega * dt) % (Math.PI * 2);
+      }
+
+      const e = sim.ecc;
+      const nu = solveKepler(sim.meanAnomaly, e);
+      const distFactor = (1 - e * e) / (1 + e * Math.cos(nu)); // 1-e at periapsis, 1+e at apoapsis
+
+      const r1 = sim.r1Vis * distFactor;
+      const r2 = sim.r2Vis * distFactor;
+      const cosNu = Math.cos(nu);
+      const sinNu = Math.sin(nu);
+
+      const x1 = -r1 * cosNu;
+      const z1 = -r1 * sinNu;
+      const x2 = r2 * cosNu;
+      const z2 = r2 * sinNu;
+
+      primaryGroup.position.set(x1, 0, z1);
+      secondaryGroup.position.set(x2, 0, z2);
+      primaryPointLight.position.set(x1, 0, z1);
+      secondaryPointLight.position.set(x2, 0, z2);
+
+      // Gentle axial self-rotation of the bodies
+      if (sim.playing) {
+        primaryMesh.rotation.y += 0.28 * dt * sim.speed;
+        secondaryMesh.rotation.y += 0.72 * dt * sim.speed;
+      }
+
+      // Subtle barycenter beacon pulse
+      const pulse = 1 + 0.12 * Math.sin(elapsed * 3.8);
+      baryCore.rotation.y = elapsed * 1.4;
+      topPin.rotation.y = -elapsed * 1.8;
+      baryHalo.scale.set(2.3 * pulse, 2.3 * pulse, 1);
+
+      // Update trails at smooth cadence
+      if (sim.playing) {
+        trailAccum += dt * sim.speed;
+        if (trailAccum >= 0.022) {
+          trailAccum = 0;
+          const p1 = trail1.pos;
+          const p2 = trail2.pos;
+          for (let i = 0; i < TRAIL_LEN - 1; i++) {
+            p1[i * 3] = p1[(i + 1) * 3];
+            p1[i * 3 + 1] = p1[(i + 1) * 3 + 1];
+            p1[i * 3 + 2] = p1[(i + 1) * 3 + 2];
+            p2[i * 3] = p2[(i + 1) * 3];
+            p2[i * 3 + 1] = p2[(i + 1) * 3 + 1];
+            p2[i * 3 + 2] = p2[(i + 1) * 3 + 2];
+          }
+          const last = (TRAIL_LEN - 1) * 3;
+          p1[last] = x1; p1[last + 1] = 0; p1[last + 2] = z1;
+          p2[last] = x2; p2[last + 1] = 0; p2[last + 2] = z2;
+          trail1.line.geometry.attributes.position.needsUpdate = true;
+          trail2.line.geometry.attributes.position.needsUpdate = true;
+        }
+      }
+
+      // Update balance lever bar, equal-and-opposite gravity arrows & flux beads
+      const forceMult = 1 / (distFactor * distFactor); // Inverse-square law!
+      el.hudValForce.textContent = `${forceMult.toFixed(2)}× F₀`;
+
+      if (sim.showForces) {
+        leverPos[0] = x1; leverPos[1] = 0; leverPos[2] = z1;
+        leverPos[3] = 0;  leverPos[4] = 0; leverPos[5] = 0;
+        leverPos[6] = x2; leverPos[7] = 0; leverPos[8] = z2;
+        leverLine.geometry.attributes.position.needsUpdate = true;
+
+        tmpP1.set(x1, 0, z1);
+        tmpP2.set(x2, 0, z2);
+        tmpDir.subVectors(tmpP2, tmpP1);
+        const totalDist = tmpDir.length();
+
+        if (totalDist > 0.01) {
+          tmpDir.divideScalar(totalDist);
+          const gapBetweenSurfaces = Math.max(0.6, totalDist - sim.primaryRadiusVis - sim.secondaryRadiusVis - 0.35);
+          // Equal arrow lengths prove Newton's 3rd Law; pulse with 1/d^2 when eccentric!
+          const desiredLen = 1.65 * Math.pow(forceMult, 0.35);
+          const arrowLen = Math.min(gapBetweenSurfaces * 0.46, Math.max(0.85, desiredLen));
+
+          tmpStart1.copy(tmpP1).addScaledVector(tmpDir, sim.primaryRadiusVis + 0.18);
+          tmpStart2.copy(tmpP2).addScaledVector(tmpDir, -(sim.secondaryRadiusVis + 0.18));
+
+          updateForceArrow(forceArrow1, tmpStart1, tmpP2, arrowLen);
+          updateForceArrow(forceArrow2, tmpStart2, tmpP1, arrowLen);
+
+          // Bidirectional glowing gravity-flux particles along the tether
+          for (let i = 0; i < FLUX_COUNT; i++) {
+            const half = i < FLUX_COUNT / 2;
+            const phase = ((elapsed * 0.55 + (i % (FLUX_COUNT / 2)) / (FLUX_COUNT / 2)) % 1);
+            const t = half ? phase : 1 - phase;
+            const px = x1 + (x2 - x1) * t;
+            const pz = z1 + (z2 - z1) * t;
+            fluxPos[i * 3] = px;
+            fluxPos[i * 3 + 1] = 0.06 * Math.sin(phase * Math.PI * 2 + i);
+            fluxPos[i * 3 + 2] = pz;
+          }
+          fluxGeo.attributes.position.needsUpdate = true;
+        }
+      }
+
+      // Update live primary star radial wobble indicator (Doppler shift analog)
+      // Tangent unit vector of primary orbit at true anomaly nu: (+sinNu, -cosNu) in XZ
+      const tx = sinNu;
+      const tz = -cosNu;
+      const camDirX = Math.sin(camState.theta);
+      const camDirZ = Math.cos(camState.theta);
+      // Positive radialSign = moving toward camera (blueshift), negative = moving away (redshift)
+      const radialProj = tx * camDirX + tz * camDirZ;
+      const wobbleAmp = Math.min(1, Math.pow(sim.r1Phys / 1.5, 0.45));
+      const speedBoost = 1 / distFactor;
+      const radialNorm = Math.max(-1, Math.min(1, radialProj * wobbleAmp * Math.min(1.35, speedBoost)));
+
+      // Left = blueshift (approaching), Right = redshift (receding)
+      const pct = 50 - radialNorm * 44;
+      el.hudWobbleNeedle.style.left = `${pct.toFixed(1)}%`;
+      el.hudWobbleNeedle.style.background = radialNorm > 0.12
+        ? '#58d8ff'
+        : radialNorm < -0.12
+          ? '#ff7a98'
+          : '#ffffff';
+      const displayPct = Math.round(-radialNorm * 100);
+      el.hudValWobble.textContent = `${displayPct > 0 ? '+' : ''}${displayPct}%`;
+
+      // Update spacetime gravity well deformation
+      updateGravityWell(x1, z1, x2, z2);
+
+      // Gentle starfield parallax rotation
+      starfield.rotation.y = elapsed * 0.006;
+
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

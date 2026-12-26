@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D 十万个为什么 · 3D 100,000 Whys</title>
+  <meta name="description" content="Open-source interactive 3D science encyclopedia for kids and parents. © One AI Team">
+  <style>
+    body { margin: 0; background: #050816; color: #f4f7ff; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif; }
+    main { width: min(860px, 100%); margin: 0 auto; padding: 28px 16px 48px; }
+    h1 { font-size: clamp(24px, 5vw, 36px); margin: 0 0 8px; }
+    p { color: #b9c8ea; line-height: 1.7; }
+    a { color: #38e4ff; }
+    ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+    li a { display: block; padding: 14px 16px; border: 1px solid rgba(132,174,255,.22); border-radius: 14px; background: rgba(16,25,52,.72); text-decoration: none; color: #f4f7ff; }
+    li a:hover { border-color: #ffbe3b; }
+    .id { color: #ffbe3b; font-family: ui-monospace, Menlo, monospace; margin-right: 8px; }
+    footer { margin-top: 28px; color: #8498c4; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>3D 十万个为什么 · 3D 100,000 Whys</h1>
+    <p>本地预览 · Local preview. <a href="https://why.oneaiteam.com/rich/">在线交互精选 · Live showcase</a> · <a href="https://github.com/oneaiteam/why-100k">GitHub</a></p>
+    <ul id="list"></ul>
+    <footer>© One AI Team</footer>
+  </main>
+  <script>
+    fetch('catalog.json').then((r) => r.json()).then((c) => {
+      const list = document.getElementById('list');
+      for (const q of c.questions || []) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = 'questions/' + q.id + '/';
+        const id = document.createElement('span');
+        id.className = 'id';
+        id.textContent = q.id;
+        a.appendChild(id);
+        a.appendChild(document.createTextNode(q.title));
+        li.appendChild(a);
+        list.appendChild(li);
+      }
+    });
+  </script>
+</body>
+</html>

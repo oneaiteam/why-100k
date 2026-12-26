@@ -1,0 +1,2751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>为什么外太阳系行星大多拥有行星环？ | 3D 十万个为什么</title>
+  <meta name="description" content="通过3D交互物理实验探索洛希极限、潮汐力与太阳系冰线：揭秘为什么木星、土星、天王星和海王星等外太阳系巨行星拥有壮观的行星环。">
+  <script type="importmap">{"imports":{"three":"/assets/why3d/three.module.min.js"}}</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "为什么外太阳系行星大多拥有行星环？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "外太阳系的四颗巨行星（木星、土星、天王星、海王星）质量极大、引力很强。当冰块或岩石构成的小卫星靠近到“洛希极限”以内时，行星对卫星近侧的引力远大于远侧，这种强大的潮汐力会把小卫星撕成无数碎块。同时外太阳系远离太阳、温度极低，处于冰线之外，水冰碎块不会融化或升华，它们在引力与速度差的作用下沿着赤道摊平，最终形成持久而壮丽的行星环。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-cosmos: #0a1026;
+      --panel-bg: rgba(13, 21, 46, 0.78);
+      --panel-solid: #0f1834;
+      --panel-border: rgba(132, 186, 255, 0.18);
+      --panel-border-strong: rgba(132, 186, 255, 0.34);
+      --text-main: #f0f5ff;
+      --text-muted: #a9badb;
+      --text-dim: #7b8fb5;
+      --accent-gold: #f6bd60;
+      --accent-ice: #67e8f9;
+      --accent-coral: #ff6b7a;
+      --accent-mint: #4ade80;
+      --accent-violet: #a78bfa;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-glow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 108, 214, 0.22), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 85% 25%, rgba(246, 189, 96, 0.09), transparent 60%),
+        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-cosmos) 45%, #060918 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(6, 10, 24, 0.78);
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+      transition: color 0.2s ease;
+    }
+
+    .brand-link:hover {
+      color: var(--accent-ice);
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent-gold), #e08d3c 55%, var(--accent-ice));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      color: #060a18;
+      font-weight: 900;
+      box-shadow: 0 0 18px rgba(246, 189, 96, 0.35);
+      flex-shrink: 0;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(103, 232, 249, 0.1);
+      border: 1px solid rgba(103, 232, 249, 0.24);
+      color: var(--accent-ice);
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .meta-pill.age {
+      background: rgba(246, 189, 96, 0.12);
+      border-color: rgba(246, 189, 96, 0.28);
+      color: var(--accent-gold);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--panel-border);
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .lang-btn:hover {
+      color: var(--text-main);
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      color: #ffffff;
+      box-shadow: 0 3px 12px rgba(6, 182, 212, 0.35);
+    }
+
+    /* Hero Title Strip */
+    .hero-header {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.8vw, 2.25rem);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+      background: linear-gradient(100deg, #ffffff 15%, #dbeafe 55%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .concept-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(167, 139, 250, 0.14);
+      color: #d8c8ff;
+      border: 1px solid rgba(167, 139, 250, 0.28);
+    }
+
+    /* Full-Bleed 3D Exhibit Stage */
+    .exhibit-wrapper {
+      width: 100%;
+      position: relative;
+      border-top: 1px solid var(--panel-border);
+      border-bottom: 1px solid var(--panel-border);
+      background: radial-gradient(circle at 50% 45%, #0d1633 0%, #050814 75%);
+      overflow: hidden;
+    }
+
+    .stage-container {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      min-height: 450px;
+      max-height: 680px;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #scene-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating Live HUD inside 3D Viewport */
+    .hud-panel {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      width: min(295px, calc(100% - 32px));
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 13, 30, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      pointer-events: none;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hud-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(74, 222, 128, 0.14);
+      color: var(--accent-mint);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .status-badge.danger {
+      background: rgba(255, 107, 122, 0.16);
+      color: var(--accent-coral);
+      border-color: rgba(255, 107, 122, 0.42);
+    }
+
+    .status-badge.ring {
+      background: rgba(103, 232, 249, 0.16);
+      color: var(--accent-ice);
+      border-color: rgba(103, 232, 249, 0.42);
+    }
+
+    .status-badge.hot {
+      background: rgba(251, 146, 60, 0.18);
+      color: #fdba74;
+      border-color: rgba(251, 146, 60, 0.45);
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+    }
+
+    .hud-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hud-label {
+      font-size: 0.71rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .hud-value {
+      font-size: 0.94rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .hud-value.ice { color: var(--accent-ice); }
+    .hud-value.gold { color: var(--accent-gold); }
+    .hud-value.coral { color: var(--accent-coral); }
+
+    /* Floating Legend (top-right inside viewport) */
+    .legend-panel {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(7, 13, 30, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .swatch-roche { background: #ff5c72; box-shadow: 0 0 8px #ff5c72; }
+    .swatch-near { background: #ff7b54; box-shadow: 0 0 8px #ff7b54; }
+    .swatch-far { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .swatch-ice { background: #e0f7ff; box-shadow: 0 0 8px #67e8f9; }
+
+    /* Drag Hint Badge */
+    .drag-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(7, 13, 30, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+      white-space: nowrap;
+    }
+
+    .drag-hint.faded {
+      opacity: 0.48;
+    }
+
+    /* Interactive Control Console */
+    .console-section {
+      max-width: 1240px;
+      margin: -22px auto 0;
+      padding: 0 20px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .console-card {
+      background: rgba(13, 21, 46, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--panel-border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-glow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .console-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-right: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: rgba(103, 232, 249, 0.14);
+      border-color: rgba(103, 232, 249, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn.active-preset {
+      background: linear-gradient(135deg, rgba(246, 189, 96, 0.24), rgba(6, 182, 212, 0.22));
+      border-color: var(--accent-gold);
+      color: #fff6e0;
+      box-shadow: 0 0 18px rgba(246, 189, 96, 0.2);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #0891b2);
+      border-color: rgba(103, 232, 249, 0.45);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.32);
+    }
+
+    .btn-reset {
+      background: rgba(255, 107, 122, 0.12);
+      border-color: rgba(255, 107, 122, 0.35);
+      color: #ffc2c8;
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 107, 122, 0.24);
+      border-color: var(--accent-coral);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .control-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(5, 9, 24, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .control-name {
+      color: var(--text-main);
+    }
+
+    .control-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-ice);
+      font-size: 0.82rem;
+    }
+
+    .control-val.warm {
+      color: var(--accent-gold);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 184, 240, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff, #67e8f9);
+      border: 2px solid #0b142d;
+      box-shadow: 0 0 12px rgba(103, 232, 249, 0.65);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff, #67e8f9);
+      border: 2px solid #0b142d;
+      box-shadow: 0 0 12px rgba(103, 232, 249, 0.65);
+      cursor: pointer;
+    }
+
+    .slider-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    /* Toggle Switch */
+    .toggle-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(5, 9, 24, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      min-width: 152px;
+      height: 100%;
+    }
+
+    .toggle-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      cursor: pointer;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: background 0.25s ease;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.25s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .switch input:checked + .switch-track {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      border-color: rgba(103, 232, 249, 0.6);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(22px);
+    }
+
+    /* Main Content Cards */
+    .content-main {
+      max-width: 1240px;
+      margin: 28px auto 48px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-quick {
+      background: linear-gradient(135deg, rgba(16, 33, 72, 0.9), rgba(14, 24, 52, 0.85));
+      border-color: rgba(246, 189, 96, 0.36);
+    }
+
+    .card-quick::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, var(--accent-gold), var(--accent-ice));
+    }
+
+    .card-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .kicker-quick {
+      background: rgba(246, 189, 96, 0.16);
+      color: var(--accent-gold);
+    }
+
+    .kicker-story {
+      background: rgba(167, 139, 250, 0.16);
+      color: #d8c8ff;
+    }
+
+    .kicker-science {
+      background: rgba(103, 232, 249, 0.14);
+      color: var(--accent-ice);
+    }
+
+    .kicker-try {
+      background: rgba(74, 222, 128, 0.14);
+      color: var(--accent-mint);
+    }
+
+    .quick-answer-text {
+      margin: 0;
+      font-size: clamp(1.06rem, 1.8vw, 1.24rem);
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.72;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.26rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .card-body {
+      margin: 0;
+      font-size: 0.98rem;
+      color: #d7e3f9;
+      line-height: 1.82;
+    }
+
+    .card-body p {
+      margin: 0 0 12px;
+    }
+
+    .card-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-body strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .fact-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .fact-pill {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(103, 232, 249, 0.1);
+      color: #bae6fd;
+      border: 1px solid rgba(103, 232, 249, 0.2);
+    }
+
+    /* Try It Yourself Cards */
+    .experiments-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .exp-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: rgba(6, 11, 28, 0.62);
+      border: 1px solid rgba(132, 186, 255, 0.16);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .exp-item:hover {
+      border-color: rgba(103, 232, 249, 0.42);
+      transform: translateY(-2px);
+    }
+
+    .exp-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-gold), #fb923c);
+      color: #090d1e;
+      font-weight: 900;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    .exp-title {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .exp-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.68;
+    }
+
+    .exp-btn {
+      align-self: flex-start;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      background: rgba(74, 222, 128, 0.12);
+      color: #bbf7d0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .exp-btn:hover {
+      background: rgba(74, 222, 128, 0.24);
+      border-color: var(--accent-mint);
+      color: #ffffff;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--panel-border);
+      background: rgba(4, 7, 18, 0.82);
+      padding: 24px 20px;
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--text-dim);
+    }
+
+    .footer-link {
+      color: var(--accent-ice);
+      font-weight: 600;
+      transition: opacity 0.2s ease;
+    }
+
+    .footer-link:hover {
+      opacity: 0.8;
+      text-decoration: underline;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .sliders-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .toggle-box {
+        min-width: 0;
+      }
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+      .experiments-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .meta-pill.id-pill {
+        display: none;
+      }
+      .hero-header {
+        padding: 14px 14px 10px;
+      }
+      .stage-container {
+        height: 48vh;
+        min-height: 330px;
+      }
+      .hud-panel {
+        top: 10px;
+        left: 10px;
+        width: min(232px, calc(100% - 20px));
+        padding: 10px 11px;
+      }
+      .hud-value {
+        font-size: 0.84rem;
+      }
+      .legend-panel {
+        display: none;
+      }
+      .drag-hint {
+        bottom: 10px;
+        font-size: 0.72rem;
+        padding: 5px 11px;
+      }
+      .console-section {
+        margin-top: 12px;
+        padding: 0 12px;
+      }
+      .console-card {
+        padding: 14px;
+      }
+      .sliders-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .toggle-box {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 10px 13px;
+      }
+      .content-main {
+        padding: 0 12px;
+        margin-top: 20px;
+      }
+      .card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="/" class="brand-link">
+          <span class="brand-icon">3D</span>
+          <span data-i18n="brand">《3D 十万个为什么》</span>
+        </a>
+        <span class="meta-pill id-pill">#000205</span>
+        <span class="meta-pill age" data-i18n="ageBadge">7–9岁 · 天文与引力</span>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="zh">中文</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="fr">FR</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-header">
+    <h1 class="hero-title" data-i18n="questionTitle">为什么外太阳系行星大多拥有行星环？</h1>
+    <p class="hero-subtitle">
+      <span data-i18n="heroSubtitle">3D 互动天文实验室 · 亲眼见证小卫星跨过隐形边界、被潮汐力撕碎并铺成冰晶光环</span>
+      <span class="concept-tag" data-i18n="tagRoche">洛希极限</span>
+      <span class="concept-tag" data-i18n="tagTidal">潮汐撕裂</span>
+      <span class="concept-tag" data-i18n="tagFrost">太阳系冰线</span>
+    </p>
+  </section>
+
+  <!-- Full-bleed 3D Interactive Stage -->
+  <section class="exhibit-wrapper" id="exhibit-stage" aria-label="3D Planetary Ring Interactive Exhibit">
+    <div class="stage-container" id="stage-container">
+      <canvas id="scene-canvas"></canvas>
+
+      <!-- Floating Live Physics HUD -->
+      <div class="hud-panel" aria-live="polite">
+        <div class="hud-header">
+          <span class="hud-title" data-i18n="hudTitle">实时引力监测</span>
+          <span class="status-badge ring" id="hud-status">
+            <span class="status-dot"></span>
+            <span id="hud-status-text">行星环稳定</span>
+          </span>
+        </div>
+        <div class="hud-grid">
+          <div class="hud-metric">
+            <span class="hud-label" data-i18n="hudOrbitRatio">轨道 / 洛希极限</span>
+            <span class="hud-value ice" id="hud-ratio">0.78×</span>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-label" data-i18n="hudTidalForce">潮汐撕扯力</span>
+            <span class="hud-value coral" id="hud-tidal">2.11× 临界值</span>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-label" data-i18n="hudTemp">太空温度</span>
+            <span class="hud-value gold" id="hud-temp">85 K (-188°C)</span>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-label" data-i18n="hudIceRetention">冰块留存率</span>
+            <span class="hud-value ice" id="hud-ice">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Legend -->
+      <div class="legend-panel" id="legend-panel">
+        <div class="legend-item">
+          <span class="legend-swatch swatch-roche"></span>
+          <span data-i18n="legendRoche">红色光圈：洛希极限边界</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch swatch-near"></span>
+          <span data-i18n="legendNear">橙红长箭头：近侧强引力</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch swatch-far"></span>
+          <span data-i18n="legendFar">蓝色短箭头：远侧弱引力</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch swatch-ice"></span>
+          <span data-i18n="legendIce">闪亮颗粒：冰块与岩屑</span>
+        </div>
+      </div>
+
+      <!-- Drag to Rotate Hint -->
+      <div class="drag-hint" id="drag-hint" data-i18n="dragHint">🖱️ 拖动旋转视角 · 滚轮或双指缩放</div>
+    </div>
+  </section>
+
+  <!-- Interactive Control Dock -->
+  <section class="console-section" aria-label="Interactive Controls">
+    <div class="console-card">
+      <div class="console-top-row">
+        <div class="preset-group">
+          <span class="preset-label" data-i18n="presetsLabel">场景预设：</span>
+          <button type="button" class="btn active-preset" id="preset-saturn" data-preset="saturn" data-i18n="presetSaturn">🪐 土星冰环</button>
+          <button type="button" class="btn" id="preset-disrupt" data-preset="disrupt" data-i18n="presetDisrupt">💥 越界撕裂直播</button>
+          <button type="button" class="btn" id="preset-hot" data-preset="hot" data-i18n="presetHot">☀️ 内太阳系高温</button>
+        </div>
+        <div class="action-group">
+          <button type="button" class="btn btn-primary" id="btn-play">⏸ 暂停</button>
+          <button type="button" class="btn btn-reset" id="btn-reset" data-i18n="btnReset">🔄 重组完整卫星</button>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <!-- Slider 1: Moon Orbit Distance -->
+        <div class="control-box">
+          <div class="control-head">
+            <span class="control-name" data-i18n="sliderOrbit">卫星轨道距离</span>
+            <span class="control-val" id="val-orbit">3.15 R</span>
+          </div>
+          <input type="range" id="slider-orbit" min="2.45" max="6.20" step="0.05" value="3.35" aria-label="Moon Orbit Distance">
+          <div class="slider-hints">
+            <span data-i18n="orbitNear">靠近行星（撕裂区）</span>
+            <span data-i18n="orbitFar">远离行星（安全区）</span>
+          </div>
+        </div>
+
+        <!-- Slider 2: Planet Mass / Gravity -->
+        <div class="control-box">
+          <div class="control-head">
+            <span class="control-name" data-i18n="sliderMass">行星质量与引力</span>
+            <span class="control-val warm" id="val-mass">1.35×</span>
+          </div>
+          <input type="range" id="slider-mass" min="0.40" max="2.20" step="0.05" value="1.35" aria-label="Planet Gravity">
+          <div class="slider-hints">
+            <span data-i18n="massLow">小型岩石行星</span>
+            <span data-i18n="massHigh">超级巨行星</span>
+          </div>
+        </div>
+
+        <!-- Slider 3: Space Temperature -->
+        <div class="control-box">
+          <div class="control-head">
+            <span class="control-name" data-i18n="sliderTemp">太空温度（冰线）</span>
+            <span class="control-val" id="val-temp">85 K</span>
+          </div>
+          <input type="range" id="slider-temp" min="60" max="350" step="5" value="85" aria-label="Space Temperature">
+          <div class="slider-hints">
+            <span data-i18n="tempCold">极寒外太阳系</span>
+            <span data-i18n="tempHot">炽热内太阳系</span>
+          </div>
+        </div>
+
+        <!-- Toggle Switch: Roche Limit & Force Vectors -->
+        <div class="toggle-box">
+          <span class="toggle-label" data-i18n="toggleForces">洛希极限与潮汐力</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-forces" checked aria-label="Show Roche Limit and Tidal Forces">
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Layered Educational Content (4 Cards) -->
+  <main class="content-main">
+    <!-- Card 1: Quick Answer -->
+    <article class="card card-quick">
+      <div class="card-kicker kicker-quick" data-i18n="kickerQuick">✨ 一句话秒懂</div>
+      <p class="quick-answer-text" data-i18n="quickAnswer">
+        外太阳系的巨行星引力超级大，能把靠得太近的冰卫星在“洛希极限”内拉碎成无数冰块；而且这里离太阳极远、冷得像超级大冰箱，冰块不会融化蒸发，便围绕赤道排成璀璨的行星环！
+      </p>
+    </article>
+
+    <!-- Card 2 & 3: Story + Science -->
+    <div class="two-col-grid">
+      <!-- Card 2: Kid-Friendly Story & Analogy -->
+      <article class="card">
+        <div class="card-kicker kicker-story" data-i18n="kickerStory">🧸 小朋友也能懂的故事与比喻</div>
+        <h2 data-i18n="storyHeading">宇宙里的“引力拔河”和“大冰箱”</h2>
+        <div class="card-body" data-i18n-html="storyBody">
+          <p>想象你在游乐园里抱着用小雪块堆成的雪人，不小心走到了一个超级巨无霸磁铁旁边。磁铁对雪人<strong>前面</strong>的吸力特别大，对雪人<strong>后面</strong>的吸力却小得多！就像两个大力士一前一后扯着棉花糖，雪人前面的雪块被猛地往前拽，后面的雪块却拉不住它，“咔嚓”一下，雪人就碎成了一大把亮晶晶的小冰球。</p>
+          <p>外太阳系的木星、土星、天王星和海王星，就是宇宙里四个超级大块头！那些不小心跨过危险线的冰卫星，就会在引力拔河里被撕成漫天冰屑。为什么地球和火星旁边没有这么亮的大冰环呢？因为内太阳系离太阳太近，像烈日下的马路，冰块一撒上去就化成了水汽；而外太阳系就像一台零下两百度的超级大冰箱，碎冰块永远冻得硬邦邦，像穿着冰鞋的小精灵，围着巨行星的腰部一圈圈滑出最闪亮的星际跑道！</p>
+        </div>
+      </article>
+
+      <!-- Card 3: Deeper Science Mechanism -->
+      <article class="card">
+        <div class="card-kicker kicker-science" data-i18n="kickerScience">🔬 科学原理深挖</div>
+        <h2 data-i18n="scienceHeading">洛希极限、潮汐撕裂与冰线的三重协作</h2>
+        <div class="card-body" data-i18n-html="scienceBody">
+          <p>行星环的诞生需要三个关键条件同时满足。第一是<strong>强引力与洛希极限</strong>：引力大小与距离平方成反比。当一颗由冰和岩石组成的小卫星或彗星进入行星周围的“洛希极限”（约行星半径的 2.4 倍）以内时，行星对卫星近侧与远侧产生的引力差——也就是<strong>潮汐力</strong>——会按距离的三次方急剧增强，一旦超过卫星自身的凝聚引力，卫星就会被彻底拉碎。</p>
+          <p>第二是<strong>外太阳系的极低温（冰线之外）</strong>：在距离太阳超过“冰线”的寒冷区域，温度常低于 120 K（约 -153°C）。水冰在真空中也能保持固态且反射率极高，例如土星环中超过 95% 都是水冰；而内太阳系高温会让冰迅速升华消散。第三是<strong>开普勒速度差与扁平化</strong>：靠内侧的碎块公转更快、外侧更慢，整团碎屑会被逐渐拉长成首尾相连的圆环，相互碰撞消去上下晃动后，最终在行星赤道面形成薄如蝉翼的壮丽行星环。</p>
+        </div>
+        <div class="fact-pills">
+          <span class="fact-pill" data-i18n="fact1">🪐 四大外行星全都有环</span>
+          <span class="fact-pill" data-i18n="fact2">❄️ 土星环 95%+ 是水冰</span>
+          <span class="fact-pill" data-i18n="fact3">📏 潮汐力 ∝ 1 / 距离³</span>
+        </div>
+      </article>
+    </div>
+
+    <!-- Card 4: Try It Yourself -->
+    <article class="card">
+      <div class="card-kicker kicker-try" data-i18n="kickerTry">🎮 动手玩一玩</div>
+      <h2 data-i18n="tryHeading">3 个趣味小实验，亲手制造行星环</h2>
+      <div class="experiments-grid">
+        <div class="exp-item">
+          <div>
+            <div class="exp-num">1</div>
+            <h3 class="exp-title" data-i18n="exp1Title">直击小卫星跨过洛希极限</h3>
+            <p class="exp-desc" data-i18n="exp1Desc">点击“💥 越界撕裂直播”预设，或把“卫星轨道距离”滑块往左拖进红色虚线圈内。注意观察橙红色近侧引力箭头比蓝色远侧箭头长很多，小卫星会先被拉成橄榄球，再一路散开缠绕成完整光环！</p>
+          </div>
+          <button type="button" class="exp-btn" data-exp="1" data-i18n="expBtn">▶ 立即开始实验 1</button>
+        </div>
+
+        <div class="exp-item">
+          <div>
+            <div class="exp-num">2</div>
+            <h3 class="exp-title" data-i18n="exp2Title">放大行星引力，扩张危险区</h3>
+            <p class="exp-desc" data-i18n="exp2Desc">先点“🔄 重组完整卫星”，再把“行星质量与引力”滑块从左往右拉大。你会看到红色“洛希极限”边界不断向外扩张，把原本在安全轨道上悠闲绕行的小卫星一口吞进撕裂区！</p>
+          </div>
+          <button type="button" class="exp-btn" data-exp="2" data-i18n="expBtn2">▶ 立即开始实验 2</button>
+        </div>
+
+        <div class="exp-item">
+          <div>
+            <div class="exp-num">3</div>
+            <h3 class="exp-title" data-i18n="exp3Title">跨过冰线：当冰环遇到烈日</h3>
+            <p class="exp-desc" data-i18n="exp3Desc">在土星环形成后，把“太空温度（冰线）”滑块慢慢往右拉高到 300 K 以上（或点击“☀️ 内太阳系高温”）。观察璀璨的冰块如何缩小、化作薄雾升华消失，瞬间明白为什么地球和火星留不住明亮的冰环！</p>
+          </div>
+          <button type="button" class="exp-btn" data-exp="3" data-i18n="expBtn3">▶ 立即开始实验 3</button>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© One AI Team · <span data-i18n="footerTag">《3D 十万个为什么》交互科学馆</span></div>
+      <a href="/" class="footer-link" data-i18n="backHome">← 返回《3D 十万个为什么》首页</a>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================
+    // 1. TRILINGUAL I18N DICTIONARY (ZH / EN / FR)
+    // =========================================================
+    const I18N = {
+      zh: {
+        pageTitle: '为什么外太阳系行星大多拥有行星环？ | 3D 十万个为什么',
+        brand: '《3D 十万个为什么》',
+        ageBadge: '7–9岁 · 天文与引力',
+        questionTitle: '为什么外太阳系行星大多拥有行星环？',
+        heroSubtitle: '3D 互动天文实验室 · 亲眼见证小卫星跨过隐形边界、被潮汐力撕碎并铺成冰晶光环',
+        tagRoche: '洛希极限',
+        tagTidal: '潮汐撕裂',
+        tagFrost: '太阳系冰线',
+        hudTitle: '实时引力监测',
+        hudOrbitRatio: '轨道 / 洛希极限',
+        hudTidalForce: '潮汐撕扯力',
+        hudTemp: '太空温度',
+        hudIceRetention: '冰块留存率',
+        statusSafe: '安全轨道 · 卫星完整',
+        statusTearing: '越界！正在潮汐撕裂',
+        statusRing: '壮观冰环已形成',
+        statusHot: '温度过高 · 冰块升华',
+        statusReforming: '安全区 · 碎块缓慢聚拢',
+        tidalUnit: '× 临界值',
+        legendRoche: '红色光圈：洛希极限边界',
+        legendNear: '橙红长箭头：近侧强引力',
+        legendFar: '蓝色短箭头：远侧弱引力',
+        legendIce: '闪亮颗粒：冰块与岩屑',
+        dragHint: '🖱️ 拖动旋转视角 · 滚轮或双指缩放',
+        presetsLabel: '场景预设：',
+        presetSaturn: '🪐 土星冰环',
+        presetDisrupt: '💥 越界撕裂直播',
+        presetHot: '☀️ 内太阳系高温',
+        btnPause: '⏸ 暂停',
+        btnPlay: '▶ 播放',
+        btnReset: '🔄 重组完整卫星',
+        sliderOrbit: '卫星轨道距离',
+        orbitNear: '靠近行星（撕裂区）',
+        orbitFar: '远离行星（安全区）',
+        sliderMass: '行星质量与引力',
+        massLow: '小型岩石行星',
+        massHigh: '超级巨行星',
+        sliderTemp: '太空温度（冰线）',
+        tempCold: '极寒外太阳系',
+        tempHot: '炽热内太阳系',
+        toggleForces: '洛希极限与潮汐力',
+        kickerQuick: '✨ 一句话秒懂',
+        quickAnswer: '外太阳系的巨行星引力超级大，能把靠得太近的冰卫星在“洛希极限”内拉碎成无数冰块；而且这里离太阳极远、冷得像超级大冰箱，冰块不会融化蒸发，便围绕赤道排成璀璨的行星环！',
+        kickerStory: '🧸 小朋友也能懂的故事与比喻',
+        storyHeading: '宇宙里的“引力拔河”和“大冰箱”',
+        storyBody: '<p>想象你在游乐园里抱着用小雪块堆成的雪人，不小心走到了一个超级巨无霸磁铁旁边。磁铁对雪人<strong>前面</strong>的吸力特别大，对雪人<strong>后面</strong>的吸力却小得多！就像两个大力士一前一后扯着棉花糖，雪人前面的雪块被猛地往前拽，后面的雪块却拉不住它，“咔嚓”一下，雪人就碎成了一大把亮晶晶的小冰球。</p><p>外太阳系的木星、土星、天王星和海王星，就是宇宙里四个超级大块头！那些不小心跨过危险线的冰卫星，就会在引力拔河里被撕成漫天冰屑。为什么地球和火星旁边没有这么亮的大冰环呢？因为内太阳系离太阳太近，像烈日下的马路，冰块一撒上去就化成了水汽；而外太阳系就像一台零下两百度的超级大冰箱，碎冰块永远冻得硬邦邦，像穿着冰鞋的小精灵，围着巨行星的腰部一圈圈滑出最闪亮的星际跑道！</p>',
+        kickerScience: '🔬 科学原理深挖',
+        scienceHeading: '洛希极限、潮汐撕裂与冰线的三重协作',
+        scienceBody: '<p>行星环的诞生需要三个关键条件同时满足。第一是<strong>强引力与洛希极限</strong>：引力大小与距离平方成反比。当一颗由冰和岩石组成的小卫星或彗星进入行星周围的“洛希极限”（约行星半径的 2.4 倍）以内时，行星对卫星近侧与远侧产生的引力差——也就是<strong>潮汐力</strong>——会按距离的三次方急剧增强，一旦超过卫星自身的凝聚引力，卫星就会被彻底拉碎。</p><p>第二是<strong>外太阳系的极低温（冰线之外）</strong>：在距离太阳超过“冰线”的寒冷区域，温度常低于 120 K（约 -153°C）。水冰在真空中也能保持固态且反射率极高，例如土星环中超过 95% 都是水冰；而内太阳系高温会让冰迅速升华消散。第三是<strong>开普勒速度差与扁平化</strong>：靠内侧的碎块公转更快、外侧更慢，整团碎屑会被逐渐拉长成首尾相连的圆环，相互碰撞消去上下晃动后，最终在行星赤道面形成薄如蝉翼的壮丽行星环。</p>',
+        fact1: '🪐 四大外行星全都有环',
+        fact2: '❄️ 土星环 95%+ 是水冰',
+        fact3: '📏 潮汐力 ∝ 1 / 距离³',
+        kickerTry: '🎮 动手玩一玩',
+        tryHeading: '3 个趣味小实验，亲手制造行星环',
+        exp1Title: '直击小卫星跨过洛希极限',
+        exp1Desc: '点击“💥 越界撕裂直播”预设，或把“卫星轨道距离”滑块往左拖进红色虚线圈内。注意观察橙红色近侧引力箭头比蓝色远侧箭头长很多，小卫星会先被拉成橄榄球，再一路散开缠绕成完整光环！',
+        exp2Title: '放大行星引力，扩张危险区',
+        exp2Desc: '先点“🔄 重组完整卫星”，再把“行星质量与引力”滑块从左往右拉大。你会看到红色“洛希极限”边界不断向外扩张，把原本在安全轨道上悠闲绕行的小卫星一口吞进撕裂区！',
+        exp3Title: '跨过冰线：当冰环遇到烈日',
+        exp3Desc: '在土星环形成后，把“太空温度（冰线）”滑块慢慢往右拉高到 300 K 以上（或点击“☀️ 内太阳系高温”）。观察璀璨的冰块如何缩小、化作薄雾升华消失，瞬间明白为什么地球和火星留不住明亮的冰环！',
+        expBtn: '▶ 立即开始实验 1',
+        expBtn2: '▶ 立即开始实验 2',
+        expBtn3: '▶ 立即开始实验 3',
+        footerTag: '《3D 十万个为什么》交互科学馆',
+        backHome: '← 返回《3D 十万个为什么》首页'
+      },
+      en: {
+        pageTitle: 'Why do most outer planets have planetary rings? | 3D 100k Why',
+        brand: '3D 100k Why Encyclopedia',
+        ageBadge: 'Ages 7–9 · Astronomy & Gravity',
+        questionTitle: 'Why do most outer planets have planetary rings?',
+        heroSubtitle: '3D Astronomy Lab · Watch an icy moon cross the invisible Roche limit and unwind into glittering rings',
+        tagRoche: 'Roche Limit',
+        tagTidal: 'Tidal Disruption',
+        tagFrost: 'Solar Frost Line',
+        hudTitle: 'Live Gravity Monitor',
+        hudOrbitRatio: 'Orbit / Roche Limit',
+        hudTidalForce: 'Tidal Stretch Force',
+        hudTemp: 'Space Temperature',
+        hudIceRetention: 'Ice Survival',
+        statusSafe: 'Safe Orbit · Moon Intact',
+        statusTearing: 'Danger! Tearing Apart',
+        statusRing: 'Icy Ring System Formed',
+        statusHot: 'Too Hot · Ice Sublimating',
+        statusReforming: 'Safe Zone · Clumping Back',
+        tidalUnit: '× Limit',
+        legendRoche: 'Crimson Ring: Roche Limit',
+        legendNear: 'Long Coral Arrow: Near Pull',
+        legendFar: 'Short Blue Arrow: Far Pull',
+        legendIce: 'Sparkling Grains: Ice & Rock',
+        dragHint: '🖱️ Drag to orbit · Scroll or pinch to zoom',
+        presetsLabel: 'Presets:',
+        presetSaturn: '🪐 Saturn’s Icy Rings',
+        presetDisrupt: '💥 Live Tidal Disruption',
+        presetHot: '☀️ Hot Inner Planet',
+        btnPause: '⏸ Pause',
+        btnPlay: '▶ Play',
+        btnReset: '🔄 Reform Intact Moon',
+        sliderOrbit: 'Moon Orbit Distance',
+        orbitNear: 'Closer (Tear Zone)',
+        orbitFar: 'Farther (Safe Zone)',
+        sliderMass: 'Planet Mass & Gravity',
+        massLow: 'Small Rocky Planet',
+        massHigh: 'Super Gas Giant',
+        sliderTemp: 'Space Temp (Frost Line)',
+        tempCold: 'Freezing Outer Space',
+        tempHot: 'Scorching Inner Space',
+        toggleForces: 'Roche Limit & Forces',
+        kickerQuick: '✨ Quick Answer',
+        quickAnswer: 'Outer giant planets have huge gravity that rips nearby icy moons apart inside an invisible zone called the Roche limit—and because outer space is freezing cold, those broken ice chunks stay frozen and spread into dazzling rings!',
+        kickerStory: '🧸 Kid-Friendly Story & Analogy',
+        storyHeading: 'A Cosmic Tug-of-War Inside a Giant Freezer',
+        storyBody: '<p>Imagine carrying a loose snowman built from chunky snowballs and wandering too close to a colossal space magnet. The magnet pulls <strong>much harder on the front</strong> of your snowman than on its <strong>back</strong>! Just like stretching a soft marshmallow from one end faster than the other can follow, the front snowballs yank ahead, the back ones lag behind, and—<em>crack!</em>—the snowman bursts into a cloud of sparkling ice cubes.</p><p>Jupiter, Saturn, Uranus, and Neptune are the four heavyweight champions of our outer Solar System, so any icy moon that drifts across their danger line gets shredded in this gravity tug-of-war. Why don’t Earth or Mars wear bright ice rings too? Because the inner Solar System is like a sunny summer sidewalk where scattered ice cubes melt and vanish into mist. Out beyond the Frost Line, space is a super-cold cosmic freezer below -180°C—so the icy chunks stay rock-solid forever, skating in neat glowing laps around their giant planet!</p>',
+        kickerScience: '🔬 Deeper Science Mechanism',
+        scienceHeading: 'How the Roche Limit, Tidal Forces & Frost Line Work Together',
+        scienceBody: '<p>Spectacular planetary rings require three physical ingredients working together. First is <strong>immense gravity and the Roche limit</strong>: gravity weakens with the square of distance. When an icy moon or comet strays inside a planet’s Roche limit (roughly 2.4 planetary radii), the difference in gravitational pull between its near side and far side—the <strong>tidal force</strong>—surges as the inverse cube of distance (∝ 1/r³). Once tidal stretching exceeds the moon’s own self-gravity, the body fractures into billions of fragments.</p><p>Second is <strong>extreme cold beyond the Solar System’s Frost Line</strong>: far from the Sun, temperatures drop below 120 K (-153°C), allowing reflective water ice to survive in vacuum instead of sublimating away (Saturn’s rings are over 95% water ice!). Third is <strong>Keplerian orbital shear and flattening</strong>: inner fragments orbit faster than outer ones, stretching the debris cloud completely around the planet, while gentle collisions cancel vertical bobbing and flatten the ring into a paper-thin equatorial disk.</p>',
+        fact1: '🪐 All 4 Outer Giants Have Rings',
+        fact2: '❄️ Saturn’s Rings: 95%+ Water Ice',
+        fact3: '📏 Tidal Force ∝ 1 / Distance³',
+        kickerTry: '🎮 Try It Yourself',
+        tryHeading: '3 Hands-On Mini-Experiments',
+        exp1Title: 'Watch a Moon Cross the Roche Limit',
+        exp1Desc: 'Click “💥 Live Tidal Disruption” or drag “Moon Orbit Distance” left inside the glowing crimson ring. Compare the long coral near-side arrow to the shorter blue far-side arrow as the moon stretches like a football and unwinds into a full ring!',
+        exp2Title: 'Supercharge Gravity to Expand Danger',
+        exp2Desc: 'Click “🔄 Reform Intact Moon”, then slowly slide “Planet Mass & Gravity” up to the right. Watch the crimson Roche Limit ring expand outward and swallow a moon that used to orbit in total safety!',
+        exp3Title: 'Cross the Frost Line into Sunlight',
+        exp3Desc: 'With Saturn’s rings shining, drag “Space Temp (Frost Line)” above 300 K (or click “☀️ Hot Inner Planet”). Watch the bright ice chunks shrink and evaporate into mist—revealing why inner planets can’t keep icy rings!',
+        expBtn: '▶ Launch Experiment 1',
+        expBtn2: '▶ Launch Experiment 2',
+        expBtn3: '▶ Launch Experiment 3',
+        footerTag: '3D 100k Why Interactive Science Museum',
+        backHome: '← Back to 3D 100k Why Home'
+      },
+      fr: {
+        pageTitle: 'Pourquoi la plupart des planètes externes ont-elles des anneaux ? | 3D 100k Pourquoi',
+        brand: 'Encyclopédie 3D 100k Pourquoi',
+        ageBadge: '7–9 ans · Astronomie & Gravité',
+        questionTitle: 'Pourquoi la plupart des planètes externes ont-elles des anneaux ?',
+        heroSubtitle: 'Labo d’astronomie 3D · Observe une lune glacée franchir la limite de Roche et se transformer en anneaux',
+        tagRoche: 'Limite de Roche',
+        tagTidal: 'Forces de marée',
+        tagFrost: 'Ligne des glaces',
+        hudTitle: 'Moniteur gravitationnel',
+        hudOrbitRatio: 'Orbite / Limite de Roche',
+        hudTidalForce: 'Force de marée',
+        hudTemp: 'Température spatiale',
+        hudIceRetention: 'Survie de la glace',
+        statusSafe: 'Orbite sûre · Lune intacte',
+        statusTearing: 'Alerte ! Dislocation en cours',
+        statusRing: 'Anneaux de glace formés',
+        statusHot: 'Trop chaud · Glace sublimée',
+        statusReforming: 'Zone sûre · Regroupement',
+        tidalUnit: '× Seuil',
+        legendRoche: 'Cercle rouge : Limite de Roche',
+        legendNear: 'Flèche corail : Attraction proche',
+        legendFar: 'Flèche bleue : Attraction lointaine',
+        legendIce: 'Éclats brillants : Glace & roche',
+        dragHint: '🖱️ Glisser pour pivoter · Molette ou pincement pour zoomer',
+        presetsLabel: 'Scénarios :',
+        presetSaturn: '🪐 Anneaux de Saturne',
+        presetDisrupt: '💥 Rupture en direct',
+        presetHot: '☀️ Planète interne chaude',
+        btnPause: '⏸ Pause',
+        btnPlay: '▶ Lecture',
+        btnReset: '🔄 Reformer la lune',
+        sliderOrbit: 'Distance de la lune',
+        orbitNear: 'Proche (zone de rupture)',
+        orbitFar: 'Loin (zone sûre)',
+        sliderMass: 'Masse & gravité',
+        massLow: 'Petite planète rocheuse',
+        massHigh: 'Super géante gazeuse',
+        sliderTemp: 'Température (ligne des glaces)',
+        tempCold: 'Espace externe glacial',
+        tempHot: 'Espace interne brûlant',
+        toggleForces: 'Limite & forces de marée',
+        kickerQuick: '✨ En un clin d’œil',
+        quickAnswer: 'Les géantes du système solaire externe ont une gravité colossale qui déchire les lunes glacées trop proches dans la « limite de Roche », et le froid extrême loin du Soleil empêche la glace de fondre, formant de magnifiques anneaux !',
+        kickerStory: '🧸 L’histoire pour comprendre',
+        storyHeading: 'Un tir à la corde cosmique dans un congélateur géant',
+        storyBody: '<p>Imagine que tu portes un bonhomme de neige fragile et que tu t’approches trop d’un aimant gigantesque. L’aimant tire <strong>beaucoup plus fort sur l’avant</strong> du bonhomme que sur son <strong>arrière</strong> ! Comme quand on tire trop fort sur une guimauve, l’avant file vers l’aimant, l’arrière reste en retard et—<em>crac !</em>—le bonhomme éclate en une pluie de glaçons étincelants.</p><p>Jupiter, Saturne, Uranus et Neptune sont les quatre poids lourds de l’espace externe : toute lune glacée qui franchit leur ligne invisible est déchirée par ce tir à la corde gravitationnel. Pourquoi la Terre ou Mars n’ont-elles pas de grands anneaux brillants ? Parce que près du Soleil, c’est un trottoir en plein été où la glace fond vite en vapeur. Loin du Soleil, c’est un congélateur géant à moins 190 °C : les éclats de glace restent durs pour toujours et patinent en cercles parfaits autour de leur planète !</p>',
+        kickerScience: '🔬 Le mécanisme scientifique',
+        scienceHeading: 'Limite de Roche, forces de marée et ligne des glaces',
+        scienceBody: '<p>Trois phénomènes expliquent les anneaux des planètes externes. D’abord, la <strong>gravité intense et la limite de Roche</strong> : la gravité diminue avec le carré de la distance. Lorsqu’une petite lune glacée ou une comète pénètre sous la limite de Roche (environ 2,4 rayons planétaires), la différence d’attraction entre sa face proche et sa face éloignée—la <strong>force de marée</strong>—grimpe comme l’inverse du cube de la distance (∝ 1/r³) et surpasse la cohésion de la lune, qui se fragmente en milliards de morceaux.</p><p>Ensuite, le <strong>froid extrême au-delà de la ligne des glaces</strong> : sous 120 K (-153 °C), la glace d’eau reste solide et très brillante au lieu de se sublimer (les anneaux de Saturne contiennent plus de 95 % de glace d’eau). Enfin, le <strong>cisaillement képlérien</strong> : les débris internes tournent plus vite que les externes, étirant le nuage tout autour de la planète, tandis que les collisions aplatissent l’ensemble en un disque très fin sur le plan équatorial.</p>',
+        fact1: '🪐 Les 4 géantes ont des anneaux',
+        fact2: '❄️ Anneaux de Saturne : 95 %+ de glace',
+        fact3: '📏 Force de marée ∝ 1 / distance³',
+        kickerTry: '🎮 À toi de jouer',
+        tryHeading: '3 mini-expériences pour créer tes propres anneaux',
+        exp1Title: 'Observer une lune franchir la limite de Roche',
+        exp1Desc: 'Clique sur « 💥 Rupture en direct » ou glisse « Distance de la lune » vers la gauche dans le cercle rouge. Compare la longue flèche corail à la petite flèche bleue pendant que la lune s’étire puis s’enroule en un anneau complet !',
+        exp2Title: 'Augmenter la gravité pour agrandir le danger',
+        exp2Desc: 'Clique sur « 🔄 Reformer la lune », puis augmente le curseur « Masse & gravité ». Regarde le cercle rouge de la limite de Roche s’agrandir et avaler une lune qui était pourtant en sécurité !',
+        exp3Title: 'Franchir la ligne des glaces vers le Soleil',
+        exp3Desc: 'Avec les anneaux de Saturne actifs, monte « Température » au-dessus de 300 K (ou clique sur « ☀️ Planète interne chaude »). Regarde les éclats de glace rétrécir et s’évaporer en brume !',
+        expBtn: '▶ Lancer l’expérience 1',
+        expBtn2: '▶ Lancer l’expérience 2',
+        expBtn3: '▶ Lancer l’expérience 3',
+        footerTag: 'Musée scientifique interactif 3D 100k Pourquoi',
+        backHome: '← Retour à l’accueil 3D 100k Pourquoi'
+      }
+    };
+
+    let currentLang = 'zh';
+
+    // =========================================================
+    // 2. SIMULATION STATE
+    // =========================================================
+    const state = {
+      orbitRadius: 3.35,   // in scene units
+      planetMass: 1.35,    // relative giant mass (0.4 .. 2.2)
+      tempK: 85,           // Kelvin (60 .. 350)
+      showForces: true,
+      paused: false,
+      disruption: 1.0,     // 0 = intact moon, 1 = fully spread equatorial ring
+      moonAngle: 0.65,
+      simTime: 0,
+      activePreset: 'saturn'
+    };
+
+    function getPlanetRadius() {
+      return 1.55 * Math.pow(state.planetMass, 0.23);
+    }
+
+    function getRocheRadius() {
+      // Exact M^(1/3) scaling for fixed moon density
+      return 3.85 * Math.pow(state.planetMass, 1 / 3);
+    }
+
+    function getTidalRatio() {
+      const r = Math.max(state.orbitRadius, getPlanetRadius() + 0.55);
+      const roche = getRocheRadius();
+      return Math.pow(roche / r, 3);
+    }
+
+    function getIceFactor() {
+      // Below 145K: 100% solid ice; above 255K: volatile water ice sublimates away
+      return Math.max(0, Math.min(1, (255 - state.tempK) / 110));
+    }
+
+    // =========================================================
+    // 3. THREE.JS SCENE SETUP
+    // =========================================================
+    const canvas = document.getElementById('scene-canvas');
+    const stageEl = document.getElementById('stage-container');
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050814, 0.011);
+
+    const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 160);
+
+    // Custom spherical orbit camera with smooth damping
+    const camOrbit = {
+      theta: 0.68,
+      phi: 1.08,
+      radius: 11.4,
+      targetTheta: 0.68,
+      targetPhi: 1.08,
+      targetRadius: 11.4,
+      dragging: false,
+      hasInteracted: false,
+      lastX: 0,
+      lastY: 0,
+      pinchDist: 0
+    };
+
+    function updateCameraTransform() {
+      const sinPhi = Math.sin(camOrbit.phi);
+      camera.position.set(
+        camOrbit.radius * sinPhi * Math.sin(camOrbit.theta),
+        camOrbit.radius * Math.cos(camOrbit.phi),
+        camOrbit.radius * sinPhi * Math.cos(camOrbit.theta)
+      );
+      camera.lookAt(0, 0, 0);
+    }
+    updateCameraTransform();
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0x8ec5ff, 0x161b33, 0.62);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff4e0, 2.35);
+    sunLight.position.set(14, 7.5, 10);
+    scene.add(sunLight);
+
+    const rimLight = new THREE.PointLight(0x4cc9f0, 2.2, 35, 1.4);
+    rimLight.position.set(-9, -4, -9);
+    scene.add(rimLight);
+
+    const warmBounceLight = new THREE.PointLight(0xffb703, 0.9, 25, 1.5);
+    warmBounceLight.position.set(5, 2, 6);
+    scene.add(warmBounceLight);
+
+    // =========================================================
+    // 4. PROCEDURAL CANVAS TEXTURES
+    // =========================================================
+    function createGasGiantTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+      grad.addColorStop(0.00, '#5a6d85');
+      grad.addColorStop(0.10, '#8d8c88');
+      grad.addColorStop(0.20, '#d8be8e');
+      grad.addColorStop(0.31, '#e8d3a8');
+      grad.addColorStop(0.42, '#c89b63');
+      grad.addColorStop(0.50, '#f0deb9');
+      grad.addColorStop(0.58, '#d4a36a');
+      grad.addColorStop(0.70, '#e5cf9f');
+      grad.addColorStop(0.82, '#b68c5c');
+      grad.addColorStop(0.91, '#7e7d82');
+      grad.addColorStop(1.00, '#4f627a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Subtle atmospheric jet bands & ripples
+      for (let i = 0; i < 42; i++) {
+        const y = (i / 42) * c.height;
+        const h = 4 + (i % 5) * 3;
+        ctx.fillStyle = i % 2 === 0
+          ? `rgba(255, 245, 220, ${0.06 + (i % 4) * 0.025})`
+          : `rgba(115, 72, 38, ${0.06 + (i % 3) * 0.03})`;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        for (let x = 0; x <= c.width; x += 32) {
+          const wave = Math.sin((x / c.width) * Math.PI * 6 + i * 0.8) * 3.5;
+          ctx.lineTo(x, y + wave);
+        }
+        ctx.lineTo(c.width, y + h);
+        ctx.lineTo(0, y + h);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Soft oval storm swirls
+      const storms = [
+        { x: 260, y: 205, rx: 38, ry: 16, col: 'rgba(255, 238, 200, 0.34)' },
+        { x: 690, y: 318, rx: 46, ry: 18, col: 'rgba(196, 122, 68, 0.36)' },
+        { x: 840, y: 170, rx: 28, ry: 12, col: 'rgba(250, 232, 195, 0.28)' }
+      ];
+      storms.forEach(s => {
+        const rg = ctx.createRadialGradient(s.x, s.y, 2, s.x, s.y, s.rx);
+        rg.addColorStop(0, s.col);
+        rg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.scale(1, s.ry / s.rx);
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(0, 0, s.rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createRockyPlanetTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+      grad.addColorStop(0.0, '#c27b5b');
+      grad.addColorStop(0.25, '#c9623d');
+      grad.addColorStop(0.5, '#b84c2e');
+      grad.addColorStop(0.75, '#d17148');
+      grad.addColorStop(1.0, '#9e5c45');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Dusty blotches & impact craters
+      let seed = 42;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      for (let i = 0; i < 95; i++) {
+        const x = rand() * c.width;
+        const y = rand() * c.height;
+        const r = 10 + rand() * 44;
+        ctx.fillStyle = rand() > 0.5 ? 'rgba(92, 32, 18, 0.22)' : 'rgba(245, 168, 120, 0.16)';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < 65; i++) {
+        const x = rand() * c.width;
+        const y = 30 + rand() * (c.height - 60);
+        const r = 4 + rand() * 14;
+        ctx.strokeStyle = 'rgba(255, 200, 165, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createMoonTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#c8e4f4';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      let seed = 109;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      // Rocky & icy terrain patches
+      for (let i = 0; i < 70; i++) {
+        const x = rand() * c.width;
+        const y = rand() * c.height;
+        const r = 10 + rand() * 36;
+        ctx.fillStyle = rand() > 0.4 ? 'rgba(245, 252, 255, 0.35)' : 'rgba(110, 145, 175, 0.28)';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Craters
+      for (let i = 0; i < 45; i++) {
+        const x = rand() * c.width;
+        const y = 16 + rand() * (c.height - 32);
+        const r = 4 + rand() * 14;
+        ctx.fillStyle = 'rgba(84, 118, 148, 0.32)';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(240, 250, 255, 0.48)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      // Faint cryo-fissures (Europa/Enceladus style)
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.45)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 14; i++) {
+        ctx.beginPath();
+        let x = rand() * c.width;
+        let y = rand() * c.height;
+        ctx.moveTo(x, y);
+        for (let s = 0; s < 5; s++) {
+          x += (rand() - 0.5) * 70;
+          y += (rand() - 0.5) * 45;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    // Planar concentric ring texture for RingGeometry (UVs centered at 0.5, 0.5)
+    function createRingSheetTexture() {
+      const size = 512;
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const cx = size / 2;
+      const cy = size / 2;
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Draw fine concentric ringlet bands from inner radius (0.48) to outer (1.0)
+      for (let i = 0; i < 110; i++) {
+        const t = i / 110; // 0 = inner, 1 = outer
+        const r = (0.48 + t * 0.50) * (size / 2);
+
+        // Cassini-like division gap around t = 0.62 .. 0.70
+        let alpha = 0.0;
+        if (t < 0.06) {
+          alpha = t / 0.06 * 0.25;
+        } else if (t > 0.62 && t < 0.70) {
+          alpha = 0.04;
+        } else if (t > 0.94) {
+          alpha = (1 - t) / 0.06 * 0.35;
+        } else {
+          const ripple = 0.5 + 0.5 * Math.sin(t * 78) * Math.cos(t * 23);
+          alpha = 0.18 + ripple * 0.32;
+        }
+
+        const warmMix = 0.5 + 0.5 * Math.sin(t * 17);
+        const red = Math.round(215 + warmMix * 36);
+        const green = Math.round(225 + warmMix * 20);
+        const blue = Math.round(248 - warmMix * 38);
+
+        ctx.strokeStyle = `rgba(${red}, ${green}, ${blue}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createRocheZoneTexture() {
+      const size = 512;
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const cx = size / 2;
+      const cy = size / 2;
+
+      const rg = ctx.createRadialGradient(cx, cy, size * 0.16, cx, cy, size * 0.5);
+      rg.addColorStop(0.0, 'rgba(255, 82, 110, 0.00)');
+      rg.addColorStop(0.55, 'rgba(255, 82, 110, 0.06)');
+      rg.addColorStop(0.90, 'rgba(255, 92, 118, 0.16)');
+      rg.addColorStop(0.985, 'rgba(255, 110, 132, 0.42)');
+      rg.addColorStop(1.0, 'rgba(255, 110, 132, 0.00)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, size, size);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createSoftGlowTexture() {
+      const size = 128;
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const rg = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
+      rg.addColorStop(0.0, 'rgba(255, 255, 255, 1)');
+      rg.addColorStop(0.28, 'rgba(255, 232, 185, 0.55)');
+      rg.addColorStop(0.65, 'rgba(130, 200, 255, 0.12)');
+      rg.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, size, size);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const gasGiantTex = createGasGiantTexture();
+    const rockyPlanetTex = createRockyPlanetTexture();
+    const moonTex = createMoonTexture();
+    const ringSheetTex = createRingSheetTexture();
+    const rocheZoneTex = createRocheZoneTexture();
+    const softGlowTex = createSoftGlowTexture();
+
+    // =========================================================
+    // 5. BUILD 3D ASTRONOMICAL OBJECTS
+    // =========================================================
+
+    // 5A. Deep Cosmos Starfield
+    {
+      const starCount = 1500;
+      const positions = new Float32Array(starCount * 3);
+      const colors = new Float32Array(starCount * 3);
+      const palette = [
+        new THREE.Color(0xffffff),
+        new THREE.Color(0xcce7ff),
+        new THREE.Color(0xffe6b8),
+        new THREE.Color(0xa5d8ff)
+      ];
+      for (let i = 0; i < starCount; i++) {
+        const r = 38 + Math.random() * 55;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = r * Math.cos(phi);
+        positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+        const col = palette[i % palette.length];
+        const b = 0.55 + Math.random() * 0.45;
+        colors[i * 3] = col.r * b;
+        colors[i * 3 + 1] = col.g * b;
+        colors[i * 3 + 2] = col.b * b;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      const starMat = new THREE.PointsMaterial({
+        size: 0.24,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.88,
+        sizeAttenuation: true,
+        depthWrite: false
+      });
+      scene.add(new THREE.Points(starGeo, starMat));
+    }
+
+    // 5B. Distant Sun Glow Sprite (brightens when temperature rises)
+    const sunSpriteMat = new THREE.SpriteMaterial({
+      map: softGlowTex,
+      color: 0xffd27d,
+      transparent: true,
+      opacity: 0.32,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const sunSprite = new THREE.Sprite(sunSpriteMat);
+    sunSprite.position.set(22, 10, 15);
+    sunSprite.scale.set(7.5, 7.5, 1);
+    scene.add(sunSprite);
+
+    // 5C. Central Planet + Fresnel Atmospheric Halo
+    const planetGroup = new THREE.Group();
+    scene.add(planetGroup);
+
+    const planetMat = new THREE.MeshStandardMaterial({
+      map: gasGiantTex,
+      roughness: 0.72,
+      metalness: 0.04
+    });
+    const planetMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), planetMat);
+    // Slight gas-giant equatorial oblateness
+    planetMesh.scale.set(1, 0.92, 1);
+    planetGroup.add(planetMesh);
+
+    const atmoUniforms = {
+      uColor: { value: new THREE.Color(0x9bd8ff) },
+      uIntensity: { value: 0.85 }
+    };
+    const atmoMat = new THREE.ShaderMaterial({
+      uniforms: atmoUniforms,
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vViewPosition;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          vViewPosition = -mvPosition.xyz;
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uIntensity;
+        varying vec3 vNormal;
+        varying vec3 vViewPosition;
+        void main() {
+          vec3 viewDir = normalize(vViewPosition);
+          float rim = 1.0 - max(0.0, dot(normalize(vNormal), viewDir));
+          float glow = pow(rim, 3.0) * uIntensity;
+          gl_FragColor = vec4(uColor, clamp(glow, 0.0, 0.85));
+        }
+      `,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.FrontSide
+    });
+    const atmoMesh = new THREE.Mesh(new THREE.SphereGeometry(1.075, 48, 36), atmoMat);
+    atmoMesh.scale.set(1, 0.92, 1);
+    planetGroup.add(atmoMesh);
+
+    // 5D. Glowing Roche Limit Boundary + Danger Zone Disc
+    const rocheVisualGroup = new THREE.Group();
+    scene.add(rocheVisualGroup);
+
+    const rocheZoneMat = new THREE.MeshBasicMaterial({
+      map: rocheZoneTex,
+      transparent: true,
+      opacity: 0.55,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    const rocheZoneMesh = new THREE.Mesh(new THREE.RingGeometry(0.42, 1.0, 96), rocheZoneMat);
+    rocheZoneMesh.rotation.x = -Math.PI / 2;
+    rocheZoneMesh.position.y = -0.02;
+    rocheVisualGroup.add(rocheZoneMesh);
+
+    // Crisp dashed glowing Roche circle (using LineSegments on unit radius, scaled dynamically)
+    const rocheSegments = 96;
+    const rochePts = [];
+    for (let i = 0; i < rocheSegments; i++) {
+      const a0 = (i / rocheSegments) * Math.PI * 2;
+      const a1 = ((i + 0.58) / rocheSegments) * Math.PI * 2;
+      rochePts.push(
+        new THREE.Vector3(Math.cos(a0), 0.01, Math.sin(a0)),
+        new THREE.Vector3(Math.cos(a1), 0.01, Math.sin(a1))
+      );
+    }
+    const rocheLineGeo = new THREE.BufferGeometry().setFromPoints(rochePts);
+    const rocheLineMat = new THREE.LineBasicMaterial({
+      color: 0xff6378,
+      transparent: true,
+      opacity: 0.92
+    });
+    const rocheLine = new THREE.LineSegments(rocheLineGeo, rocheLineMat);
+    rocheVisualGroup.add(rocheLine);
+
+    // Current Moon Orbit Guide Ring
+    const orbitGuidePts = [];
+    for (let i = 0; i <= 128; i++) {
+      const a = (i / 128) * Math.PI * 2;
+      orbitGuidePts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+    }
+    const orbitGuideGeo = new THREE.BufferGeometry().setFromPoints(orbitGuidePts);
+    const orbitGuideMat = new THREE.LineBasicMaterial({
+      color: 0x67e8f9,
+      transparent: true,
+      opacity: 0.42
+    });
+    const orbitGuideLine = new THREE.Line(orbitGuideGeo, orbitGuideMat);
+    rocheVisualGroup.add(orbitGuideLine);
+
+    // 5E. Translucent Luminous Ring Sheet (enhances density of formed icy rings)
+    const ringSheetMat = new THREE.MeshStandardMaterial({
+      map: ringSheetTex,
+      transparent: true,
+      opacity: 0.0,
+      roughness: 0.45,
+      metalness: 0.1,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const ringSheetMesh = new THREE.Mesh(new THREE.RingGeometry(0.48, 1.0, 128), ringSheetMat);
+    ringSheetMesh.rotation.x = -Math.PI / 2;
+    scene.add(ringSheetMesh);
+
+    // 5F. Orbiting Intact Icy Moon (deforms under tidal pull & splits as disruption grows)
+    const moonGroup = new THREE.Group();
+    scene.add(moonGroup);
+
+    const moonGeo = new THREE.IcosahedronGeometry(0.44, 3);
+    // Slight organic bumpy asteroid/moon relief
+    {
+      const posAttr = moonGeo.attributes.position;
+      const v = new THREE.Vector3();
+      for (let i = 0; i < posAttr.count; i++) {
+        v.fromBufferAttribute(posAttr, i);
+        const bump = 1 + 0.055 * Math.sin(v.x * 9) * Math.cos(v.y * 8) * Math.sin(v.z * 7);
+        v.multiplyScalar(bump);
+        posAttr.setXYZ(i, v.x, v.y, v.z);
+      }
+      moonGeo.computeVertexNormals();
+    }
+    const moonMat = new THREE.MeshStandardMaterial({
+      map: moonTex,
+      roughness: 0.55,
+      metalness: 0.08,
+      emissive: new THREE.Color(0x38bdf8),
+      emissiveIntensity: 0.06
+    });
+    const moonCoreMesh = new THREE.Mesh(moonGeo, moonMat);
+    moonGroup.add(moonCoreMesh);
+
+    // Sample reference ice crystal when moon has already turned into a ring (so forces still anchor visually)
+    const sampleChunkMat = new THREE.MeshStandardMaterial({
+      color: 0xe0f7ff,
+      roughness: 0.3,
+      metalness: 0.15,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.35
+    });
+    const sampleChunkMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), sampleChunkMat);
+    moonGroup.add(sampleChunkMesh);
+
+    // 5G. 3D Tidal Force Arrows (attached to moonGroup; local +Z points directly toward planet!)
+    function create3DArrow(colorHex) {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: colorHex,
+        emissiveIntensity: 0.65,
+        roughness: 0.3
+      });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 1, 12), mat);
+      shaft.rotation.x = Math.PI / 2;
+      shaft.position.z = 0.5;
+      grp.add(shaft);
+
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.28, 14), mat);
+      head.rotation.x = Math.PI / 2;
+      head.position.z = 1.05;
+      grp.add(head);
+
+      return { group: grp, shaft, head, mat };
+    }
+
+    const forceGroup = new THREE.Group();
+    moonGroup.add(forceGroup);
+
+    // Near-side strong gravity pull toward planet (+Z)
+    const nearArrow = create3DArrow(0xff6b57);
+    forceGroup.add(nearArrow.group);
+
+    // Far-side weaker gravity pull toward planet (+Z)
+    const farArrow = create3DArrow(0x38bdf8);
+    forceGroup.add(farArrow.group);
+
+    // Net outward tidal-stretch cones (visible when tidal pull is strong)
+    const stretchMat = new THREE.MeshStandardMaterial({
+      color: 0xf6bd60,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.85,
+      transparent: true,
+      opacity: 0.9
+    });
+    const stretchFront = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.24, 12), stretchMat);
+    stretchFront.rotation.x = Math.PI / 2;
+    const stretchBack = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.24, 12), stretchMat);
+    stretchBack.rotation.x = -Math.PI / 2;
+    forceGroup.add(stretchFront, stretchBack);
+
+    // 5H. 1,100 Instanced Icy & Rocky Fragments (Tidal Stream -> Multi-Band Planetary Ring)
+    const PARTICLE_COUNT = 1100;
+    const chunkGeo = new THREE.DodecahedronGeometry(0.058, 0);
+    const chunkMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.34,
+      metalness: 0.12
+    });
+    const ringInstanced = new THREE.InstancedMesh(chunkGeo, chunkMat, PARTICLE_COUNT);
+    ringInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(ringInstanced);
+
+    const particles = [];
+    const tmpColor = new THREE.Color();
+    const dummy = new THREE.Object3D();
+
+    let pSeed = 2026;
+    const pRand = () => {
+      pSeed = (pSeed * 16807) % 2147483647;
+      return (pSeed - 1) / 2147483646;
+    };
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      // Random point inside unit sphere for intact moon packing
+      const u = pRand();
+      const v = pRand();
+      const th = u * Math.PI * 2;
+      const ph = Math.acos(2 * v - 1);
+      const rad = 0.26 + Math.pow(pRand(), 0.55) * 0.24;
+
+      const lx = rad * Math.sin(ph) * Math.cos(th);
+      const ly = rad * Math.cos(ph);
+      const lz = rad * Math.sin(ph) * Math.sin(th);
+
+      // Ring radial band normalized [-1, +1] with a Cassini-like division gap around [0.22, 0.38]
+      let band = pRand() * 2 - 1;
+      if (band > 0.22 && band < 0.38) {
+        band = band < 0.30 ? 0.20 - pRand() * 0.08 : 0.40 + pRand() * 0.08;
+      }
+
+      const isIce = pRand() < 0.82;
+      if (isIce) {
+        const tint = pRand();
+        if (tint < 0.45) tmpColor.setHex(0xe8f9ff);
+        else if (tint < 0.78) tmpColor.setHex(0xb8ecff);
+        else tmpColor.setHex(0xfff1d6);
+      } else {
+        tmpColor.setHex(pRand() > 0.5 ? 0x9c8b7e : 0x7b7584);
+      }
+      ringInstanced.setColorAt(i, tmpColor);
+
+      const initialAngle = pRand() * Math.PI * 2 - Math.PI;
+      particles.push({
+        lx, ly, lz,
+        band,
+        isIce,
+        size: isIce ? (0.55 + pRand() * 1.15) : (0.45 + pRand() * 0.75),
+        angleOffset: initialAngle,
+        initialRingAngle: initialAngle,
+        // Inner fragments race ahead (+), outer fragments lag behind (-)
+        shearBias: -band * (0.95 + pRand() * 0.75) + (pRand() - 0.5) * 0.28,
+        yFlatOffset: (pRand() - 0.5) * 0.065,
+        rotSpeedX: (pRand() - 0.5) * 2.4,
+        rotSpeedY: (pRand() - 0.5) * 2.4,
+        rotX: pRand() * Math.PI,
+        rotY: pRand() * Math.PI
+      });
+    }
+    ringInstanced.instanceColor.needsUpdate = true;
+
+    // 5I. Sublimation Vapor Mist (visible when Temperature exceeds Frost Line)
+    const VAPOR_COUNT = 260;
+    const vaporPositions = new Float32Array(VAPOR_COUNT * 3);
+    const vaporSeeds = [];
+    for (let i = 0; i < VAPOR_COUNT; i++) {
+      vaporSeeds.push({
+        angle: Math.random() * Math.PI * 2,
+        radialOffset: (Math.random() - 0.5) * 1.6,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.22 + Math.random() * 0.35
+      });
+    }
+    const vaporGeo = new THREE.BufferGeometry();
+    vaporGeo.setAttribute('position', new THREE.BufferAttribute(vaporPositions, 3));
+    const vaporMat = new THREE.PointsMaterial({
+      map: softGlowTex,
+      color: 0xffd6a5,
+      size: 0.52,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const vaporPoints = new THREE.Points(vaporGeo, vaporMat);
+    scene.add(vaporPoints);
+
+    // =========================================================
+    // 6. CUSTOM CAMERA CONTROLS (DRAG, TOUCH, WHEEL, PINCH)
+    // =========================================================
+    const dragHintEl = document.getElementById('drag-hint');
+
+    function markInteracted() {
+      if (!camOrbit.hasInteracted) {
+        camOrbit.hasInteracted = true;
+        dragHintEl.classList.add('faded');
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
+      camOrbit.dragging = true;
+      camOrbit.lastX = e.clientX;
+      camOrbit.lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+      markInteracted();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || !camOrbit.dragging) return;
+      const dx = e.clientX - camOrbit.lastX;
+      const dy = e.clientY - camOrbit.lastY;
+      camOrbit.lastX = e.clientX;
+      camOrbit.lastY = e.clientY;
+      camOrbit.targetTheta -= dx * 0.0068;
+      camOrbit.targetPhi = Math.max(0.22, Math.min(Math.PI - 0.22, camOrbit.targetPhi - dy * 0.0068));
+    });
+
+    canvas.addEventListener('pointerup', () => { camOrbit.dragging = false; });
+    canvas.addEventListener('pointercancel', () => { camOrbit.dragging = false; });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      markInteracted();
+      camOrbit.targetRadius = Math.max(5.2, Math.min(18.5, camOrbit.targetRadius + e.deltaY * 0.0075));
+    }, { passive: false });
+
+    // Touch orbit + two-finger pinch zoom
+    canvas.addEventListener('touchstart', (e) => {
+      markInteracted();
+      if (e.touches.length === 1) {
+        camOrbit.dragging = true;
+        camOrbit.lastX = e.touches[0].clientX;
+        camOrbit.lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        camOrbit.dragging = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        camOrbit.pinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1 && camOrbit.dragging) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - camOrbit.lastX;
+        const dy = e.touches[0].clientY - camOrbit.lastY;
+        camOrbit.lastX = e.touches[0].clientX;
+        camOrbit.lastY = e.touches[0].clientY;
+        camOrbit.targetTheta -= dx * 0.0075;
+        camOrbit.targetPhi = Math.max(0.22, Math.min(Math.PI - 0.22, camOrbit.targetPhi - dy * 0.0075));
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        if (camOrbit.pinchDist > 0) {
+          const delta = camOrbit.pinchDist - dist;
+          camOrbit.targetRadius = Math.max(5.2, Math.min(18.5, camOrbit.targetRadius + delta * 0.025));
+        }
+        camOrbit.pinchDist = dist;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      camOrbit.dragging = false;
+      camOrbit.pinchDist = 0;
+    });
+
+    // =========================================================
+    // 7. DOM CONTROLS, PRESETS & I18N UPDATES
+    // =========================================================
+    const sliderOrbit = document.getElementById('slider-orbit');
+    const sliderMass = document.getElementById('slider-mass');
+    const sliderTemp = document.getElementById('slider-temp');
+    const toggleForces = document.getElementById('toggle-forces');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+
+    const valOrbitEl = document.getElementById('val-orbit');
+    const valMassEl = document.getElementById('val-mass');
+    const valTempEl = document.getElementById('val-temp');
+
+    const hudStatusBadge = document.getElementById('hud-status');
+    const hudStatusText = document.getElementById('hud-status-text');
+    const hudRatioEl = document.getElementById('hud-ratio');
+    const hudTidalEl = document.getElementById('hud-tidal');
+    const hudTempEl = document.getElementById('hud-temp');
+    const hudIceEl = document.getElementById('hud-ice');
+    const legendPanel = document.getElementById('legend-panel');
+
+    const presetButtons = Array.from(document.querySelectorAll('[data-preset]'));
+    const langButtons = Array.from(document.querySelectorAll('[data-lang]'));
+
+    function syncControlDisplays() {
+      const pRad = getPlanetRadius();
+      const rInRp = (state.orbitRadius / pRad).toFixed(2);
+      valOrbitEl.textContent = `${rInRp} Rₚ`;
+      valMassEl.textContent = `${state.planetMass.toFixed(2)}×`;
+      valTempEl.textContent = `${Math.round(state.tempK)} K`;
+
+      sliderOrbit.value = state.orbitRadius.toFixed(2);
+      sliderMass.value = state.planetMass.toFixed(2);
+      sliderTemp.value = Math.round(state.tempK);
+      toggleForces.checked = state.showForces;
+      legendPanel.style.opacity = state.showForces ? '1' : '0.25';
+    }
+
+    function updateHUD() {
+      const dict = I18N[currentLang];
+      const roche = getRocheRadius();
+      const ratio = state.orbitRadius / roche;
+      const tidal = getTidalRatio();
+      const icePct = Math.round(getIceFactor() * 100);
+      const tempC = Math.round(state.tempK - 273.15);
+
+      hudRatioEl.textContent = `${ratio.toFixed(2)}×`;
+      hudTidalEl.textContent = `${tidal.toFixed(2)}${dict.tidalUnit}`;
+      hudTempEl.textContent = `${Math.round(state.tempK)} K (${tempC}°C)`;
+      hudIceEl.textContent = `${icePct}%`;
+
+      hudStatusBadge.classList.remove('danger', 'ring', 'hot');
+      if (icePct < 25) {
+        hudStatusBadge.classList.add('hot');
+        hudStatusText.textContent = dict.statusHot;
+      } else if (tidal >= 1.0 && state.disruption < 0.82) {
+        hudStatusBadge.classList.add('danger');
+        hudStatusText.textContent = dict.statusTearing;
+      } else if (state.disruption >= 0.82) {
+        hudStatusBadge.classList.add('ring');
+        hudStatusText.textContent = dict.statusRing;
+      } else if (state.disruption > 0.08 && tidal < 0.92) {
+        hudStatusText.textContent = dict.statusReforming;
+      } else {
+        hudStatusText.textContent = dict.statusSafe;
+      }
+    }
+
+    function updatePlayButtonLabel() {
+      const dict = I18N[currentLang];
+      btnPlay.textContent = state.paused ? dict.btnPlay : dict.btnPause;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const dict = I18N[lang];
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      document.title = dict.pageTitle;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-html');
+        if (dict[key] !== undefined) el.innerHTML = dict[key];
+      });
+
+      langButtons.forEach((b) => b.classList.toggle('active', b.dataset.lang === lang));
+      updatePlayButtonLabel();
+      updateHUD();
+    }
+
+    function reformIntactMoon() {
+      state.disruption = 0;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles[i].angleOffset = 0;
+      }
+      updateHUD();
+    }
+
+    function setActivePresetUI(presetKey) {
+      state.activePreset = presetKey;
+      presetButtons.forEach((b) => b.classList.toggle('active-preset', b.dataset.preset === presetKey));
+    }
+
+    function applyPreset(name) {
+      state.paused = false;
+      updatePlayButtonLabel();
+      if (name === 'saturn') {
+        state.orbitRadius = 3.35;
+        state.planetMass = 1.35;
+        state.tempK = 85;
+        state.showForces = true;
+        state.disruption = 1.0;
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          particles[i].angleOffset = particles[i].initialRingAngle;
+        }
+        camOrbit.targetPhi = 1.04;
+        camOrbit.targetRadius = 11.4;
+      } else if (name === 'disrupt') {
+        state.orbitRadius = 3.10;
+        state.planetMass = 1.40;
+        state.tempK = 90;
+        state.showForces = true;
+        reformIntactMoon();
+        state.moonAngle = 0.35;
+        camOrbit.targetPhi = 0.94;
+        camOrbit.targetRadius = 10.6;
+      } else if (name === 'hot') {
+        state.orbitRadius = 3.45;
+        state.planetMass = 0.55;
+        state.tempK = 325;
+        state.showForces = true;
+        state.disruption = 0.85;
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          particles[i].angleOffset = particles[i].initialRingAngle;
+        }
+        camOrbit.targetPhi = 1.08;
+        camOrbit.targetRadius = 10.2;
+      }
+      setActivePresetUI(name);
+      syncControlDisplays();
+      updateHUD();
+    }
+
+    // Event bindings
+    langButtons.forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    sliderOrbit.addEventListener('input', () => {
+      state.orbitRadius = parseFloat(sliderOrbit.value);
+      setActivePresetUI('');
+      syncControlDisplays();
+      updateHUD();
+    });
+
+    sliderMass.addEventListener('input', () => {
+      state.planetMass = parseFloat(sliderMass.value);
+      // Ensure orbit doesn't clip inside enlarged planet
+      const minSafe = getPlanetRadius() + 0.62;
+      if (state.orbitRadius < minSafe) {
+        state.orbitRadius = minSafe;
+      }
+      setActivePresetUI('');
+      syncControlDisplays();
+      updateHUD();
+    });
+
+    sliderTemp.addEventListener('input', () => {
+      state.tempK = parseFloat(sliderTemp.value);
+      setActivePresetUI('');
+      syncControlDisplays();
+      updateHUD();
+    });
+
+    toggleForces.addEventListener('change', () => {
+      state.showForces = toggleForces.checked;
+      syncControlDisplays();
+    });
+
+    btnPlay.addEventListener('click', () => {
+      state.paused = !state.paused;
+      updatePlayButtonLabel();
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.paused = false;
+      updatePlayButtonLabel();
+      reformIntactMoon();
+    });
+
+    // Mini-experiment quick-launch buttons
+    document.querySelectorAll('[data-exp]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const exp = btn.getAttribute('data-exp');
+        if (exp === '1') {
+          applyPreset('disrupt');
+        } else if (exp === '2') {
+          state.paused = false;
+          updatePlayButtonLabel();
+          state.orbitRadius = 4.25;
+          state.planetMass = 1.95;
+          state.tempK = 85;
+          state.showForces = true;
+          reformIntactMoon();
+          setActivePresetUI('');
+          syncControlDisplays();
+          updateHUD();
+          camOrbit.targetRadius = 12.2;
+        } else if (exp === '3') {
+          state.paused = false;
+          updatePlayButtonLabel();
+          state.orbitRadius = 3.30;
+          state.planetMass = 1.35;
+          state.tempK = 315;
+          state.showForces = true;
+          state.disruption = 0.96;
+          for (let i = 0; i < PARTICLE_COUNT; i++) {
+            particles[i].angleOffset = particles[i].initialRingAngle;
+          }
+          setActivePresetUI('');
+          syncControlDisplays();
+          updateHUD();
+        }
+        document.getElementById('exhibit-stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // =========================================================
+    // 8. RESIZE HANDLER
+    // =========================================================
+    function handleResize() {
+      const w = Math.max(1, stageEl.clientWidth);
+      const h = Math.max(1, stageEl.clientHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // =========================================================
+    // 9. PHYSICS & ANIMATION LOOP
+    // =========================================================
+    let lastTime = performance.now();
+    let hudTick = 0;
+
+    function updateSceneVisuals(dt) {
+      const pRadius = getPlanetRadius();
+      const rocheR = getRocheRadius();
+      const safeOrbitR = Math.max(state.orbitRadius, pRadius + 0.62);
+      const tidalRatio = getTidalRatio();
+      const iceFactor = getIceFactor();
+      const heatFactor = 1 - iceFactor;
+
+      // 1. Update Planet appearance (Gas giant vs. Hot small rocky planet)
+      planetGroup.scale.setScalar(pRadius);
+      const isSmallRocky = state.planetMass < 0.72 && state.tempK > 235;
+      const desiredMap = isSmallRocky ? rockyPlanetTex : gasGiantTex;
+      if (planetMat.map !== desiredMap) {
+        planetMat.map = desiredMap;
+        planetMat.needsUpdate = true;
+      }
+
+      // Atmosphere glow & solar warmth tint
+      atmoUniforms.uColor.value.setHex(isSmallRocky ? 0xff9f68 : 0x8fd6ff);
+      atmoUniforms.uIntensity.value = isSmallRocky ? 0.52 : 0.85;
+      sunLight.color.setRGB(1.0, 0.95 - heatFactor * 0.14, 0.88 - heatFactor * 0.34);
+      sunLight.intensity = 2.15 + heatFactor * 1.15;
+      sunSpriteMat.opacity = 0.24 + heatFactor * 0.56;
+      const sunScale = 6.5 + heatFactor * 6.5;
+      sunSprite.scale.set(sunScale, sunScale, 1);
+
+      // 2. Update Roche Limit & Orbit Guide visuals
+      rocheVisualGroup.visible = state.showForces;
+      rocheZoneMesh.scale.set(rocheR, rocheR, 1);
+      rocheLine.scale.set(rocheR, 1, rocheR);
+      const pulse = 0.76 + 0.24 * Math.sin(state.simTime * 3.4);
+      rocheLineMat.opacity = tidalRatio >= 1.0 ? (0.75 + 0.25 * pulse) : 0.62;
+      rocheZoneMat.opacity = tidalRatio >= 1.0 ? (0.48 + 0.18 * pulse) : 0.28;
+
+      orbitGuideLine.scale.set(safeOrbitR, 1, safeOrbitR);
+      orbitGuideMat.color.setHex(tidalRatio >= 1.0 ? 0xff8a7a : 0x67e8f9);
+      orbitGuideMat.opacity = tidalRatio >= 1.0 ? 0.52 : 0.35;
+
+      // 3. Advance orbital angle & tidal disruption state
+      const omegaBase = 0.58 * Math.sqrt(state.planetMass) / Math.pow(safeOrbitR / 3.6, 1.5);
+      if (!state.paused) {
+        state.simTime += dt;
+        planetMesh.rotation.y += dt * (0.28 + state.planetMass * 0.12);
+        rocheLine.rotation.y -= dt * 0.08;
+        state.moonAngle += omegaBase * dt;
+
+        if (tidalRatio >= 1.0) {
+          const tearSpeed = 0.145 * Math.min(2.6, Math.pow(tidalRatio, 0.75));
+          state.disruption = Math.min(1.0, state.disruption + dt * tearSpeed);
+        } else if (tidalRatio < 0.88 && state.disruption > 0) {
+          // Gentle self-gravity re-accretion outside the Roche limit
+          state.disruption = Math.max(0.0, state.disruption - dt * 0.24);
+        }
+      }
+
+      // 4. Moon Position, Tidal Bulge & Core Hand-off
+      const moonTiltY = Math.sin(state.moonAngle * 1.0) * 0.38 * (1 - state.disruption);
+      const mx = Math.cos(state.moonAngle) * safeOrbitR;
+      const mz = Math.sin(state.moonAngle) * safeOrbitR;
+      moonGroup.position.set(mx, moonTiltY, mz);
+      moonGroup.lookAt(0, 0, 0); // +Z points straight toward planet center!
+
+      const coreFade = Math.max(0, 1 - state.disruption / 0.42);
+      moonCoreMesh.visible = coreFade > 0.02;
+      if (moonCoreMesh.visible) {
+        const stretch = Math.min(1.0, tidalRatio * 0.55) * (0.35 + 0.65 * Math.min(1, state.disruption * 3));
+        const sBase = Math.pow(coreFade, 0.45) * (0.65 + 0.35 * iceFactor);
+        moonCoreMesh.scale.set(
+          sBase * (1 - stretch * 0.22),
+          sBase * (1 - stretch * 0.22),
+          sBase * (1 + stretch * 0.55)
+        );
+        moonMat.emissiveIntensity = tidalRatio >= 1.0 ? (0.15 + 0.28 * pulse) : 0.04;
+      }
+
+      // Show a small reference ice crystal when forces are ON and moon has dissolved into ring
+      sampleChunkMesh.visible = state.showForces && !moonCoreMesh.visible && iceFactor > 0.15;
+      if (sampleChunkMesh.visible) {
+        sampleChunkMesh.rotation.x += dt * 0.8;
+        sampleChunkMesh.rotation.y += dt * 1.1;
+      }
+
+      // 5. Update 3D Tidal Force Arrows
+      forceGroup.visible = state.showForces;
+      if (forceGroup.visible) {
+        const nearLen = 0.48 + 0.72 * Math.min(2.2, Math.pow(tidalRatio, 0.55));
+        const farLen = nearLen * (0.42 + 0.24 / (1 + tidalRatio * 0.6));
+        const offsetZ = moonCoreMesh.visible ? 0.48 : 0.22;
+
+        // Near-side arrow (starts on planet-facing side, points toward planet +Z)
+        nearArrow.group.position.set(0, 0, offsetZ);
+        nearArrow.shaft.scale.set(1, nearLen, 1);
+        nearArrow.shaft.position.z = nearLen * 0.5;
+        nearArrow.head.position.z = nearLen + 0.10;
+
+        // Far-side arrow (starts on far side, points toward planet +Z, clearly shorter!)
+        farArrow.group.position.set(0, 0, -offsetZ - farLen - 0.14);
+        farArrow.shaft.scale.set(1, farLen, 1);
+        farArrow.shaft.position.z = farLen * 0.5;
+        farArrow.head.position.z = farLen + 0.10;
+
+        // Net stretching cones flare up when approaching or crossing Roche limit
+        const showStretch = tidalRatio > 0.75;
+        stretchFront.visible = showStretch;
+        stretchBack.visible = showStretch;
+        if (showStretch) {
+          const sPulse = 0.08 * Math.sin(state.simTime * 6.0);
+          stretchFront.position.set(0, 0.26, offsetZ + 0.22 + sPulse);
+          stretchBack.position.set(0, 0.26, -offsetZ - 0.22 - sPulse);
+        }
+      }
+
+      // 6. Update Luminous Ring Sheet
+      const ringHalfWidth = Math.min(safeOrbitR - pRadius - 0.34, 0.82 + 0.36 * state.planetMass);
+      const rInner = Math.max(pRadius + 0.32, safeOrbitR - ringHalfWidth);
+      const rOuter = safeOrbitR + ringHalfWidth * 1.15;
+      ringSheetMesh.scale.set(rOuter, rOuter, 1);
+      const sheetProgress = Math.max(0, (state.disruption - 0.28) / 0.72);
+      ringSheetMat.opacity = sheetProgress * sheetProgress * (0.08 + 0.76 * iceFactor);
+
+      // 7. Update 1,100 Instanced Icy & Rocky Fragments
+      const d = state.disruption;
+      const spreadEase = d * d * (3 - 2 * d); // smoothstep
+      const flatten = Math.pow(d, 0.85);
+      const cosM = Math.cos(state.moonAngle);
+      const sinM = Math.sin(state.moonAngle);
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const p = particles[i];
+
+        // Target radial position inside the ring
+        const targetR = rInner + ((p.band + 1) * 0.5) * (rOuter - rInner);
+        const curR = safeOrbitR + (targetR - safeOrbitR) * spreadEase;
+
+        // Advance Keplerian differential shear angle when disrupted
+        if (!state.paused) {
+          if (d > 0.01 && tidalRatio >= 0.88) {
+            const omegaP = 0.58 * Math.sqrt(state.planetMass) / Math.pow(Math.max(1.5, curR) / 3.6, 1.5);
+            const diffOmega = omegaP - omegaBase;
+            // Combine true Keplerian shear + gentle wrap spread during initial disruption
+            const initialSpreadBoost = d < 0.98 ? p.shearBias * 0.92 * d : 0;
+            p.angleOffset += (diffOmega * 1.45 + initialSpreadBoost) * dt;
+            // Wrap smoothly to [-PI, PI]
+            if (p.angleOffset > Math.PI) p.angleOffset -= Math.PI * 2;
+            if (p.angleOffset < -Math.PI) p.angleOffset += Math.PI * 2;
+          } else if (d < 0.95 && tidalRatio < 0.88) {
+            // Pull back toward moon angle when reforming outside Roche limit
+            p.angleOffset *= Math.exp(-3.2 * dt);
+          }
+          p.rotX += p.rotSpeedX * dt;
+          p.rotY += p.rotSpeedY * dt;
+        }
+
+        // Blend local spherical moon coordinates -> orbital ring coordinates
+        const worldAngle = state.moonAngle + p.angleOffset * Math.min(1, d * 1.45);
+        const ringX = Math.cos(worldAngle) * curR;
+        const ringZ = Math.sin(worldAngle) * curR;
+        const ringY = p.yFlatOffset * (1 + (1 - flatten) * 3.0);
+
+        // Intact moon world coordinates (with radial tidal elongation!)
+        const radialStretch = 1 + Math.min(0.95, tidalRatio * 0.5) * Math.min(1, d * 3.5);
+        const moonLocalX = (p.lx * cosM - p.lz * sinM) * radialStretch;
+        const moonLocalZ = (p.lx * sinM + p.lz * cosM) * radialStretch;
+        const moonX = mx + moonLocalX;
+        const moonY = moonTiltY + p.ly;
+        const moonZ = mz + moonLocalZ;
+
+        const blend = Math.min(1, Math.pow(d, 0.72));
+        const px = moonX + (ringX - moonX) * blend;
+        const py = moonY + (ringY - moonY) * blend;
+        const pz = moonZ + (ringZ - moonZ) * blend;
+
+        // Ice survival scaling: icy fragments shrink & vanish when temp exceeds Frost Line!
+        let scale = p.size;
+        if (p.isIce) {
+          scale *= Math.pow(iceFactor, 0.75);
+        } else {
+          // Rocky dust survives heat, though dimmer & smaller
+          scale *= (0.48 + 0.52 * iceFactor);
+        }
+        // Hide fragments inside solid moon core when intact so surface looks crisp
+        if (d < 0.04) {
+          scale *= (0.25 + d * 18);
+        }
+
+        dummy.position.set(px, py, pz);
+        dummy.rotation.set(p.rotX, p.rotY, 0);
+        dummy.scale.setScalar(Math.max(0.0001, scale));
+        dummy.updateMatrix();
+        ringInstanced.setMatrixAt(i, dummy.matrix);
+      }
+      ringInstanced.instanceMatrix.needsUpdate = true;
+
+      // 8. Sublimation Vapor Mist (drifts outward when ice evaporates in hot inner space)
+      const vaporActive = heatFactor > 0.12 && state.disruption > 0.1;
+      vaporMat.opacity = vaporActive ? Math.min(0.46, heatFactor * 0.52 * state.disruption) : 0;
+      if (vaporActive) {
+        const vPos = vaporGeo.attributes.position;
+        for (let i = 0; i < VAPOR_COUNT; i++) {
+          const vs = vaporSeeds[i];
+          const a = vs.angle + state.simTime * vs.speed * 0.45;
+          const drift = ((state.simTime * 0.38 + vs.phase) % 2.4);
+          const vr = safeOrbitR + vs.radialOffset * 0.6 + drift * heatFactor * 1.1;
+          const vy = Math.sin(state.simTime * 1.2 + vs.phase) * (0.28 + drift * 0.22);
+          vPos.setXYZ(i, Math.cos(a) * vr, vy, Math.sin(a) * vr);
+        }
+        vPos.needsUpdate = true;
+      }
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.max(0, Math.min(0.08, (now - lastTime) / 1000));
+      lastTime = now;
+
+      // Subtle idle camera drift when user is not dragging
+      if (!camOrbit.dragging && !state.paused) {
+        camOrbit.targetTheta += dt * 0.045;
+      }
+
+      // Smooth camera damping
+      const damp = 1 - Math.exp(-8.5 * dt);
+      camOrbit.theta += (camOrbit.targetTheta - camOrbit.theta) * damp;
+      camOrbit.phi += (camOrbit.targetPhi - camOrbit.phi) * damp;
+      camOrbit.radius += (camOrbit.targetRadius - camOrbit.radius) * damp;
+      updateCameraTransform();
+
+      updateSceneVisuals(dt);
+
+      // Update live HUD smoothly ~6 times per second
+      hudTick += dt;
+      if (hudTick >= 0.16) {
+        hudTick = 0;
+        updateHUD();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Initialize default Saturn exhibit state & start loop
+    applyPreset('saturn');
+    applyLanguage('zh');
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

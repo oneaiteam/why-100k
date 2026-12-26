@@ -1,0 +1,2667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>为什么拉格朗日点能让小天体跟着行星一起稳稳绕转？ · 3D 十万个为什么</title>
+  <meta name="description" content="通过可交互3D限制性三体模拟与势能地形图，直观探索五个拉格朗日点（L1–L5）的引力平衡、科里奥利力稳定机制与木星特洛伊小行星稳稳伴飞的奥秘。" />
+  <script type="importmap">{"imports":{"three":"/assets/why3d/three.module.min.js"}}</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "为什么拉格朗日点能让小天体跟着行星一起稳稳绕转？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "在恒星与行星组成的旋转系统中，存在五个特殊的引力平衡点，称为拉格朗日点（L1 至 L5）。在这些位置，恒星引力与行星引力的合力刚好等于小天体以与行星相同角速度绕转所需的向心力。其中位于行星轨道前方和后方各 60° 的 L4 和 L5 点，在系统旋转产生的科里奥利力偏转作用下能够形成动态稳定区域：只要行星与恒星的质量比小于 0.0385，轻微偏离的小天体就会被引力与科里奥利力共同拉回，沿着蝌蚪形轨道长期稳稳伴随行星绕太阳公转。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-panel: rgba(13, 20, 40, 0.78);
+      --bg-card: rgba(15, 23, 46, 0.82);
+      --border-soft: rgba(148, 163, 184, 0.18);
+      --border-glow: rgba(56, 189, 248, 0.38);
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --gold: #fbbf24;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --coral: #fb7185;
+      --violet: #a78bfa;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 0%, #101b3a 0%, #070c1c 45%, #04060f 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Top Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(6, 10, 24, 0.84);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+    }
+    .brand-link:hover {
+      text-decoration: none;
+      color: var(--cyan);
+    }
+
+    .brand-orb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fde68a, #f59e0b 55%, #b45309 100%);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
+      flex-shrink: 0;
+    }
+
+    .meta-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      background: rgba(15, 23, 46, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text-main);
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #04101f;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Hero Question Title */
+    .hero-banner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 20px 14px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.38rem, 2.7vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #ffffff 0%, #e0f2fe 58%, #fde68a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin: 6px 0 0;
+      font-size: 0.94rem;
+      color: var(--text-dim);
+    }
+
+    /* 3D Interactive Stage */
+    .stage-shell {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      min-height: 440px;
+      max-height: 680px;
+      background: #030612;
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #scene-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating HUD */
+    .hud-panel {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      pointer-events: none;
+      background: rgba(7, 12, 28, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      width: min(296px, calc(100vw - 28px));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .hud-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+    }
+
+    .status-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-stable {
+      background: rgba(52, 211, 153, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    .status-unstable {
+      background: rgba(251, 113, 133, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+
+    .status-warn {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 10px;
+    }
+
+    .hud-metric {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hud-label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      line-height: 1.2;
+    }
+
+    .hud-value {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .hud-value.gold { color: var(--gold); }
+    .hud-value.coral { color: var(--coral); }
+    .hud-value.cyan { color: var(--cyan); }
+    .hud-value.emerald { color: var(--emerald); }
+
+    .hud-legend {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(7, 12, 28, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      color: var(--text-main);
+      transition: opacity 0.25s ease;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .drag-hint {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      z-index: 10;
+      pointer-events: none;
+      background: rgba(7, 12, 28, 0.74);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+    }
+
+    /* Control Deck */
+    .control-deck {
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .control-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      margin-bottom: 14px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .group-caption {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-right: 4px;
+    }
+
+    .pill-btn {
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(52, 211, 153, 0.24));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .lpoint-btn {
+      min-width: 42px;
+      padding: 6px 11px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .lpoint-btn.stable-pt.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(56, 189, 248, 0.28));
+      border-color: var(--emerald);
+      color: #a7f3d0;
+    }
+
+    .lpoint-btn.saddle-pt.active {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.32), rgba(251, 191, 36, 0.22));
+      border-color: var(--coral);
+      color: #fecdd3;
+    }
+
+    .action-btn {
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(251, 191, 36, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .action-btn.secondary {
+      border-color: rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.7);
+      color: var(--text-main);
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .slider-card {
+      background: rgba(8, 13, 28, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .slider-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      height: 6px;
+      margin: 4px 0;
+    }
+
+    .slider-hint {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 13px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(8, 13, 28, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .toggle-chip:hover {
+      border-color: var(--cyan);
+    }
+
+    .toggle-chip input {
+      accent-color: #34d399;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* 4 Layered Educational Cards */
+    .cards-layout {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .edu-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+    }
+
+    .edu-card.span-2 {
+      grid-column: span 2;
+    }
+
+    .edu-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      opacity: 0.85;
+    }
+
+    .edu-card.card-quick::before {
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+    }
+
+    .edu-card.card-story::before {
+      background: linear-gradient(90deg, var(--emerald), #2dd4bf);
+    }
+
+    .edu-card.card-science::before {
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+    }
+
+    .edu-card.card-try::before {
+      background: linear-gradient(90deg, var(--coral), var(--gold));
+    }
+
+    .card-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .card-quick .card-kicker { color: var(--gold); }
+    .card-story .card-kicker { color: var(--emerald); }
+    .card-science .card-kicker { color: var(--cyan); }
+    .card-try .card-kicker { color: var(--coral); }
+
+    .edu-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .quick-text {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      line-height: 1.7;
+    }
+
+    .edu-body {
+      margin: 0;
+      font-size: 0.96rem;
+      color: #cbd5e1;
+      line-height: 1.82;
+    }
+
+    .edu-body p {
+      margin: 0 0 11px;
+    }
+    .edu-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .try-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .mission-box {
+      background: rgba(8, 13, 28, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .mission-box:hover {
+      border-color: rgba(251, 191, 36, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .mission-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .mission-title {
+      display: flex;
+      align-items: center;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 7px;
+    }
+
+    .mission-desc {
+      margin: 0;
+      font-size: 0.87rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    .mission-btn {
+      align-self: flex-start;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mission-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+      color: #ffffff;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-soft);
+      padding: 22px 20px 30px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.84rem;
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .control-grid,
+      .cards-layout,
+      .try-grid {
+        grid-template-columns: 1fr;
+      }
+      .edu-card.span-2 {
+        grid-column: span 1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stage-shell {
+        height: 48vh;
+        min-height: 340px;
+      }
+      .hud-panel {
+        top: 10px;
+        left: 10px;
+        padding: 9px 11px;
+        width: min(236px, calc(100vw - 20px));
+      }
+      .hud-grid {
+        gap: 5px 8px;
+      }
+      .hud-value {
+        font-size: 0.79rem;
+      }
+      .hud-legend {
+        display: none;
+      }
+      .drag-hint {
+        bottom: 10px;
+        right: 10px;
+        font-size: 0.7rem;
+        padding: 5px 10px;
+      }
+      .edu-card {
+        padding: 18px 17px;
+      }
+      .footer-inner {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a class="brand-link" href="/">
+          <span class="brand-orb" aria-hidden="true"></span>
+          <span id="brand-name">3D 十万个为什么</span>
+        </a>
+        <span class="meta-pill" id="meta-id">#000213 · 天文动力学</span>
+        <span class="meta-pill" id="meta-age">适合 10–12 岁</span>
+      </div>
+      <div class="lang-switcher" role="group" aria-label="Language switcher">
+        <button class="lang-btn active" data-lang="zh" type="button">中文</button>
+        <button class="lang-btn" data-lang="en" type="button">EN</button>
+        <button class="lang-btn" data-lang="fr" type="button">FR</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-banner">
+    <h1 class="hero-title" id="page-question">为什么拉格朗日点能让小天体跟着行星一起稳稳绕转？</h1>
+    <p class="hero-sub" id="page-subtitle">实时 3D 三体动力学与等效势能地形实验舱 · 拖动旋转观察 L1–L5 引力平衡奥秘</p>
+  </section>
+
+  <section class="stage-shell" id="stage-shell" aria-label="3D Lagrange Points Interactive Simulation">
+    <canvas id="scene-canvas"></canvas>
+
+    <div class="hud-panel" aria-live="polite">
+      <div class="hud-header">
+        <span class="hud-title" id="hud-title">三体实时遥测</span>
+        <span class="status-badge status-stable" id="hud-status">L4 · 稳定伴飞</span>
+      </div>
+      <div class="hud-grid">
+        <div class="hud-metric">
+          <span class="hud-label" id="hud-lbl-mu">质量比 μ (临界 0.0385)</span>
+          <span class="hud-value emerald" id="hud-val-mu">0.0120</span>
+        </div>
+        <div class="hud-metric">
+          <span class="hud-label" id="hud-lbl-offset">偏离平衡点 Δr</span>
+          <span class="hud-value cyan" id="hud-val-offset">1.1% R</span>
+        </div>
+        <div class="hud-metric">
+          <span class="hud-label" id="hud-lbl-fsun">恒星引力 F☉</span>
+          <span class="hud-value gold" id="hud-val-fsun">0.988</span>
+        </div>
+        <div class="hud-metric">
+          <span class="hud-label" id="hud-lbl-fplanet">行星引力 Fp</span>
+          <span class="hud-value coral" id="hud-val-fplanet">0.012</span>
+        </div>
+        <div class="hud-metric">
+          <span class="hud-label" id="hud-lbl-vrel">相对漂移速度</span>
+          <span class="hud-value" id="hud-val-vrel">0.018</span>
+        </div>
+        <div class="hud-metric">
+          <span class="hud-label" id="hud-lbl-frame">当前参考系</span>
+          <span class="hud-value cyan" id="hud-val-frame">同步旋转系</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-legend" id="hud-legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#fbbf24"></span><span id="leg-sun">恒星引力</span></span>
+      <span class="legend-item"><span class="legend-dot" style="background:#fb7185"></span><span id="leg-planet">行星引力</span></span>
+      <span class="legend-item"><span class="legend-dot" style="background:#38bdf8"></span><span id="leg-inertial">离心+科里奥利力</span></span>
+    </div>
+
+    <div class="drag-hint" id="drag-hint">🖱️ 拖动旋转 · 滚轮/双指缩放</div>
+  </section>
+
+  <main class="main-wrap">
+    <section class="control-deck" aria-label="Simulation Controls">
+      <div class="control-row-top">
+        <div class="btn-group">
+          <span class="group-caption" id="lbl-presets">场景预设</span>
+          <button class="pill-btn active" id="preset-trojan" type="button">L4 特洛伊稳稳伴飞</button>
+          <button class="pill-btn" id="preset-l2" type="button">L2 望远镜脆弱鞍点</button>
+          <button class="pill-btn" id="preset-unstable" type="button">超大行星失稳挑战</button>
+        </div>
+
+        <div class="btn-group">
+          <span class="group-caption" id="lbl-target">投放点</span>
+          <button class="pill-btn lpoint-btn saddle-pt" data-point="L1" type="button">L1</button>
+          <button class="pill-btn lpoint-btn saddle-pt" data-point="L2" type="button">L2</button>
+          <button class="pill-btn lpoint-btn saddle-pt" data-point="L3" type="button">L3</button>
+          <button class="pill-btn lpoint-btn stable-pt active" data-point="L4" type="button">L4</button>
+          <button class="pill-btn lpoint-btn stable-pt" data-point="L5" type="button">L5</button>
+        </div>
+
+        <div class="btn-group">
+          <button class="action-btn" id="btn-play" type="button">⏸ 暂停</button>
+          <button class="action-btn secondary" id="btn-reset" type="button">↺ 重置</button>
+        </div>
+      </div>
+
+      <div class="control-grid">
+        <div class="slider-card">
+          <div class="slider-top">
+            <label class="slider-label" for="slider-mu" id="lbl-slider-mu">行星质量比 μ</label>
+            <span class="slider-val" id="val-slider-mu">0.012</span>
+          </div>
+          <input id="slider-mu" type="range" min="0.005" max="0.055" step="0.001" value="0.012" />
+          <div class="slider-hint">
+            <span id="hint-mu-min">0.005 稳定</span>
+            <span id="hint-mu-crit">临界 0.0385</span>
+            <span id="hint-mu-max">0.055 失稳</span>
+          </div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-top">
+            <label class="slider-label" for="slider-nudge" id="lbl-slider-nudge">初始偏离扰动</label>
+            <span class="slider-val" id="val-slider-nudge">25%</span>
+          </div>
+          <input id="slider-nudge" type="range" min="0" max="100" step="1" value="25" />
+          <div class="slider-hint">
+            <span id="hint-nudge-min">0% 精准平衡</span>
+            <span id="hint-nudge-max">100% 剧烈摇摆</span>
+          </div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-top">
+            <label class="slider-label" for="slider-speed" id="lbl-slider-speed">时间流速</label>
+            <span class="slider-val" id="val-slider-speed">1.0×</span>
+          </div>
+          <input id="slider-speed" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+          <div class="slider-hint">
+            <span id="hint-speed-min">0.2× 慢动作</span>
+            <span id="hint-speed-max">3.0× 快进</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="toggles-row">
+        <label class="toggle-chip">
+          <input id="toggle-corotate" type="checkbox" checked />
+          <span id="lbl-toggle-corotate">随行星同步旋转视角</span>
+        </label>
+        <label class="toggle-chip">
+          <input id="toggle-potential" type="checkbox" checked />
+          <span id="lbl-toggle-potential">显示等效势能地形图</span>
+        </label>
+        <label class="toggle-chip">
+          <input id="toggle-vectors" type="checkbox" checked />
+          <span id="lbl-toggle-vectors">显示三维受力箭头</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="cards-layout" aria-label="Layered Science Explanation">
+      <article class="edu-card card-quick span-2">
+        <div class="card-kicker" id="kicker-quick">⚡ 一句话秒懂</div>
+        <h2 id="title-quick">宇宙旋转木马上的五个“神奇座位”</h2>
+        <p class="quick-text" id="body-quick">
+          在太阳和行星共同旋转的引力场里，藏着五个合力刚好等于绕转所需向心力的“拉格朗日点”；其中位于行星轨道前后各 60° 的 L4 和 L5 点，更能在旋转产生的科里奥利力护航下，把轻微跑偏的小行星温柔地绕回原地，让它们像忠实护卫一样跟着行星稳稳公转。
+        </p>
+      </article>
+
+      <article class="edu-card card-story">
+        <div class="card-kicker" id="kicker-story">🎠 小朋友也能懂的故事与比喻</div>
+        <h2 id="title-story">旋转游乐场里的两个“引力安全漩涡”</h2>
+        <div class="edu-body" id="body-story">
+          <p>想象宇宙是一座巨大的旋转木马：太阳是正中间那根力气最大的转轴，行星是一位坐在转盘外圈的重量级小伙伴。如果你踩着滑冰鞋溜上这座飞速旋转的圆盘，大多数地方根本站不住——离太阳太近会被拽向中心，太靠外又会被甩飞出去。</p>
+          <p>不过，这座旋转木马上藏着五个神奇的“平衡座位”，叫作拉格朗日点。排成一条直线的 L1、L2、L3 就像窄窄的山脊，放一颗弹珠在上面，稍微吹口气它就会咕噜噜滚走。可位于行星前方和后方 60° 的 L4 和 L5 就厉害多了！它们就像两处带着轻柔回旋水流的“引力避风港”：一旦小行星调皮地往外溜了一步，旋转转盘的侧向推力就会立刻把它弯成一只可爱的“小蝌蚪”，一圈圈绕回座位附近。木星身旁就有上万颗特洛伊小行星，亿万年来一直这样乖乖排着队跟木星一起晒太阳！</p>
+        </div>
+      </article>
+
+      <article class="edu-card card-science">
+        <div class="card-kicker" id="kicker-science">🔭 科学原理深挖</div>
+        <h2 id="title-science">限制性三体问题、势能鞍点与科里奥利稳态</h2>
+        <div class="edu-body" id="body-science">
+          <p>按开普勒定律，离太阳越近公转越快、越远越慢。小天体要和行星以完全相同的角速度 ω 同步绕太阳转，就必须让太阳引力与行星引力的矢量和，恰好等于该位置所需的向心力。18 世纪数学家欧拉和拉格朗日解出限制性三体问题，证明系统内存在五个精确平衡解：共线的 L1、L2、L3，以及与太阳、行星构成两个等边三角形的 L4、L5。</p>
+          <p>如果切换到随行星一起转动的参考系，把引力势能与离心势能合成“洛希等效势能地形图”，会发现 L1、L2、L3 都是马鞍形的鞍点——沿径向极不稳定，因此像韦伯太空望远镜驻守日地 L2 点时，需要定期点火微调。奇妙的是，L4 和 L5 在静态势能图上其实是平缓的“高地”，并非静态深坑！它们之所以反而极其稳定，全靠旋转参考系中的<strong>科里奥利力</strong>：小天体刚要顺坡滑离，科里奥利力就把速度方向垂直偏转，使其陷入封闭的“蝌蚪形天平动轨道”。理论计算表明，只要行星与系统总质量之比 μ 小于 <strong>0.0385</strong>（劳斯稳定极限），L4 与 L5 就能保持长久动态稳定。</p>
+        </div>
+      </article>
+
+      <article class="edu-card card-try span-2">
+        <div class="card-kicker" id="kicker-try">🧪 动手玩一玩</div>
+        <h2 id="title-try">三个必做的 3D 天体小实验</h2>
+        <div class="try-grid">
+          <div class="mission-box">
+            <div>
+              <h3 class="mission-title"><span class="mission-num">1</span><span id="m1-title">L4 稳稳伴飞 vs L2 走钢丝</span></h3>
+              <p class="mission-desc" id="m1-desc">先点击投放点 L4，观察绿色小行星沿着紧凑的“蝌蚪形轨道”稳稳绕点摆动；再点击 L2（或“L2 望远镜脆弱鞍点”预设），看它在势能马鞍上哪怕只偏离一点点，也会迅速滑落逃逸！</p>
+            </div>
+            <button class="mission-btn" id="m1-btn" type="button">▶ 立即体验实验 1</button>
+          </div>
+
+          <div class="mission-box">
+            <div>
+              <h3 class="mission-title"><span class="mission-num">2</span><span id="m2-title">切换上帝视角看“队列行军”</span></h3>
+            <p class="mission-desc" id="m2-desc">保持小行星在 L4，取消勾选“随行星同步旋转视角”，切回静止太空视角！你会惊讶地发现：刚才的“蝌蚪扭动”，在宇宙里其实是紧跟行星前后 60° 同步巡游的宏伟圆形编队。</p>
+            </div>
+            <button class="mission-btn" id="m2-btn" type="button">▶ 立即体验实验 2</button>
+          </div>
+
+          <div class="mission-box">
+            <div>
+              <h3 class="mission-title"><span class="mission-num">3</span><span id="m3-title">冲破 0.0385 质量比失稳红线</span></h3>
+              <p class="mission-desc" id="m3-desc">把“行星质量比 μ”滑块向右拖过 0.0385（或点击“超大行星失稳挑战”），观察恒星与行星引力剧烈失衡：原本安静的 L4、L5 特洛伊小行星群再也锁不住，开始螺旋飞散！</p>
+            </div>
+            <button class="mission-btn" id="m3-btn" type="button">▶ 立即体验实验 3</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© One AI Team · <span id="footer-series">《3D 十万个为什么》科学互动展品</span></span>
+      <a href="/" id="footer-home">← 返回首页</a>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // 1. TRILINGUAL I18N DICTIONARY (ZH / EN / FR)
+    // =========================================================================
+    const I18N = {
+      zh: {
+        docTitle: '为什么拉格朗日点能让小天体跟着行星一起稳稳绕转？ · 3D 十万个为什么',
+        brandName: '3D 十万个为什么',
+        metaId: '#000213 · 天文动力学',
+        metaAge: '适合 10–12 岁',
+        question: '为什么拉格朗日点能让小天体跟着行星一起稳稳绕转？',
+        subtitle: '实时 3D 三体动力学与等效势能地形实验舱 · 拖动旋转观察 L1–L5 引力平衡奥秘',
+        hudTitle: '三体实时遥测',
+        hudLblMu: '质量比 μ (临界 0.0385)',
+        hudLblOffset: '偏离平衡点 Δr',
+        hudLblFsun: '恒星引力 F☉',
+        hudLblFplanet: '行星引力 Fp',
+        hudLblVrel: '相对漂移速度',
+        hudLblFrame: '当前参考系',
+        frameCorot: '同步旋转系',
+        frameInertial: '太空静止系',
+        legSun: '恒星引力',
+        legPlanet: '行星引力',
+        legInertial: '离心+科里奥利力',
+        dragHint: '🖱️ 拖动旋转 · 滚轮/双指缩放',
+        lblPresets: '场景预设',
+        presetTrojan: 'L4 特洛伊稳稳伴飞',
+        presetL2: 'L2 望远镜脆弱鞍点',
+        presetUnstable: '超大行星失稳挑战',
+        lblTarget: '投放点',
+        btnPause: '⏸ 暂停',
+        btnPlay: '▶ 继续',
+        btnReset: '↺ 重置',
+        lblSliderMu: '行星质量比 μ',
+        hintMuMin: '0.005 稳定',
+        hintMuCrit: '临界 0.0385',
+        hintMuMax: '0.055 失稳',
+        lblSliderNudge: '初始偏离扰动',
+        hintNudgeMin: '0% 精准平衡',
+        hintNudgeMax: '100% 剧烈摇摆',
+        lblSliderSpeed: '时间流速',
+        hintSpeedMin: '0.2× 慢动作',
+        hintSpeedMax: '3.0× 快进',
+        lblToggleCorotate: '随行星同步旋转视角',
+        lblTogglePotential: '显示等效势能地形图',
+        lblToggleVectors: '显示三维受力箭头',
+        statusStable: (pt) => `${pt} · 稳定伴飞`,
+        statusSaddle: (pt) => `${pt} · 鞍点易漂移`,
+        statusRouth: () => `μ > 0.0385 失稳！`,
+        statusEscaped: (pt) => `${pt} · 已脱离轨道`,
+        kickerQuick: '⚡ 一句话秒懂',
+        titleQuick: '宇宙旋转木马上的五个“神奇座位”',
+        bodyQuick: '在太阳和行星共同旋转的引力场里，藏着五个合力刚好等于绕转所需向心力的“拉格朗日点”；其中位于行星轨道前后各 60° 的 L4 和 L5 点，更能在旋转产生的科里奥利力护航下，把轻微跑偏的小行星温柔地绕回原地，让它们像忠实护卫一样跟着行星稳稳公转。',
+        kickerStory: '🎠 小朋友也能懂的故事与比喻',
+        titleStory: '旋转游乐场里的两个“引力安全漩涡”',
+        bodyStory: `<p>想象宇宙是一座巨大的旋转木马：太阳是正中间那根力气最大的转轴，行星是一位坐在转盘外圈的重量级小伙伴。如果你踩着滑冰鞋溜上这座飞速旋转的圆盘，大多数地方根本站不住——离太阳太近会被拽向中心，太靠外又会被甩飞出去。</p><p>不过，这座旋转木马上藏着五个神奇的“平衡座位”，叫作拉格朗日点。排成一条直线的 L1、L2、L3 就像窄窄的山脊，放一颗弹珠在上面，稍微吹口气它就会咕噜噜滚走。可位于行星前方和后方 60° 的 L4 和 L5 就厉害多了！它们就像两处带着轻柔回旋水流的“引力避风港”：一旦小行星调皮地往外溜了一步，旋转转盘的侧向推力就会立刻把它弯成一只可爱的“小蝌蚪”，一圈圈绕回座位附近。木星身旁就有上万颗特洛伊小行星，亿万年来一直这样乖乖排着队跟木星一起晒太阳！</p>`,
+        kickerScience: '🔭 科学原理深挖',
+        titleScience: '限制性三体问题、势能鞍点与科里奥利稳态',
+        bodyScience: `<p>按开普勒定律，离太阳越近公转越快、越远越慢。小天体要和行星以完全相同的角速度 ω 同步绕太阳转，就必须让太阳引力与行星引力的矢量和，恰好等于该位置所需的向心力。18 世纪数学家欧拉和拉格朗日解出限制性三体问题，证明系统内存在五个精确平衡解：共线的 L1、L2、L3，以及与太阳、行星构成两个等边三角形的 L4、L5。</p><p>如果切换到随行星一起转动的参考系，把引力势能与离心势能合成“洛希等效势能地形图”，会发现 L1、L2、L3 都是马鞍形的鞍点——沿径向极不稳定，因此像韦伯太空望远镜驻守日地 L2 点时，需要定期点火微调。奇妙的是，L4 和 L5 在静态势能图上其实是平缓的“高地”，并非静态深坑！它们之所以反而极其稳定，全靠旋转参考系中的<strong>科里奥利力</strong>：小天体刚要顺坡滑离，科里奥利力就把速度方向垂直偏转，使其陷入封闭的“蝌蚪形天平动轨道”。理论计算表明，只要行星与系统总质量之比 μ 小于 <strong>0.0385</strong>（劳斯稳定极限），L4 与 L5 就能保持长久动态稳定。</p>`,
+        kickerTry: '🧪 动手玩一玩',
+        titleTry: '三个必做的 3D 天体小实验',
+        m1Title: 'L4 稳稳伴飞 vs L2 走钢丝',
+        m1Desc: '先点击投放点 L4，观察绿色小行星沿着紧凑的“蝌蚪形轨道”稳稳绕点摆动；再点击 L2（或“L2 望远镜脆弱鞍点”预设），看它在势能马鞍上哪怕只偏离一点点，也会迅速滑落逃逸！',
+        m1Btn: '▶ 立即体验实验 1',
+        m2Title: '切换上帝视角看“队列行军”',
+        m2Desc: '保持小行星在 L4，取消勾选“随行星同步旋转视角”，切回静止太空视角！你会惊讶地发现：刚才的“蝌蚪扭动”，在宇宙里其实是紧跟行星前后 60° 同步巡游的宏伟圆形编队。',
+        m2Btn: '▶ 立即体验实验 2',
+        m3Title: '冲破 0.0385 质量比失稳红线',
+        m3Desc: '把“行星质量比 μ”滑块向右拖过 0.0385（或点击“超大行星失稳挑战”），观察恒星与行星引力剧烈失衡：原本安静的 L4、L5 特洛伊小行星群再也锁不住，开始螺旋飞散！',
+        m3Btn: '▶ 立即体验实验 3',
+        footerSeries: '《3D 十万个为什么》科学互动展品',
+        footerHome: '← 返回首页'
+      },
+      en: {
+        docTitle: 'Why do Lagrange points let small bodies co-orbit steadily with planets? · 3D 100k Why',
+        brandName: '3D 100k Why Encyclopedia',
+        metaId: '#000213 · Orbital Dynamics',
+        metaAge: 'Ages 10–12',
+        question: 'Why do Lagrange points let small bodies co-orbit steadily with planets?',
+        subtitle: 'Interactive 3D Restricted Three-Body Lab & Effective Potential Terrain · Drag to explore L1–L5',
+        hudTitle: 'Live 3-Body Telemetry',
+        hudLblMu: 'Mass Ratio μ (Limit 0.0385)',
+        hudLblOffset: 'Offset from Point Δr',
+        hudLblFsun: 'Star Gravity F☉',
+        hudLblFplanet: 'Planet Gravity Fp',
+        hudLblVrel: 'Relative Drift Speed',
+        hudLblFrame: 'Reference Frame',
+        frameCorot: 'Co-rotating',
+        frameInertial: 'Inertial Space',
+        legSun: 'Star Gravity',
+        legPlanet: 'Planet Gravity',
+        legInertial: 'Centrifugal + Coriolis',
+        dragHint: '🖱️ Drag to orbit · Scroll/Pinch to zoom',
+        lblPresets: 'Scenarios',
+        presetTrojan: 'L4 Trojan Co-Orbit',
+        presetL2: 'L2 Telescope Saddle',
+        presetUnstable: 'Heavy Planet Chaos',
+        lblTarget: 'Drop Point',
+        btnPause: '⏸ Pause',
+        btnPlay: '▶ Play',
+        btnReset: '↺ Reset',
+        lblSliderMu: 'Planet Mass Ratio μ',
+        hintMuMin: '0.005 Stable',
+        hintMuCrit: 'Limit 0.0385',
+        hintMuMax: '0.055 Unstable',
+        lblSliderNudge: 'Initial Nudge Offset',
+        hintNudgeMin: '0% Exact Balance',
+        hintNudgeMax: '100% Big Swing',
+        lblSliderSpeed: 'Time Speed',
+        hintSpeedMin: '0.2× Slow-Mo',
+        hintSpeedMax: '3.0× Fast',
+        lblToggleCorotate: 'Co-rotating Planet View',
+        lblTogglePotential: 'Show Potential Terrain',
+        lblToggleVectors: 'Show 3D Force Vectors',
+        statusStable: (pt) => `${pt} · Stable Orbit`,
+        statusSaddle: (pt) => `${pt} · Saddle Drift`,
+        statusRouth: () => `μ > 0.0385 Unstable!`,
+        statusEscaped: (pt) => `${pt} · Escaped!`,
+        kickerQuick: '⚡ Quick Answer',
+        titleQuick: 'Five Magical Balance Seats on a Cosmic Merry-Go-Round',
+        bodyQuick: 'Where a star and planet spin around each other, five special Lagrange points exist where their combined gravity matches the exact centripetal pull needed to orbit in lockstep. The triangular points L4 and L5—60° ahead and behind the planet—act like Coriolis-guided safe pockets that curve drifting asteroids right back into steady co-orbit.',
+        kickerStory: '🎠 Kid-Friendly Story & Analogy',
+        titleStory: 'Two Swirling Safe Pockets on a Giant Spinning Carousel',
+        bodyStory: `<p>Picture the solar system as an enormous playground merry-go-round: the Sun is the giant pole in the middle, and a planet is a heavy friend riding near the outer rim. If you glide onto this spinning platform on roller skates, almost everywhere feels slippery—get too close to the center and you are yanked inward; drift too far out and you are flung off the ride.</p><p>Yet five secret "sweet spots" exist on this spinning platform: the Lagrange points! Three of them (L1, L2, and L3) sit along a straight line like balancing a marble on top of a narrow mountain ridge—one tiny sneeze and it rolls right off. But L4 and L5, cruising 60° ahead of and behind the planet, are totally different! They work like gentle swirling whirlpools: whenever a playful asteroid tries to wander off, the carousel's sideways spin-push bends its path into a cute tadpole-shaped loop and brings it right back home. That is why thousands of Trojan asteroids have marched peacefully beside Jupiter for billions of years!</p>`,
+        kickerScience: '🔭 Deeper Science Mechanism',
+        titleScience: 'Restricted Three-Body Equilibrium & Coriolis Stabilization',
+        bodyScience: `<p>By Kepler's laws, closer orbits normally move faster and outer orbits move slower. For a small body to stay locked at the exact same angular speed ω as a planet, the vector sum of the Sun's gravity and the planet's gravity must precisely supply the required centripetal acceleration. Euler and Lagrange proved there are five solutions in the circular restricted three-body problem: collinear L1, L2, and L3, plus L4 and L5 forming equilateral triangles with the Sun and planet.</p><p>In a reference frame rotating with the planet, combining gravitational and centrifugal potentials produces the 3D Roche effective potential terrain. L1, L2, and L3 are saddle points—unstable without occasional thruster nudges, which is how the James Webb Space Telescope stays near Sun-Earth L2. Surprisingly, L4 and L5 are actually shallow <em>hills</em> on the static potential surface, not valleys! What makes them dynamically stable is the <strong>Coriolis force</strong>: as an asteroid starts sliding downhill, Coriolis deflection curves its velocity sideways into a closed tadpole libration orbit—provided the planet-to-system mass ratio μ stays below the Routh stability limit of <strong>0.0385</strong>.</p>`,
+        kickerTry: '🧪 Try It Yourself',
+        titleTry: 'Three Hands-On 3D Space Experiments',
+        m1Title: 'Stable L4 vs. Tightrope L2',
+        m1Desc: 'Start at L4 and watch the hero asteroid trace a calm green tadpole loop. Then switch to L2 (or the L2 Telescope Saddle preset) and see how even a tiny nudge sends it sliding down the potential saddle!',
+        m1Btn: '▶ Run Experiment 1',
+        m2Title: 'Switch to Stationary Space View',
+        m2Desc: 'Keep the asteroid at L4 and uncheck "Co-rotating Planet View." Watch how the looping tadpole dance transforms into a majestic circular parade marching 60° ahead of and behind the planet.',
+        m2Btn: '▶ Run Experiment 2',
+        m3Title: 'Cross the 0.0385 Chaos Threshold',
+        m3Desc: 'Slide "Planet Mass Ratio μ" past 0.0385 (or click Heavy Planet Chaos). Watch the Coriolis balance fail as both your hero asteroid and the entire Trojan swarm spiral out of L4 and L5!',
+        m3Btn: '▶ Run Experiment 3',
+        footerSeries: '3D 100k Why Interactive Science Exhibit',
+        footerHome: '← Back to Home'
+      },
+      fr: {
+        docTitle: 'Pourquoi les points de Lagrange permettent-ils à de petits corps de tourner avec les planètes ? · 3D 100k Why',
+        brandName: 'Encyclopédie 3D 100k Pourquoi',
+        metaId: '#000213 · Mécanique céleste',
+        metaAge: '10–12 ans',
+        question: 'Pourquoi les points de Lagrange permettent-ils à de petits corps de tourner avec les planètes ?',
+        subtitle: 'Simulateur 3D du problème à trois corps & relief de potentiel · Faites glisser pour explorer L1–L5',
+        hudTitle: 'Télémétrie 3 corps en direct',
+        hudLblMu: 'Rapport μ (limite 0,0385)',
+        hudLblOffset: 'Écart au point Δr',
+        hudLblFsun: 'Gravité étoile F☉',
+        hudLblFplanet: 'Gravité planète Fp',
+        hudLblVrel: 'Vitesse relative',
+        hudLblFrame: 'Référentiel actif',
+        frameCorot: 'Co-rotatif',
+        frameInertial: 'Espace inertiel',
+        legSun: 'Gravité étoile',
+        legPlanet: 'Gravité planète',
+        legInertial: 'Centrifuge + Coriolis',
+        dragHint: '🖱️ Glisser pour pivoter · Molette/Pincer pour zoomer',
+        lblPresets: 'Scénarios',
+        presetTrojan: 'Orbite troyenne L4',
+        presetL2: 'Point selle L2 (JWST)',
+        presetUnstable: 'Planète trop massive',
+        lblTarget: 'Point cible',
+        btnPause: '⏸ Pause',
+        btnPlay: '▶ Lecture',
+        btnReset: '↺ Réinitialiser',
+        lblSliderMu: 'Rapport de masse μ',
+        hintMuMin: '0,005 Stable',
+        hintMuCrit: 'Seuil 0,0385',
+        hintMuMax: '0,055 Instable',
+        lblSliderNudge: 'Écart initial',
+        hintNudgeMin: '0 % Équilibre exact',
+        hintNudgeMax: '100 % Forte dérive',
+        lblSliderSpeed: 'Vitesse du temps',
+        hintSpeedMin: '0,2× Ralenti',
+        hintSpeedMax: '3,0× Accéléré',
+        lblToggleCorotate: 'Vue co-rotative avec la planète',
+        lblTogglePotential: 'Afficher le relief de potentiel',
+        lblToggleVectors: 'Afficher les vecteurs de force',
+        statusStable: (pt) => `${pt} · Orbite stable`,
+        statusSaddle: (pt) => `${pt} · Point selle`,
+        statusRouth: () => `μ > 0,0385 Instable !`,
+        statusEscaped: (pt) => `${pt} · Éjecté !`,
+        kickerQuick: '⚡ En un clin d’œil',
+        titleQuick: 'Cinq places d’équilibre sur un manège cosmique',
+        bodyQuick: 'Dans le système formé par une étoile et une planète, cinq points de Lagrange offrent l’exact équilibre entre gravité combinée et force centripète. Les points L4 et L5, situés à 60° devant et derrière la planète, sont stabilisés par la force de Coriolis : ils ramènent doucement les astéroïdes qui s’écartent, les faisant escorter la planète durablement.',
+        kickerStory: '🎠 L’histoire pour comprendre',
+        titleStory: 'Deux tourbillons protecteurs sur un grand manège spatial',
+        bodyStory: `<p>Imagine le système solaire comme un immense manège qui tourne sans arrêt : le Soleil est le gros mât central, et la planète est un camarade très lourd assis vers le bord. Si tu montes sur ce plateau en rollers, presque partout tu risques de glisser — trop près du centre tu es aspiré, trop loin tu es projeté vers l’extérieur.</p><p>Pourtant, ce manège cache cinq « places magiques » : les points de Lagrange ! Les trois points alignés (L1, L2, L3) ressemblent à une fine crête de montagne : pose une bille dessus, le moindre souffle la fait rouler au loin. En revanche, L4 et L5, postés à 60° devant et derrière la planète, agissent comme deux doux tourbillons protecteurs : dès qu’un petit astéroïde s’éloigne un peu, l’effet de rotation le fait dévier sur le côté en dessinant une jolie boucle en forme de têtard qui le ramène chez lui. C’est ainsi que des milliers d’astéroïdes troyens accompagnent Jupiter depuis des milliards d’années !</p>`,
+        kickerScience: '🔭 Le mécanisme scientifique',
+        titleScience: 'Problème à trois corps, cols de potentiel et effet Coriolis',
+        bodyScience: `<p>Selon les lois de Kepler, plus un astre est proche du Soleil, plus il tourne vite. Pour qu’un petit corps conserve exactement la même vitesse angulaire ω qu’une planète, la somme vectorielle des attractions du Soleil et de la planète doit fournir précisément l’accélération centripète requise. Euler et Lagrange ont démontré qu’il existe cinq positions d’équilibre : les points colinéaires L1, L2, L3 et les points triangulaires L4 et L5, sommets de deux triangles équilatéraux.</p><p>Dans le référentiel tournant avec la planète, le relief du potentiel effectif de Roche révèle que L1, L2 et L3 sont des points selles instables (le télescope James-Webb en L2 doit corriger régulièrement sa trajectoire). Chose fascinante : L4 et L5 ne sont pas des creux statiques mais de douces collines ! Leur stabilité vient de la <strong>force de Coriolis</strong> : dès qu’un astéroïde glisse hors du sommet, Coriolis dévie sa vitesse perpendiculairement et l’enferme dans une orbite fermée en « têtard », tant que le rapport de masse μ reste inférieur à la limite de Routh de <strong>0,0385</strong>.</p>`,
+        kickerTry: '🧪 À toi de jouer',
+        titleTry: 'Trois expériences 3D à tester maintenant',
+        m1Title: 'L4 tout en douceur vs L2 sur un fil',
+        m1Desc: 'Observe d’abord l’astéroïde en L4 dessiner une boucle en têtard bien stable. Clique ensuite sur L2 (ou le scénario Point selle L2) et regarde une minuscule déviation le faire glisser hors du col !',
+        m1Btn: '▶ Lancer l’expérience 1',
+        m2Title: 'Passer en vue spatiale immobile',
+        m2Desc: 'Laisse l’astéroïde en L4 et décoche « Vue co-rotative avec la planète ». Tu verras la danse en têtard devenir un magnifique cortège circulaire avançant à 60° devant et derrière la planète.',
+        m2Btn: '▶ Lancer l’expérience 2',
+        m3Title: 'Franchir le seuil critique 0,0385',
+        m3Desc: 'Fais glisser le curseur « Rapport de masse μ » au-delà de 0,0385 (ou clique sur Planète trop massive) : l’équilibre de Coriolis cède et tout l’essaim troyen se disperse en spirale !',
+        m3Btn: '▶ Lancer l’expérience 3',
+        footerSeries: 'Exposition interactive 3D 100k Pourquoi',
+        footerHome: '← Retour à l’accueil'
+      }
+    };
+
+    let currentLang = 'zh';
+
+    // =========================================================================
+    // 2. PHYSICS STATE & CR3BP SOLVER (Exact Circular Restricted 3-Body)
+    // =========================================================================
+    const SCALE = 11.2; // 1.0 orbital separation = 11.2 Three.js units
+    const ROUTH_LIMIT = (1 - Math.sqrt(23 / 27)) / 2; // ~0.0385208965
+
+    const state = {
+      mu: 0.012,
+      nudge: 0.25,
+      speed: 1.0,
+      targetPoint: 'L4',
+      coRotating: true,
+      showPotential: true,
+      showVectors: true,
+      playing: true,
+      simTime: 0,
+      simAngle: 0,
+      lPoints: { L1: [0, 0], L2: [0, 0], L3: [0, 0], L4: [0, 0], L5: [0, 0] },
+      hero: {
+        x: 0, z: 0, vx: 0, vz: 0,
+        escaped: false,
+        escapeTimer: 0
+      },
+      trojans: []
+    };
+
+    // Exact bisection solver for collinear Lagrange points L1, L2, L3
+    function solveBisect(fn, a, b) {
+      let lo = a, hi = b;
+      let flo = fn(lo);
+      for (let i = 0; i < 52; i++) {
+        const mid = 0.5 * (lo + hi);
+        const fmid = fn(mid);
+        if (flo * fmid <= 0) {
+          hi = mid;
+        } else {
+          lo = mid;
+          flo = fmid;
+        }
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    function computeLagrangePoints(mu) {
+      // Star at x1 = -mu, Planet at x2 = 1 - mu
+      const x1 = -mu;
+      const x2 = 1 - mu;
+
+      // L1 between Star and Planet
+      const xL1 = solveBisect(
+        (x) => x - (1 - mu) / ((x - x1) * (x - x1)) + mu / ((x2 - x) * (x2 - x)),
+        x1 + 0.01,
+        x2 - 0.01
+      );
+
+      // L2 beyond Planet (x > x2)
+      const xL2 = solveBisect(
+        (x) => x - (1 - mu) / ((x - x1) * (x - x1)) - mu / ((x - x2) * (x - x2)),
+        x2 + 0.01,
+        2.2
+      );
+
+      // L3 beyond Star (x < x1)
+      const xL3 = solveBisect(
+        (x) => x + (1 - mu) / ((x1 - x) * (x1 - x)) + mu / ((x2 - x) * (x2 - x)),
+        -2.2,
+        x1 - 0.01
+      );
+
+      // L4 leads planet (+CCW from +Y => negative Z); L5 trails planet (+Z)
+      const xL45 = 0.5 - mu;
+      const zL4 = -Math.sqrt(3) * 0.5;
+      const zL5 = Math.sqrt(3) * 0.5;
+
+      state.lPoints = {
+        L1: [xL1, 0],
+        L2: [xL2, 0],
+        L3: [xL3, 0],
+        L4: [xL45, zL4],
+        L5: [xL45, zL5]
+      };
+    }
+
+    // CR3BP acceleration in rotating frame (Y-up, CCW rotation: omega = +1 along +Y)
+    // x'' = gx + x - 2*vz
+    // z'' = gz + z + 2*vx
+    function cr3bpAccel(x, z, vx, vz, mu) {
+      const dx1 = x + mu;
+      const dz1 = z;
+      const r1Sq = dx1 * dx1 + dz1 * dz1 + 0.0004;
+      const r1Cubed = r1Sq * Math.sqrt(r1Sq);
+
+      const dx2 = x - (1 - mu);
+      const dz2 = z;
+      const r2Sq = dx2 * dx2 + dz2 * dz2 + 0.00025;
+      const r2Cubed = r2Sq * Math.sqrt(r2Sq);
+
+      const gxSun = -(1 - mu) * dx1 / r1Cubed;
+      const gzSun = -(1 - mu) * dz1 / r1Cubed;
+      const gxPl = -mu * dx2 / r2Cubed;
+      const gzPl = -mu * dz2 / r2Cubed;
+
+      const axInertial = x - 2 * vz;
+      const azInertial = z + 2 * vx;
+
+      return {
+        ax: gxSun + gxPl + axInertial,
+        az: gzSun + gzPl + azInertial,
+        gxSun, gzSun, gxPl, gzPl, axInertial, azInertial,
+        r1: Math.sqrt(r1Sq),
+        r2: Math.sqrt(r2Sq)
+      };
+    }
+
+    function stepRK4(body, h, mu) {
+      const { x, z, vx, vz } = body;
+      const k1 = cr3bpAccel(x, z, vx, vz, mu);
+
+      const x2 = x + 0.5 * h * vx;
+      const z2 = z + 0.5 * h * vz;
+      const vx2 = vx + 0.5 * h * k1.ax;
+      const vz2 = vz + 0.5 * h * k1.az;
+      const k2 = cr3bpAccel(x2, z2, vx2, vz2, mu);
+
+      const x3 = x + 0.5 * h * vx2;
+      const z3 = z + 0.5 * h * vz2;
+      const vx3 = vx + 0.5 * h * k2.ax;
+      const vz3 = vz + 0.5 * h * k2.az;
+      const k3 = cr3bpAccel(x3, z3, vx3, vz3, mu);
+
+      const x4 = x + h * vx3;
+      const z4 = z + h * vz3;
+      const vx4 = vx + h * k3.ax;
+      const vz4 = vz + h * k3.az;
+      const k4 = cr3bpAccel(x4, z4, vx4, vz4, mu);
+
+      body.x = x + (h / 6) * (vx + 2 * vx2 + 2 * vx3 + vx4);
+      body.z = z + (h / 6) * (vz + 2 * vz2 + 2 * vz3 + vz4);
+      body.vx = vx + (h / 6) * (k1.ax + 2 * k2.ax + 2 * k3.ax + k4.ax);
+      body.vz = vz + (h / 6) * (k1.az + 2 * k2.az + 2 * k3.az + k4.az);
+    }
+
+    // =========================================================================
+    // 3. THREE.JS SCENE SETUP & PROCEDURAL MUSEUM ASSETS
+    // =========================================================================
+    const canvas = document.getElementById('scene-canvas');
+    const stageShell = document.getElementById('stage-shell');
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x040713);
+    scene.fog = new THREE.FogExp2(0x040713, 0.0085);
+
+    const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 260);
+
+    // Rich Lighting
+    const hemiLight = new THREE.HemisphereLight(0x8ec5ff, 0x172042, 0.65);
+    scene.add(hemiLight);
+
+    const ambientLight = new THREE.AmbientLight(0x334155, 0.5);
+    scene.add(ambientLight);
+
+    const sunPointLight = new THREE.PointLight(0xfff1cc, 140, 120, 1.55);
+    const rimDirLight = new THREE.DirectionalLight(0x60a5fa, 0.85);
+    rimDirLight.position.set(-18, 26, -18);
+    scene.add(rimDirLight);
+
+    // System Group rotates in Inertial Mode, stays aligned in Co-rotating Mode
+    const systemGroup = new THREE.Group();
+    scene.add(systemGroup);
+
+    // --- Procedural Canvas Textures ---
+    function createSunTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 512, 256);
+      grad.addColorStop(0, '#fff7cc');
+      grad.addColorStop(0.35, '#fbbf24');
+      grad.addColorStop(0.7, '#f97316');
+      grad.addColorStop(1, '#ea580c');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Granulation plasma mottling
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 256;
+        const r = 3 + Math.random() * 14;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        const bright = Math.random() > 0.35;
+        g.addColorStop(0, bright ? 'rgba(255, 251, 210, 0.55)' : 'rgba(180, 55, 10, 0.38)');
+        g.addColorStop(1, 'rgba(255, 180, 40, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createPlanetTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      const bands = [
+        [0.00, '#7c533b'],
+        [0.12, '#d6b48e'],
+        [0.24, '#b86f49'],
+        [0.36, '#ead8be'],
+        [0.48, '#c87e52'],
+        [0.60, '#efe1cb'],
+        [0.72, '#a85a3b'],
+        [0.85, '#d8bc9b'],
+        [1.00, '#6e4733']
+      ];
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      bands.forEach(([stop, col]) => grad.addColorStop(stop, col));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Subtle turbulent streaks
+      for (let i = 0; i < 120; i++) {
+        const y = Math.random() * 256;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,244,225,0.22)' : 'rgba(120,52,28,0.22)';
+        ctx.lineWidth = 1 + Math.random() * 3.5;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(170, y + (Math.random() - 0.5) * 14, 340, y + (Math.random() - 0.5) * 14, 512, y);
+        ctx.stroke();
+      }
+
+      // Great Red Spot
+      const spotG = ctx.createRadialGradient(310, 152, 4, 310, 152, 28);
+      spotG.addColorStop(0, '#dc4d2d');
+      spotG.addColorStop(0.55, '#c25438');
+      spotG.addColorStop(1, 'rgba(220, 120, 80, 0)');
+      ctx.fillStyle = spotG;
+      ctx.save();
+      ctx.translate(310, 152);
+      ctx.scale(1.45, 0.85);
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createGlowTexture(innerRGBA, midRGBA) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 4, 128, 128, 128);
+      g.addColorStop(0, innerRGBA);
+      g.addColorStop(0.32, midRGBA);
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createLabelSprite(text, isStable) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+
+      const fillCol = isStable ? 'rgba(16, 185, 129, 0.24)' : 'rgba(251, 113, 133, 0.22)';
+      const strokeCol = isStable ? '#34d399' : '#fb7185';
+      const textCol = isStable ? '#a7f3d0' : '#fecdd3';
+
+      ctx.beginPath();
+      ctx.arc(64, 64, 46, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(6, 12, 28, 0.84)';
+      ctx.fill();
+      ctx.fillStyle = fillCol;
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = strokeCol;
+      ctx.stroke();
+
+      ctx.font = '800 44px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = textCol;
+      ctx.fillText(text, 64, 66);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(1.55, 1.55, 1);
+      sprite.renderOrder = 20;
+      return sprite;
+    }
+
+    // --- Deep Starfield Background ---
+    function createStarfield() {
+      const count = 2400;
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const palette = [
+        new THREE.Color(0xe0f2fe),
+        new THREE.Color(0xffffff),
+        new THREE.Color(0xfef3c7),
+        new THREE.Color(0x93c5fd),
+        new THREE.Color(0xc4b5fd)
+      ];
+
+      for (let i = 0; i < count; i++) {
+        const r = 68 + Math.random() * 110;
+        const u = Math.random() * 2 - 1;
+        const theta = Math.random() * Math.PI * 2;
+        const s = Math.sqrt(1 - u * u);
+        positions[i * 3] = r * s * Math.cos(theta);
+        positions[i * 3 + 1] = r * u;
+        positions[i * 3 + 2] = r * s * Math.sin(theta);
+
+        const col = palette[Math.floor(Math.random() * palette.length)];
+        const dim = 0.45 + Math.random() * 0.55;
+        colors[i * 3] = col.r * dim;
+        colors[i * 3 + 1] = col.g * dim;
+        colors[i * 3 + 2] = col.b * dim;
+      }
+
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      const mat = new THREE.PointsMaterial({
+        size: 0.42,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.88,
+        sizeAttenuation: true
+      });
+      return new THREE.Points(geom, mat);
+    }
+    const starfield = createStarfield();
+    scene.add(starfield);
+
+    // Subtle cosmic nebula glow sprites
+    const nebulaTexBlue = createGlowTexture('rgba(56, 189, 248, 0.16)', 'rgba(30, 64, 175, 0.08)');
+    const nebula1 = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: nebulaTexBlue, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    nebula1.position.set(-34, 12, -52);
+    nebula1.scale.set(68, 42, 1);
+    scene.add(nebula1);
+
+    const nebulaTexPurple = createGlowTexture('rgba(167, 139, 250, 0.14)', 'rgba(88, 28, 135, 0.06)');
+    const nebula2 = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: nebulaTexPurple, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    nebula2.position.set(42, -8, -48);
+    nebula2.scale.set(62, 38, 1);
+    scene.add(nebula2);
+
+    // --- Sun Mesh & Corona ---
+    const sunGroup = new THREE.Group();
+    const sunMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1.72, 40, 40),
+      new THREE.MeshStandardMaterial({
+        map: createSunTexture(),
+        emissive: new THREE.Color(0xf59e0b),
+        emissiveMap: createSunTexture(),
+        emissiveIntensity: 1.45,
+        roughness: 0.4
+      })
+    );
+    sunGroup.add(sunMesh);
+
+    const sunCorona = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: createGlowTexture('rgba(255, 243, 180, 0.95)', 'rgba(249, 115, 22, 0.42)'),
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    }));
+    sunCorona.scale.set(8.8, 8.8, 1);
+    sunGroup.add(sunCorona);
+    sunGroup.add(sunPointLight);
+    systemGroup.add(sunGroup);
+
+    // --- Planet Mesh (Gas Giant) ---
+    const planetGroup = new THREE.Group();
+    const planetMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.86, 36, 36),
+      new THREE.MeshStandardMaterial({
+        map: createPlanetTexture(),
+        roughness: 0.65,
+        metalness: 0.05
+      })
+    );
+    planetGroup.add(planetMesh);
+
+    const planetGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: createGlowTexture('rgba(251, 146, 60, 0.5)', 'rgba(244, 63, 94, 0.14)'),
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    }));
+    planetGlow.scale.set(3.2, 3.2, 1);
+    planetGroup.add(planetGlow);
+    systemGroup.add(planetGroup);
+
+    // --- Orbital Path Ring & Equilateral Triangle Guides ---
+    const orbitRingGeom = new THREE.RingGeometry(SCALE - 0.045, SCALE + 0.045, 128);
+    orbitRingGeom.rotateX(-Math.PI / 2);
+    const orbitRing = new THREE.Mesh(
+      orbitRingGeom,
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.3
+      })
+    );
+    systemGroup.add(orbitRing);
+
+    // Equilateral Triangle Lines (Sun - Planet - L4 and Sun - Planet - L5)
+    const triLineGeom = new THREE.BufferGeometry();
+    triLineGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12 * 3), 3));
+    const triLines = new THREE.LineSegments(
+      triLineGeom,
+      new THREE.LineBasicMaterial({
+        color: 0x34d399,
+        transparent: true,
+        opacity: 0.34
+      })
+    );
+    systemGroup.add(triLines);
+
+    // Collinear Axis Line (L3 -- Sun -- L1 -- Planet -- L2)
+    const axisLineGeom = new THREE.BufferGeometry();
+    axisLineGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(2 * 3), 3));
+    const axisLine = new THREE.Line(
+      axisLineGeom,
+      new THREE.LineBasicMaterial({
+        color: 0xfb7185,
+        transparent: true,
+        opacity: 0.25
+      })
+    );
+    systemGroup.add(axisLine);
+
+    // --- 5 Lagrange Point Markers ---
+    const lMarkers = {};
+    ['L1', 'L2', 'L3', 'L4', 'L5'].forEach((name) => {
+      const isStable = name === 'L4' || name === 'L5';
+      const g = new THREE.Group();
+
+      const ringG = new THREE.RingGeometry(0.32, 0.44, 32);
+      ringG.rotateX(-Math.PI / 2);
+      const ring = new THREE.Mesh(
+        ringG,
+        new THREE.MeshBasicMaterial({
+          color: isStable ? 0x34d399 : 0xfb7185,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.85
+        })
+      );
+      g.add(ring);
+
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 16, 16),
+        new THREE.MeshBasicMaterial({ color: isStable ? 0x6ee7b7 : 0xfda4af })
+      );
+      g.add(core);
+
+      const label = createLabelSprite(name, isStable);
+      label.position.set(0, 1.35, 0);
+      g.add(label);
+
+      // Vertical beacon pillar connecting to potential terrain
+      const pillarGeom = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, -3.2, 0),
+        new THREE.Vector3(0, 0, 0)
+      ]);
+      const pillar = new THREE.Line(
+        pillarGeom,
+        new THREE.LineBasicMaterial({
+          color: isStable ? 0x34d399 : 0xfb7185,
+          transparent: true,
+          opacity: 0.35
+        })
+      );
+      g.add(pillar);
+
+      systemGroup.add(g);
+      lMarkers[name] = { group: g, ring, core, label, isStable };
+    });
+
+    // --- 3D Effective Potential Terrain (Roche Surface) ---
+    const POT_SIZE = 34;
+    const POT_SEG = 84;
+    const potGeom = new THREE.PlaneGeometry(POT_SIZE, POT_SIZE, POT_SEG, POT_SEG);
+    potGeom.rotateX(-Math.PI / 2);
+    const potCount = potGeom.attributes.position.count;
+    potGeom.setAttribute('color', new THREE.BufferAttribute(new Float32Array(potCount * 3), 3));
+
+    const potentialMesh = new THREE.Mesh(
+      potGeom,
+      new THREE.MeshBasicMaterial({
+        vertexColors: true,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.62,
+        depthWrite: false
+      })
+    );
+    systemGroup.add(potentialMesh);
+
+    const potentialWire = new THREE.Mesh(
+      potGeom,
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.13,
+        depthWrite: false
+      })
+    );
+    systemGroup.add(potentialWire);
+
+    function updatePotentialTerrain() {
+      const mu = state.mu;
+      const pos = potGeom.attributes.position;
+      const col = potGeom.attributes.color;
+      const uL4 = -1.5 + 0.5 * mu * (1 - mu); // Exact Roche potential at L4/L5
+      const unstableRegime = mu > ROUTH_LIMIT;
+
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vz = pos.getZ(i);
+        const nx = vx / SCALE;
+        const nz = vz / SCALE;
+
+        const r1 = Math.hypot(nx + mu, nz);
+        const r2 = Math.hypot(nx - (1 - mu), nz);
+        const u = -(1 - mu) / Math.max(r1, 0.14) - mu / Math.max(r2, 0.085) - 0.5 * (nx * nx + nz * nz);
+        const du = u - uL4; // 0 at L4/L5, negative elsewhere
+
+        // Smooth visual terrain height cleanly beneath the y=0 orbital plane
+        const y = -1.75 + 2.55 * Math.tanh(du * 0.52) - 0.45;
+        pos.setY(i, y);
+
+        // Topographic color + equipotential contour bands
+        const norm = Math.max(0, Math.min(1, 1 + du * 0.48));
+        const band = Math.abs((((du * 11) % 1) + 1) % 1 - 0.5) < 0.055 ? 0.16 : 0;
+
+        let r, g, b;
+        if (Math.abs(du) < 0.042 && Math.hypot(nx, nz) < 1.35) {
+          // Highlight equilibrium zone around L4/L5
+          if (unstableRegime) {
+            r = 0.85; g = 0.34; b = 0.36;
+          } else {
+            r = 0.12; g = 0.82; b = 0.62;
+          }
+        } else {
+          // Deep indigo wells -> electric blue -> teal-cyan ridges
+          r = 0.05 + 0.16 * norm + band * 0.5;
+          g = 0.11 + 0.42 * norm + band * 0.9;
+          b = 0.28 + 0.48 * norm + band;
+        }
+
+        // Fade outer rim softly
+        const radialFade = Math.max(0.15, 1 - Math.max(0, Math.hypot(vx, vz) - 13.5) / 8.5);
+        col.setXYZ(i, r * radialFade, g * radialFade, b * radialFade);
+      }
+      pos.needsUpdate = true;
+      col.needsUpdate = true;
+    }
+
+    // --- Rocky Asteroid Geometry Helper ---
+    function createAsteroidGeometry(radius, seed) {
+      const g = new THREE.IcosahedronGeometry(radius, 1);
+      const pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+        const n = 1 + 0.22 * Math.sin(vx * 7.3 + seed) * Math.cos(vy * 6.1 - seed) + 0.12 * Math.sin(vz * 9.2 + seed * 2);
+        pos.setXYZ(i, vx * n, vy * n, vz * n);
+      }
+      g.computeVertexNormals();
+      return g;
+    }
+
+    // --- Hero Asteroid & Beacon Ring ---
+    const heroGroup = new THREE.Group();
+    const heroMesh = new THREE.Mesh(
+      createAsteroidGeometry(0.32, 1.7),
+      new THREE.MeshStandardMaterial({
+        color: 0xe2f8f5,
+        emissive: 0x10b981,
+        emissiveIntensity: 0.65,
+        roughness: 0.55,
+        metalness: 0.2
+      })
+    );
+    heroGroup.add(heroMesh);
+
+    const heroHaloRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.46, 0.56, 32).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({
+        color: 0x34d399,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.9
+      })
+    );
+    heroGroup.add(heroHaloRing);
+    systemGroup.add(heroGroup);
+
+    // --- Hero Orbit Trails (Dual Frame: Rotating & Inertial) ---
+    const MAX_TRAIL = 420;
+    const trailRotPos = new Float32Array(MAX_TRAIL * 3);
+    const trailInertPos = new Float32Array(MAX_TRAIL * 3);
+    let trailCount = 0;
+    let trailSampleAccum = 0;
+
+    const trailRotGeom = new THREE.BufferGeometry();
+    trailRotGeom.setAttribute('position', new THREE.BufferAttribute(trailRotPos, 3));
+    const trailRotLine = new THREE.Line(
+      trailRotGeom,
+      new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.88 })
+    );
+    systemGroup.add(trailRotLine);
+
+    const trailInertGeom = new THREE.BufferGeometry();
+    trailInertGeom.setAttribute('position', new THREE.BufferAttribute(trailInertPos, 3));
+    const trailInertLine = new THREE.Line(
+      trailInertGeom,
+      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.82 })
+    );
+    trailInertLine.visible = false;
+    scene.add(trailInertLine);
+
+    function clearTrails() {
+      trailCount = 0;
+      trailSampleAccum = 0;
+      trailRotGeom.setDrawRange(0, 0);
+      trailInertGeom.setDrawRange(0, 0);
+    }
+
+    function pushTrailPoint(rx, rz, angle) {
+      const wxRot = rx * SCALE;
+      const wzRot = rz * SCALE;
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      const wxIn = (rx * c + rz * s) * SCALE;
+      const wzIn = (-rx * s + rz * c) * SCALE;
+
+      if (trailCount < MAX_TRAIL) {
+        const idx = trailCount * 3;
+        trailRotPos[idx] = wxRot;
+        trailRotPos[idx + 1] = 0.04;
+        trailRotPos[idx + 2] = wzRot;
+
+        trailInertPos[idx] = wxIn;
+        trailInertPos[idx + 1] = 0.04;
+        trailInertPos[idx + 2] = wzIn;
+        trailCount++;
+      } else {
+        trailRotPos.copyWithin(0, 3);
+        trailInertPos.copyWithin(0, 3);
+        const idx = (MAX_TRAIL - 1) * 3;
+        trailRotPos[idx] = wxRot;
+        trailRotPos[idx + 1] = 0.04;
+        trailRotPos[idx + 2] = wzRot;
+
+        trailInertPos[idx] = wxIn;
+        trailInertPos[idx + 1] = 0.04;
+        trailInertPos[idx + 2] = wzIn;
+      }
+
+      trailRotGeom.attributes.position.needsUpdate = true;
+      trailInertGeom.attributes.position.needsUpdate = true;
+      trailRotGeom.setDrawRange(0, trailCount);
+      trailInertGeom.setDrawRange(0, trailCount);
+    }
+
+    // --- 3D Force Vector Arrows ---
+    function createVectorArrow(hexColor) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({ color: hexColor });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1, 10), mat);
+      shaft.position.y = 0.5;
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.36, 12), mat);
+      head.position.y = 1.12;
+      group.add(shaft, head);
+      return { group, shaft, head };
+    }
+
+    const vectorGroup = new THREE.Group();
+    const arrowSun = createVectorArrow(0xfbbf24);
+    const arrowPlanet = createVectorArrow(0xfb7185);
+    const arrowInertial = createVectorArrow(0x38bdf8);
+    vectorGroup.add(arrowSun.group, arrowPlanet.group, arrowInertial.group);
+    heroGroup.add(vectorGroup);
+
+    const UP_VEC = new THREE.Vector3(0, 1, 0);
+    const tmpVec = new THREE.Vector3();
+
+    function orientArrow(arrow, vx, vz, visualLen) {
+      const mag = Math.hypot(vx, vz);
+      if (mag < 1e-5 || visualLen < 0.05) {
+        arrow.group.visible = false;
+        return;
+      }
+      arrow.group.visible = true;
+      tmpVec.set(vx / mag, 0, vz / mag);
+      arrow.group.quaternion.setFromUnitVectors(UP_VEC, tmpVec);
+      arrow.shaft.scale.set(1, visualLen, 1);
+      arrow.shaft.position.y = visualLen * 0.5;
+      arrow.head.position.y = visualLen + 0.16;
+    }
+
+    // --- Trojan Asteroid Swarm (28 real CR3BP-integrated miniature rocks) ---
+    const TROJAN_COUNT = 28;
+    const trojanMatL4 = new THREE.MeshStandardMaterial({
+      color: 0x99f6e4, emissive: 0x0d9488, emissiveIntensity: 0.35, roughness: 0.78
+    });
+    const trojanMatL5 = new THREE.MeshStandardMaterial({
+      color: 0xbae6fd, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.78
+    });
+
+    function seedSingleTrojan(tObj, isL4) {
+      const pt = isL4 ? state.lPoints.L4 : state.lPoints.L5;
+      const baseAngle = Math.atan2(pt[1], pt[0]);
+      const baseR = Math.hypot(pt[0], pt[1]);
+      const dAngle = (Math.random() - 0.5) * 0.34;
+      const dR = (Math.random() - 0.5) * 0.036;
+      tObj.x = (baseR + dR) * Math.cos(baseAngle + dAngle);
+      tObj.z = (baseR + dR) * Math.sin(baseAngle + dAngle);
+      tObj.vx = (Math.random() - 0.5) * 0.004;
+      tObj.vz = (Math.random() - 0.5) * 0.004;
+      tObj.isL4 = isL4;
+    }
+
+    function initTrojans() {
+      state.trojans.forEach((t) => systemGroup.remove(t.mesh));
+      state.trojans = [];
+      for (let i = 0; i < TROJAN_COUNT; i++) {
+        const isL4 = i < TROJAN_COUNT / 2;
+        const mesh = new THREE.Mesh(
+          createAsteroidGeometry(0.11 + Math.random() * 0.08, i * 3.1),
+          isL4 ? trojanMatL4 : trojanMatL5
+        );
+        systemGroup.add(mesh);
+        const tObj = { x: 0, z: 0, vx: 0, vz: 0, isL4, mesh, rotSpeed: 0.5 + Math.random() * 1.4 };
+        seedSingleTrojan(tObj, isL4);
+        state.trojans.push(tObj);
+      }
+    }
+
+    // --- Hero Asteroid Spawner ---
+    function spawnHero() {
+      const pt = state.lPoints[state.targetPoint];
+      const isTriangular = state.targetPoint === 'L4' || state.targetPoint === 'L5';
+      const n = state.nudge;
+
+      if (isTriangular) {
+        const r = Math.hypot(pt[0], pt[1]) || 1;
+        const dr = n * 0.044;
+        state.hero.x = pt[0] + (pt[0] / r) * dr;
+        state.hero.z = pt[1] + (pt[1] / r) * dr;
+      } else {
+        // Collinear L1, L2, L3 saddle offset
+        const dir = state.targetPoint === 'L3' ? -1 : 1;
+        const dx = (0.003 + n * 0.028) * dir;
+        state.hero.x = pt[0] + dx;
+        state.hero.z = pt[1] + (n * 0.006);
+      }
+
+      state.hero.vx = 0;
+      state.hero.vz = 0;
+      state.hero.escaped = false;
+      state.hero.escapeTimer = 0;
+      clearTrails();
+      pushTrailPoint(state.hero.x, state.hero.z, state.simAngle);
+    }
+
+    // --- Sync Static Geometry when μ Changes ---
+    function syncSystemGeometry() {
+      computeLagrangePoints(state.mu);
+
+      const xSun = -state.mu * SCALE;
+      const xPlanet = (1 - state.mu) * SCALE;
+
+      sunGroup.position.set(xSun, 0, 0);
+      planetGroup.position.set(xPlanet, 0, 0);
+
+      // Visual planet scale subtly grows with mass ratio μ
+      const pScale = 0.72 + Math.pow(state.mu / 0.012, 0.32) * 0.34;
+      planetMesh.scale.setScalar(pScale);
+      planetGlow.scale.set(3.0 * pScale, 3.0 * pScale, 1);
+
+      // Update Orbit Ring center & radius (planet orbits barycenter at radius 1 - mu)
+      const planetOrbitScale = 1 - state.mu;
+      orbitRing.scale.set(planetOrbitScale, 1, planetOrbitScale);
+
+      // Update 5 Lagrange markers
+      ['L1', 'L2', 'L3', 'L4', 'L5'].forEach((name) => {
+        const [lx, lz] = state.lPoints[name];
+        lMarkers[name].group.position.set(lx * SCALE, 0, lz * SCALE);
+        const active = name === state.targetPoint;
+        lMarkers[name].ring.scale.setScalar(active ? 1.48 : 1.0);
+        lMarkers[name].label.scale.set(active ? 1.85 : 1.45, active ? 1.85 : 1.45, 1);
+      });
+
+      // Update equilateral triangle guide lines
+      const [l4x, l4z] = state.lPoints.L4;
+      const [l5x, l5z] = state.lPoints.L5;
+      const tp = triLineGeom.attributes.position;
+      // Sun -> L4, Planet -> L4, Sun -> L5, Planet -> L5, Sun -> Planet
+      const segs = [
+        [xSun, 0, 0], [l4x * SCALE, 0, l4z * SCALE],
+        [xPlanet, 0, 0], [l4x * SCALE, 0, l4z * SCALE],
+        [xSun, 0, 0], [l5x * SCALE, 0, l5z * SCALE],
+        [xPlanet, 0, 0], [l5x * SCALE, 0, l5z * SCALE],
+        [xSun, 0, 0], [xPlanet, 0, 0],
+        [l4x * SCALE, 0, l4z * SCALE], [l5x * SCALE, 0, l5z * SCALE]
+      ];
+      segs.forEach((p, idx) => tp.setXYZ(idx, p[0], p[1], p[2]));
+      tp.needsUpdate = true;
+
+      // Update collinear axis line L3 -> L2
+      const ap = axisLineGeom.attributes.position;
+      ap.setXYZ(0, state.lPoints.L3[0] * SCALE, 0, 0);
+      ap.setXYZ(1, state.lPoints.L2[0] * SCALE, 0, 0);
+      ap.needsUpdate = true;
+
+      updatePotentialTerrain();
+    }
+
+    // =========================================================================
+    // 4. CUSTOM SMOOTH SPHERICAL ORBIT CAMERA (NO OrbitControls)
+    // =========================================================================
+    const camOrbit = {
+      theta: 0.42,
+      phi: 0.92,
+      radius: 28.5,
+      targetTheta: 0.42,
+      targetPhi: 0.92,
+      targetRadius: 28.5,
+      defaultTheta: 0.42,
+      defaultPhi: 0.92,
+      defaultRadius: 28.5,
+      isDragging: false,
+      lastX: 0,
+      lastY: 0,
+      pinchDist: 0
+    };
+
+    function updateCameraTransform(dt) {
+      const damp = 1 - Math.exp(-10 * dt);
+      camOrbit.theta += (camOrbit.targetTheta - camOrbit.theta) * damp;
+      camOrbit.phi += (camOrbit.targetPhi - camOrbit.phi) * damp;
+      camOrbit.radius += (camOrbit.targetRadius - camOrbit.radius) * damp;
+
+      const sinPhi = Math.sin(camOrbit.phi);
+      camera.position.set(
+        camOrbit.radius * sinPhi * Math.sin(camOrbit.theta),
+        camOrbit.radius * Math.cos(camOrbit.phi),
+        camOrbit.radius * sinPhi * Math.cos(camOrbit.theta)
+      );
+      camera.lookAt(0, -0.6, 0);
+    }
+
+    // Pointer & Touch Events
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
+      camOrbit.isDragging = true;
+      camOrbit.lastX = e.clientX;
+      camOrbit.lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || !camOrbit.isDragging) return;
+      const dx = e.clientX - camOrbit.lastX;
+      const dy = e.clientY - camOrbit.lastY;
+      camOrbit.lastX = e.clientX;
+      camOrbit.lastY = e.clientY;
+      camOrbit.targetTheta -= dx * 0.0068;
+      camOrbit.targetPhi = Math.max(0.14, Math.min(Math.PI * 0.48, camOrbit.targetPhi - dy * 0.0062));
+    });
+
+    canvas.addEventListener('pointerup', () => { camOrbit.isDragging = false; });
+    canvas.addEventListener('pointercancel', () => { camOrbit.isDragging = false; });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camOrbit.targetRadius = Math.max(11, Math.min(50, camOrbit.targetRadius * (1 + e.deltaY * 0.001)));
+    }, { passive: false });
+
+    // Multi-touch drag + pinch zoom
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        camOrbit.isDragging = true;
+        camOrbit.lastX = e.touches[0].clientX;
+        camOrbit.lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        camOrbit.isDragging = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        camOrbit.pinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 1 && camOrbit.isDragging) {
+        const dx = e.touches[0].clientX - camOrbit.lastX;
+        const dy = e.touches[0].clientY - camOrbit.lastY;
+        camOrbit.lastX = e.touches[0].clientX;
+        camOrbit.lastY = e.touches[0].clientY;
+        camOrbit.targetTheta -= dx * 0.0075;
+        camOrbit.targetPhi = Math.max(0.14, Math.min(Math.PI * 0.48, camOrbit.targetPhi - dy * 0.0068));
+      } else if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        if (camOrbit.pinchDist > 0) {
+          const ratio = camOrbit.pinchDist / dist;
+          camOrbit.targetRadius = Math.max(11, Math.min(50, camOrbit.targetRadius * ratio));
+        }
+        camOrbit.pinchDist = dist;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      camOrbit.isDragging = false;
+      camOrbit.pinchDist = 0;
+    });
+
+    canvas.addEventListener('dblclick', () => {
+      camOrbit.targetTheta = camOrbit.defaultTheta;
+      camOrbit.targetPhi = camOrbit.defaultPhi;
+      camOrbit.targetRadius = camOrbit.defaultRadius;
+    });
+
+    // Resize handling
+    function handleResize() {
+      const w = stageShell.clientWidth;
+      const h = stageShell.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // =========================================================================
+    // 5. DOM REFERENCES, UI WIRING & LANGUAGE SWITCHING
+    // =========================================================================
+    const el = {
+      brandName: document.getElementById('brand-name'),
+      metaId: document.getElementById('meta-id'),
+      metaAge: document.getElementById('meta-age'),
+      pageQuestion: document.getElementById('page-question'),
+      pageSubtitle: document.getElementById('page-subtitle'),
+      hudTitle: document.getElementById('hud-title'),
+      hudStatus: document.getElementById('hud-status'),
+      hudLblMu: document.getElementById('hud-lbl-mu'),
+      hudLblOffset: document.getElementById('hud-lbl-offset'),
+      hudLblFsun: document.getElementById('hud-lbl-fsun'),
+      hudLblFplanet: document.getElementById('hud-lbl-fplanet'),
+      hudLblVrel: document.getElementById('hud-lbl-vrel'),
+      hudLblFrame: document.getElementById('hud-lbl-frame'),
+      hudValMu: document.getElementById('hud-val-mu'),
+      hudValOffset: document.getElementById('hud-val-offset'),
+      hudValFsun: document.getElementById('hud-val-fsun'),
+      hudValFplanet: document.getElementById('hud-val-fplanet'),
+      hudValVrel: document.getElementById('hud-val-vrel'),
+      hudValFrame: document.getElementById('hud-val-frame'),
+      hudLegend: document.getElementById('hud-legend'),
+      legSun: document.getElementById('leg-sun'),
+      legPlanet: document.getElementById('leg-planet'),
+      legInertial: document.getElementById('leg-inertial'),
+      dragHint: document.getElementById('drag-hint'),
+      lblPresets: document.getElementById('lbl-presets'),
+      presetTrojan: document.getElementById('preset-trojan'),
+      presetL2: document.getElementById('preset-l2'),
+      presetUnstable: document.getElementById('preset-unstable'),
+      lblTarget: document.getElementById('lbl-target'),
+      btnPlay: document.getElementById('btn-play'),
+      btnReset: document.getElementById('btn-reset'),
+      lblSliderMu: document.getElementById('lbl-slider-mu'),
+      valSliderMu: document.getElementById('val-slider-mu'),
+      sliderMu: document.getElementById('slider-mu'),
+      hintMuMin: document.getElementById('hint-mu-min'),
+      hintMuCrit: document.getElementById('hint-mu-crit'),
+      hintMuMax: document.getElementById('hint-mu-max'),
+      lblSliderNudge: document.getElementById('lbl-slider-nudge'),
+      valSliderNudge: document.getElementById('val-slider-nudge'),
+      sliderNudge: document.getElementById('slider-nudge'),
+      hintNudgeMin: document.getElementById('hint-nudge-min'),
+      hintNudgeMax: document.getElementById('hint-nudge-max'),
+      lblSliderSpeed: document.getElementById('lbl-slider-speed'),
+      valSliderSpeed: document.getElementById('val-slider-speed'),
+      sliderSpeed: document.getElementById('slider-speed'),
+      hintSpeedMin: document.getElementById('hint-speed-min'),
+      hintSpeedMax: document.getElementById('hint-speed-max'),
+      toggleCorotate: document.getElementById('toggle-corotate'),
+      lblToggleCorotate: document.getElementById('lbl-toggle-corotate'),
+      togglePotential: document.getElementById('toggle-potential'),
+      lblTogglePotential: document.getElementById('lbl-toggle-potential'),
+      toggleVectors: document.getElementById('toggle-vectors'),
+      lblToggleVectors: document.getElementById('lbl-toggle-vectors'),
+      kickerQuick: document.getElementById('kicker-quick'),
+      titleQuick: document.getElementById('title-quick'),
+      bodyQuick: document.getElementById('body-quick'),
+      kickerStory: document.getElementById('kicker-story'),
+      titleStory: document.getElementById('title-story'),
+      bodyStory: document.getElementById('body-story'),
+      kickerScience: document.getElementById('kicker-science'),
+      titleScience: document.getElementById('title-science'),
+      bodyScience: document.getElementById('body-science'),
+      kickerTry: document.getElementById('kicker-try'),
+      titleTry: document.getElementById('title-try'),
+      m1Title: document.getElementById('m1-title'),
+      m1Desc: document.getElementById('m1-desc'),
+      m1Btn: document.getElementById('m1-btn'),
+      m2Title: document.getElementById('m2-title'),
+      m2Desc: document.getElementById('m2-desc'),
+      m2Btn: document.getElementById('m2-btn'),
+      m3Title: document.getElementById('m3-title'),
+      m3Desc: document.getElementById('m3-desc'),
+      m3Btn: document.getElementById('m3-btn'),
+      footerSeries: document.getElementById('footer-series'),
+      footerHome: document.getElementById('footer-home')
+    };
+
+    const lpointButtons = Array.from(document.querySelectorAll('.lpoint-btn'));
+    const presetButtons = [el.presetTrojan, el.presetL2, el.presetUnstable];
+    const langButtons = Array.from(document.querySelectorAll('.lang-btn'));
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      document.title = t.docTitle;
+
+      el.brandName.textContent = t.brandName;
+      el.metaId.textContent = t.metaId;
+      el.metaAge.textContent = t.metaAge;
+      el.pageQuestion.textContent = t.question;
+      el.pageSubtitle.textContent = t.subtitle;
+      el.hudTitle.textContent = t.hudTitle;
+      el.hudLblMu.textContent = t.hudLblMu;
+      el.hudLblOffset.textContent = t.hudLblOffset;
+      el.hudLblFsun.textContent = t.hudLblFsun;
+      el.hudLblFplanet.textContent = t.hudLblFplanet;
+      el.hudLblVrel.textContent = t.hudLblVrel;
+      el.hudLblFrame.textContent = t.hudLblFrame;
+      el.hudValFrame.textContent = state.coRotating ? t.frameCorot : t.frameInertial;
+      el.legSun.textContent = t.legSun;
+      el.legPlanet.textContent = t.legPlanet;
+      el.legInertial.textContent = t.legInertial;
+      el.dragHint.textContent = t.dragHint;
+
+      el.lblPresets.textContent = t.lblPresets;
+      el.presetTrojan.textContent = t.presetTrojan;
+      el.presetL2.textContent = t.presetL2;
+      el.presetUnstable.textContent = t.presetUnstable;
+      el.lblTarget.textContent = t.lblTarget;
+      el.btnPlay.textContent = state.playing ? t.btnPause : t.btnPlay;
+      el.btnReset.textContent = t.btnReset;
+
+      el.lblSliderMu.textContent = t.lblSliderMu;
+      el.hintMuMin.textContent = t.hintMuMin;
+      el.hintMuCrit.textContent = t.hintMuCrit;
+      el.hintMuMax.textContent = t.hintMuMax;
+      el.lblSliderNudge.textContent = t.lblSliderNudge;
+      el.hintNudgeMin.textContent = t.hintNudgeMin;
+      el.hintNudgeMax.textContent = t.hintNudgeMax;
+      el.lblSliderSpeed.textContent = t.lblSliderSpeed;
+      el.hintSpeedMin.textContent = t.hintSpeedMin;
+      el.hintSpeedMax.textContent = t.hintSpeedMax;
+
+      el.lblToggleCorotate.textContent = t.lblToggleCorotate;
+      el.lblTogglePotential.textContent = t.lblTogglePotential;
+      el.lblToggleVectors.textContent = t.lblToggleVectors;
+
+      el.kickerQuick.textContent = t.kickerQuick;
+      el.titleQuick.textContent = t.titleQuick;
+      el.bodyQuick.textContent = t.bodyQuick;
+      el.kickerStory.textContent = t.kickerStory;
+      el.titleStory.textContent = t.titleStory;
+      el.bodyStory.innerHTML = t.bodyStory;
+      el.kickerScience.textContent = t.kickerScience;
+      el.titleScience.textContent = t.titleScience;
+      el.bodyScience.innerHTML = t.bodyScience;
+      el.kickerTry.textContent = t.kickerTry;
+      el.titleTry.textContent = t.titleTry;
+      el.m1Title.textContent = t.m1Title;
+      el.m1Desc.textContent = t.m1Desc;
+      el.m1Btn.textContent = t.m1Btn;
+      el.m2Title.textContent = t.m2Title;
+      el.m2Desc.textContent = t.m2Desc;
+      el.m2Btn.textContent = t.m2Btn;
+      el.m3Title.textContent = t.m3Title;
+      el.m3Desc.textContent = t.m3Desc;
+      el.m3Btn.textContent = t.m3Btn;
+      el.footerSeries.textContent = t.footerSeries;
+      el.footerHome.textContent = t.footerHome;
+
+      langButtons.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+    }
+
+    langButtons.forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    function setActivePresetButton(activeBtn) {
+      presetButtons.forEach((b) => b.classList.toggle('active', b === activeBtn));
+    }
+
+    function setTargetPoint(ptName) {
+      state.targetPoint = ptName;
+      lpointButtons.forEach((b) => b.classList.toggle('active', b.dataset.point === ptName));
+      syncSystemGeometry();
+      spawnHero();
+    }
+
+    function applyPreset(name) {
+      if (name === 'trojan') {
+        state.mu = 0.012;
+        state.nudge = 0.25;
+        state.speed = 1.0;
+        state.coRotating = true;
+        state.targetPoint = 'L4';
+        setActivePresetButton(el.presetTrojan);
+      } else if (name === 'l2') {
+        state.mu = 0.012;
+        state.nudge = 0.14;
+        state.speed = 0.9;
+        state.coRotating = true;
+        state.targetPoint = 'L2';
+        setActivePresetButton(el.presetL2);
+      } else if (name === 'unstable') {
+        state.mu = 0.048;
+        state.nudge = 0.28;
+        state.speed = 1.1;
+        state.coRotating = true;
+        state.targetPoint = 'L4';
+        setActivePresetButton(el.presetUnstable);
+      }
+
+      el.sliderMu.value = state.mu.toFixed(3);
+      el.valSliderMu.textContent = state.mu.toFixed(3);
+      el.sliderNudge.value = Math.round(state.nudge * 100);
+      el.valSliderNudge.textContent = `${Math.round(state.nudge * 100)}%`;
+      el.sliderSpeed.value = state.speed.toFixed(1);
+      el.valSliderSpeed.textContent = `${state.speed.toFixed(1)}×`;
+      el.toggleCorotate.checked = state.coRotating;
+      syncFrameVisuals();
+
+      lpointButtons.forEach((b) => b.classList.toggle('active', b.dataset.point === state.targetPoint));
+      syncSystemGeometry();
+      initTrojans();
+      spawnHero();
+    }
+
+    function syncFrameVisuals() {
+      trailRotLine.visible = state.coRotating;
+      trailInertLine.visible = !state.coRotating;
+      el.hudValFrame.textContent = state.coRotating
+        ? I18N[currentLang].frameCorot
+        : I18N[currentLang].frameInertial;
+    }
+
+    // Bind Controls
+    el.presetTrojan.addEventListener('click', () => applyPreset('trojan'));
+    el.presetL2.addEventListener('click', () => applyPreset('l2'));
+    el.presetUnstable.addEventListener('click', () => applyPreset('unstable'));
+
+    lpointButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActivePresetButton(null);
+        setTargetPoint(btn.dataset.point);
+      });
+    });
+
+    el.sliderMu.addEventListener('input', () => {
+      state.mu = parseFloat(el.sliderMu.value);
+      el.valSliderMu.textContent = state.mu.toFixed(3);
+      setActivePresetButton(null);
+      syncSystemGeometry();
+      // Gently keep L1-L3 hero aligned if it was freshly placed; if L4/L5 let it feel the live change!
+      if (state.hero.escaped) spawnHero();
+    });
+
+    el.sliderNudge.addEventListener('input', () => {
+      state.nudge = parseInt(el.sliderNudge.value, 10) / 100;
+      el.valSliderNudge.textContent = `${Math.round(state.nudge * 100)}%`;
+      setActivePresetButton(null);
+      spawnHero();
+    });
+
+    el.sliderSpeed.addEventListener('input', () => {
+      state.speed = parseFloat(el.sliderSpeed.value);
+      el.valSliderSpeed.textContent = `${state.speed.toFixed(1)}×`;
+    });
+
+    el.toggleCorotate.addEventListener('change', () => {
+      state.coRotating = el.toggleCorotate.checked;
+      syncFrameVisuals();
+    });
+
+    el.togglePotential.addEventListener('change', () => {
+      state.showPotential = el.togglePotential.checked;
+      potentialMesh.visible = state.showPotential;
+      potentialWire.visible = state.showPotential;
+    });
+
+    el.toggleVectors.addEventListener('change', () => {
+      state.showVectors = el.toggleVectors.checked;
+      vectorGroup.visible = state.showVectors;
+      el.hudLegend.style.opacity = state.showVectors ? '1' : '0.25';
+    });
+
+    el.btnPlay.addEventListener('click', () => {
+      state.playing = !state.playing;
+      el.btnPlay.textContent = state.playing ? I18N[currentLang].btnPause : I18N[currentLang].btnPlay;
+    });
+
+    el.btnReset.addEventListener('click', () => {
+      state.playing = true;
+      el.btnPlay.textContent = I18N[currentLang].btnPause;
+      camOrbit.targetTheta = camOrbit.defaultTheta;
+      camOrbit.targetPhi = camOrbit.defaultPhi;
+      camOrbit.targetRadius = camOrbit.defaultRadius;
+      applyPreset('trojan');
+    });
+
+    // Try-It-Yourself Quick Launchers
+    function scrollToStage() {
+      stageShell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    el.m1Btn.addEventListener('click', () => {
+      applyPreset('l2');
+      scrollToStage();
+    });
+
+    el.m2Btn.addEventListener('click', () => {
+      applyPreset('trojan');
+      state.coRotating = false;
+      el.toggleCorotate.checked = false;
+      syncFrameVisuals();
+      camOrbit.targetPhi = 0.42;
+      camOrbit.targetRadius = 31;
+      scrollToStage();
+    });
+
+    el.m3Btn.addEventListener('click', () => {
+      applyPreset('unstable');
+      scrollToStage();
+    });
+
+    // =========================================================================
+    // 6. MAIN ANIMATION & PHYSICS LOOP
+    // =========================================================================
+    computeLagrangePoints(state.mu);
+    syncSystemGeometry();
+    initTrojans();
+    spawnHero();
+    applyLanguage('zh');
+
+    let lastTime = performance.now();
+    let hudAccum = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      // Safe clamped delta time
+      const dt = Math.max(0, Math.min(0.08, (now - lastTime) / 1000));
+      lastTime = now;
+
+      // Subtle starfield drift & planetary self-rotation
+      starfield.rotation.y += dt * 0.008;
+      sunMesh.rotation.y += dt * 0.18;
+      planetMesh.rotation.y += dt * 0.65;
+      heroMesh.rotation.x += dt * 1.1;
+      heroMesh.rotation.y += dt * 0.9;
+
+      // Pulse sun corona gently
+      const pulse = 1 + Math.sin(now * 0.0022) * 0.035;
+      sunCorona.scale.set(8.8 * pulse, 8.8 * pulse, 1);
+
+      if (state.playing) {
+        const simDt = dt * 0.72 * state.speed;
+        const substeps = Math.max(2, Math.ceil(simDt / 0.0045));
+        const h = simDt / substeps;
+
+        for (let s = 0; s < substeps; s++) {
+          state.simTime += h;
+          state.simAngle += h;
+
+          // Step Hero Asteroid
+          if (!state.hero.escaped) {
+            stepRK4(state.hero, h, state.mu);
+            const r1 = Math.hypot(state.hero.x + state.mu, state.hero.z);
+            const r2 = Math.hypot(state.hero.x - (1 - state.mu), state.hero.z);
+            const r0 = Math.hypot(state.hero.x, state.hero.z);
+            if (r1 < 0.09 || r2 < 0.055 || r0 > 2.35) {
+              state.hero.escaped = true;
+              state.hero.escapeTimer = 0;
+            }
+          }
+
+          // Step Trojan Swarm
+          for (let i = 0; i < state.trojans.length; i++) {
+            const tr = state.trojans[i];
+            stepRK4(tr, h, state.mu);
+            const r1 = Math.hypot(tr.x + state.mu, tr.z);
+            const r2 = Math.hypot(tr.x - (1 - state.mu), tr.z);
+            const r0 = Math.hypot(tr.x, tr.z);
+            if (r1 < 0.1 || r2 < 0.06 || r0 > 2.35) {
+              seedSingleTrojan(tr, tr.isL4);
+            }
+          }
+        }
+
+        // Auto-respawn hero cleanly after escaping so the exhibit stays engaging
+        if (state.hero.escaped) {
+          state.hero.escapeTimer += dt;
+          if (state.hero.escapeTimer > 1.8) {
+            spawnHero();
+          }
+        }
+
+        // Sample hero trail smoothly
+        trailSampleAccum += simDt;
+        if (trailSampleAccum >= 0.022 && !state.hero.escaped) {
+          trailSampleAccum = 0;
+          pushTrailPoint(state.hero.x, state.hero.z, state.simAngle);
+        }
+      }
+
+      // Sync reference frame orientation
+      systemGroup.rotation.y = state.coRotating ? 0 : state.simAngle;
+
+      // Sync Trojan meshes
+      for (let i = 0; i < state.trojans.length; i++) {
+        const tr = state.trojans[i];
+        tr.mesh.position.set(tr.x * SCALE, 0, tr.z * SCALE);
+        tr.mesh.rotation.y += dt * tr.rotSpeed;
+      }
+
+      // Sync Hero mesh & Force Vectors
+      heroGroup.position.set(state.hero.x * SCALE, 0, state.hero.z * SCALE);
+      const acc = cr3bpAccel(state.hero.x, state.hero.z, state.hero.vx, state.hero.vz, state.mu);
+
+      if (state.showVectors) {
+        const fSunMag = Math.hypot(acc.gxSun, acc.gzSun);
+        const fPlMag = Math.hypot(acc.gxPl, acc.gzPl);
+        const fInMag = Math.hypot(acc.axInertial, acc.azInertial);
+
+        // Visually readable non-linear arrow scaling while HUD displays exact physical values
+        const lenSun = 0.55 + 2.35 * Math.pow(Math.min(fSunMag, 2.5), 0.36);
+        const lenPl = 0.45 + 2.35 * Math.pow(Math.min(fPlMag, 2.5), 0.36);
+        const lenIn = 0.55 + 2.35 * Math.pow(Math.min(fInMag, 2.5), 0.36);
+
+        orientArrow(arrowSun, acc.gxSun, acc.gzSun, lenSun);
+        orientArrow(arrowPlanet, acc.gxPl, acc.gzPl, lenPl);
+        orientArrow(arrowInertial, acc.axInertial, acc.azInertial, lenIn);
+      }
+
+      // Color-code hero halo based on stability
+      const isTri = state.targetPoint === 'L4' || state.targetPoint === 'L5';
+      const routhBroken = state.mu > ROUTH_LIMIT;
+      if (state.hero.escaped || routhBroken) {
+        heroHaloRing.material.color.setHex(0xfb7185);
+        trailRotLine.material.color.setHex(0xfb7185);
+      } else if (isTri) {
+        heroHaloRing.material.color.setHex(0x34d399);
+        trailRotLine.material.color.setHex(0x34d399);
+      } else {
+        heroHaloRing.material.color.setHex(0xfbbf24);
+        trailRotLine.material.color.setHex(0xfbbf24);
+      }
+
+      // Update HUD at ~12 Hz to keep DOM crisp and lightweight
+      hudAccum += dt;
+      if (hudAccum >= 0.08) {
+        hudAccum = 0;
+        const t = I18N[currentLang];
+        const pt = state.lPoints[state.targetPoint];
+        const offsetPct = Math.hypot(state.hero.x - pt[0], state.hero.z - pt[1]) * 100;
+        const fSun = Math.hypot(acc.gxSun, acc.gzSun);
+        const fPl = Math.hypot(acc.gxPl, acc.gzPl);
+        const vRel = Math.hypot(state.hero.vx, state.hero.vz);
+
+        el.hudValMu.textContent = state.mu.toFixed(4);
+        el.hudValMu.className = `hud-value ${routhBroken ? 'coral' : 'emerald'}`;
+        el.hudValOffset.textContent = `${offsetPct.toFixed(1)}% R`;
+        el.hudValFsun.textContent = fSun.toFixed(3);
+        el.hudValFplanet.textContent = fPl.toFixed(3);
+        el.hudValVrel.textContent = vRel.toFixed(3);
+
+        if (state.hero.escaped) {
+          el.hudStatus.textContent = t.statusEscaped(state.targetPoint);
+          el.hudStatus.className = 'status-badge status-unstable';
+        } else if (routhBroken) {
+          el.hudStatus.textContent = t.statusRouth();
+          el.hudStatus.className = 'status-badge status-unstable';
+        } else if (isTri) {
+          el.hudStatus.textContent = t.statusStable(state.targetPoint);
+          el.hudStatus.className = 'status-badge status-stable';
+        } else {
+          el.hudStatus.textContent = t.statusSaddle(state.targetPoint);
+          el.hudStatus.className = 'status-badge status-warn';
+        }
+      }
+
+      updateCameraTransform(dt);
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

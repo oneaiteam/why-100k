@@ -1,0 +1,2722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>为什么小行星都挤在火星和木星之间？ | 3D 十万个为什么</title>
+  <meta name="description" content="互动3D科学馆展品：探索火星和木星之间为什么挤满了小行星。通过实时调节木星引力，亲眼见证引力摄动、轨道共振与高速碰撞如何阻止太空石块拼成一颗新行星。" />
+  <script type="importmap">{"imports":{"three":"/assets/why3d/three.module.min.js"}}</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "为什么小行星都挤在火星和木星之间？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "在46亿年前太阳系形成初期，火星和木星之间原本聚集着许多能拼成新行星的太空石块。但由于隔壁的木星质量极其庞大，它强大的引力摄动和轨道共振不断拉扯这些石块，大幅提高它们的轨道偏心率与相对碰撞速度（约每秒5公里）。结果石块们无法安稳地吸积黏合，反而频繁高速撞碎，因此至今仍以小行星带的形式散落在火星和木星之间。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-deep: #050814;
+      --bg-panel: rgba(13, 19, 38, 0.78);
+      --bg-card: rgba(15, 22, 44, 0.72);
+      --border-subtle: rgba(148, 179, 255, 0.16);
+      --border-bright: rgba(148, 179, 255, 0.34);
+      --text-primary: #f1f5ff;
+      --text-secondary: #b6c4e6;
+      --text-muted: #8294be;
+      --accent-gold: #fbbf24;
+      --accent-amber: #f59e0b;
+      --accent-cyan: #38bdf8;
+      --accent-violet: #a78bfa;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-glow: 0 18px 50px rgba(0, 0, 0, 0.55);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-deep);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background:
+        radial-gradient(ellipse 80% 50% at 15% 0%, rgba(56, 189, 248, 0.12), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% 8%, rgba(245, 158, 11, 0.10), transparent 55%),
+        radial-gradient(ellipse 60% 50% at 50% 100%, rgba(167, 139, 250, 0.09), transparent 60%),
+        var(--bg-deep);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(6, 10, 24, 0.82);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-link:hover {
+      text-decoration: none;
+      color: var(--accent-gold);
+    }
+
+    .brand-orb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b 55%, #b45309 100%);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.55);
+      flex-shrink: 0;
+    }
+
+    .meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(148, 179, 255, 0.1);
+      border: 1px solid rgba(148, 179, 255, 0.2);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .meta-pill.age {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.28);
+      color: #6ee7b7;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(15, 23, 48, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+
+    .lang-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Main Container */
+    .page-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 18px 48px;
+    }
+
+    /* Hero Header */
+    .hero-header {
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+      background: linear-gradient(95deg, #ffffff 10%, #dbeafe 55%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      max-width: 780px;
+    }
+
+    /* 3D Exhibit Shell */
+    .exhibit-shell {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-bright);
+      background: rgba(8, 12, 28, 0.9);
+      box-shadow: var(--shadow-glow);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .stage-container {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      min-height: 430px;
+      max-height: 670px;
+      background: radial-gradient(circle at 50% 50%, #0d1530 0%, #050814 78%);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .stage-container:active {
+      cursor: grabbing;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Projected 3D Labels */
+    .labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .label-3d {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -100%);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      color: #f8fafc;
+      background: rgba(8, 13, 30, 0.76);
+      border: 1px solid rgba(148, 179, 255, 0.35);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .label-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .label-sun .label-dot { background: #fde047; box-shadow: 0 0 6px #fde047; }
+    .label-mars .label-dot { background: #f97316; box-shadow: 0 0 6px #f97316; }
+    .label-belt .label-dot { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+    .label-jupiter .label-dot { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
+    .label-proto .label-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+    .label-proto {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(6, 40, 32, 0.85);
+      color: #a7f3d0;
+    }
+
+    /* Floating Telemetry HUD */
+    .hud-panel {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(122px, auto));
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 12, 28, 0.78);
+      border: 1px solid rgba(148, 179, 255, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      pointer-events: none;
+      max-width: calc(100% - 28px);
+    }
+
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hud-label {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .hud-value {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .hud-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .hud-status.state-belt {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .hud-status.state-planet {
+      background: rgba(52, 211, 153, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .hud-status.state-chaos {
+      background: rgba(251, 113, 133, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+
+    /* Drag Hint Badge */
+    .stage-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(9, 14, 32, 0.74);
+      border: 1px solid rgba(148, 179, 255, 0.26);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.4s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-hint.dimmed {
+      opacity: 0.55;
+    }
+
+    /* Live Banner Notification inside stage */
+    .stage-callout {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 6;
+      max-width: 245px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 12, 28, 0.78);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      pointer-events: none;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .stage-callout strong {
+      display: block;
+      color: var(--accent-gold);
+      font-size: 0.8rem;
+      margin-bottom: 2px;
+    }
+
+    /* Control Dock */
+    .control-dock {
+      padding: 16px 18px 18px;
+      background: linear-gradient(180deg, rgba(14, 21, 44, 0.96), rgba(9, 14, 32, 0.98));
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dock-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .btn {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(25, 36, 70, 0.75);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(36, 52, 98, 0.92);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn.preset-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(167, 139, 250, 0.34));
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+    }
+
+    .btn.action-primary {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-color: rgba(253, 224, 71, 0.45);
+      color: #ffffff;
+    }
+
+    .btn.action-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .control-box {
+      background: rgba(18, 27, 56, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 179, 255, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .toggle-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(148, 179, 255, 0.24);
+      border: 1px solid rgba(148, 179, 255, 0.3);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .switch input:checked + .switch-track {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      border-color: rgba(125, 211, 252, 0.7);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(20px);
+      background: #ffffff;
+    }
+
+    /* 4 Content Cards */
+    .cards-section {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .info-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .info-card.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .info-card.card-quick {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(15, 22, 44, 0.84) 55%);
+      border-color: rgba(251, 191, 36, 0.38);
+    }
+
+    .info-card.card-story {
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.11), rgba(15, 22, 44, 0.82) 55%);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .info-card.card-science {
+      background: linear-gradient(160deg, rgba(167, 139, 250, 0.12), rgba(15, 22, 44, 0.82) 55%);
+      border-color: rgba(167, 139, 250, 0.32);
+    }
+
+    .info-card.card-try {
+      background: linear-gradient(145deg, rgba(52, 211, 153, 0.11), rgba(15, 22, 44, 0.84) 55%);
+      border-color: rgba(52, 211, 153, 0.32);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .card-quick .card-icon { background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.4); }
+    .card-story .card-icon { background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .card-science .card-icon { background: rgba(167, 139, 250, 0.2); border: 1px solid rgba(167, 139, 250, 0.4); }
+    .card-try .card-icon { background: rgba(52, 211, 153, 0.2); border: 1px solid rgba(52, 211, 153, 0.4); }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.16rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .quick-answer-text {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: #fef3c7;
+      line-height: 1.7;
+    }
+
+    .card-body p {
+      margin: 0 0 11px;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      line-height: 1.82;
+    }
+
+    .card-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-body strong {
+      color: #f8fafc;
+    }
+
+    .experiments-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .exp-card {
+      background: rgba(9, 15, 34, 0.72);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .exp-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(52, 211, 153, 0.2);
+      color: #6ee7b7;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .exp-title {
+      margin: 0 0 7px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+    }
+
+    .exp-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.68;
+    }
+
+    .exp-btn {
+      align-self: flex-start;
+      font-size: 0.8rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.14);
+      color: #a7f3d0;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.18s ease;
+    }
+
+    .exp-btn:hover {
+      background: rgba(52, 211, 153, 0.28);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 36px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-home {
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .controls-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cards-section {
+        grid-template-columns: 1fr;
+      }
+      .experiments-grid {
+        grid-template-columns: 1fr;
+      }
+      .stage-callout {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 9px 14px;
+      }
+      .meta-pills {
+        display: none;
+      }
+      .page-wrap {
+        padding: 14px 12px 36px;
+      }
+      .stage-container {
+        height: 48vh;
+        min-height: 320px;
+      }
+      .hud-panel {
+        top: 10px;
+        left: 10px;
+        padding: 8px 10px;
+        gap: 6px;
+        grid-template-columns: repeat(2, minmax(105px, auto));
+      }
+      .hud-value {
+        font-size: 0.82rem;
+      }
+      .hud-status {
+        font-size: 0.72rem;
+      }
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+      .info-card {
+        padding: 18px 16px;
+      }
+      .stage-hint {
+        font-size: 0.72rem;
+        padding: 5px 11px;
+        bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand-link" href="/" id="brand-link">
+          <span class="brand-orb" aria-hidden="true"></span>
+          <span id="brand-name">3D 十万个为什么</span>
+        </a>
+        <div class="meta-pills">
+          <span class="meta-pill">#000108</span>
+          <span class="meta-pill" id="meta-discipline">天文 · 引力摄动</span>
+          <span class="meta-pill age" id="meta-age">适合 7–9 岁</span>
+        </div>
+      </div>
+
+      <div class="lang-switcher" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="zh">中文</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="fr">FR</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero-header">
+      <div class="hero-kicker" id="hero-kicker">✦ 互动宇宙科学馆 · 小行星带实验室</div>
+      <h1 class="hero-title" id="hero-title">为什么小行星都挤在火星和木星之间？</h1>
+      <p class="hero-subtitle" id="hero-subtitle">拖动下方 3D 太阳系模型，调节木星的引力大小，亲眼看看这位“大块头邻居”如何把能拼成新行星的石块搅成一片小行星带！</p>
+    </section>
+
+    <section class="exhibit-shell" id="exhibit-section" aria-label="3D Interactive Asteroid Belt Exhibit">
+      <div class="stage-container" id="stage-container">
+        <canvas id="scene-canvas"></canvas>
+
+        <!-- Projected 3D Labels -->
+        <div class="labels-layer" aria-hidden="true">
+          <div class="label-3d label-sun" id="lbl-sun"><span class="label-dot"></span><span id="lbl-sun-text">太阳</span></div>
+          <div class="label-3d label-mars" id="lbl-mars"><span class="label-dot"></span><span id="lbl-mars-text">火星</span></div>
+          <div class="label-3d label-belt" id="lbl-belt"><span class="label-dot"></span><span id="lbl-belt-text">小行星带</span></div>
+          <div class="label-3d label-jupiter" id="lbl-jupiter"><span class="label-dot"></span><span id="lbl-jupiter-text">木星</span></div>
+          <div class="label-3d label-proto" id="lbl-proto" style="opacity:0;"><span class="label-dot"></span><span id="lbl-proto-text">新行星雏形</span></div>
+        </div>
+
+        <!-- Live Telemetry HUD -->
+        <div class="hud-panel" aria-live="polite">
+          <div class="hud-item">
+            <span class="hud-label" id="hud-lbl-mass">木星引力倍率</span>
+            <span class="hud-value" id="hud-val-mass">1.00 × J</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label" id="hud-lbl-speed">平均碰撞速度</span>
+            <span class="hud-value" id="hud-val-speed">5.1 km/s</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label" id="hud-lbl-ecc">轨道偏心率</span>
+            <span class="hud-value" id="hud-val-ecc">0.15</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label" id="hud-lbl-state">石块演化状态</span>
+            <span class="hud-status state-belt" id="hud-val-state">撞碎成小行星带</span>
+          </div>
+        </div>
+
+        <!-- Live Educational Callout -->
+        <div class="stage-callout" id="stage-callout">
+          <strong id="callout-title">引力摄动正在发生</strong>
+          <span id="callout-desc">紫色与金色光弧代表木星对附近石块的强大引力拉扯，高速撞击让石块无法黏成大行星。</span>
+        </div>
+
+        <!-- Drag Hint -->
+        <div class="stage-hint" id="stage-hint">
+          <span>🖱️</span>
+          <span id="hint-text">拖动旋转视角 · 滚轮或双指缩放</span>
+        </div>
+      </div>
+
+      <!-- Interactive Controls Dock -->
+      <div class="control-dock">
+        <div class="dock-top-row">
+          <div class="preset-group">
+            <span class="preset-label" id="preset-heading">情景实验：</span>
+            <button type="button" class="btn preset-btn active" data-preset="real" id="btn-preset-real">🪐 现实太阳系</button>
+            <button type="button" class="btn preset-btn" data-preset="no_jupiter" id="btn-preset-no-jup">🌍 假如没有木星</button>
+            <button type="button" class="btn preset-btn" data-preset="super_jupiter" id="btn-preset-super-jup">⚡ 超级木星风暴</button>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn action-primary" id="btn-play">⏸ 暂停</button>
+            <button type="button" class="btn" id="btn-reset">↺ 重置视角</button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-box">
+            <div class="control-head">
+              <label for="slider-mass" id="ctrl-lbl-mass">木星引力（质量）</label>
+              <span class="control-val" id="ctrl-val-mass">1.00×</span>
+            </div>
+            <input type="range" id="slider-mass" min="0" max="2.5" step="0.05" value="1.0" />
+          </div>
+
+          <div class="control-box">
+            <div class="control-head">
+              <label for="slider-speed" id="ctrl-lbl-speed">模拟时间流速</label>
+              <span class="control-val" id="ctrl-val-speed">1.0×</span>
+            </div>
+            <input type="range" id="slider-speed" min="0.2" max="3.0" step="0.1" value="1.0" />
+          </div>
+
+          <div class="control-box">
+            <label class="toggle-row" for="toggle-gravity">
+              <span class="toggle-text">
+                <span class="toggle-title" id="ctrl-lbl-gravity">引力拉扯线与共振带</span>
+                <span class="toggle-sub" id="ctrl-sub-gravity">显示木星如何隔空拽动石块</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="toggle-gravity" checked />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="control-box">
+            <label class="toggle-row" for="toggle-orbits">
+              <span class="toggle-text">
+                <span class="toggle-title" id="ctrl-lbl-orbits">碰撞火花与行星轨道</span>
+                <span class="toggle-sub" id="ctrl-sub-orbits">高亮撞击碎裂瞬间与运行轨道</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="toggle-orbits" checked />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Layered Educational Cards (Pre-rendered in Chinese for SEO) -->
+    <section class="cards-section">
+      <!-- Card 1: Quick Answer -->
+      <article class="info-card card-quick full-span">
+        <div class="card-header">
+          <div class="card-icon" aria-hidden="true">💡</div>
+          <h2 class="card-title" id="card1-title">一句话秒懂</h2>
+        </div>
+        <p class="quick-answer-text" id="card1-body">火星和木星之间原本有很多能拼成新行星的太空石块，但紧挨着它们的“超级大块头”木星实在太重了！木星强大的引力不断拉扯这些石块，让它们互相高速撞碎、根本黏不到一起，于是就留下了一整圈热闹的小行星带。</p>
+      </article>
+
+      <!-- Card 2: Kid-Friendly Story & Analogy -->
+      <article class="info-card card-story">
+        <div class="card-header">
+          <div class="card-icon" aria-hidden="true">🧸</div>
+          <h2 class="card-title" id="card2-title">小朋友也能懂的故事与比喻</h2>
+        </div>
+        <div class="card-body" id="card2-body">
+          <p>想象一下，46亿年前太阳系还是个热热闹闹的“宇宙积木工地”，到处飘着无数碎石块。在水星、金星、地球和火星的位置，小石块轻轻碰在一起，就像滚雪球一样越滚越大，很快拼成了圆溜溜的大行星。</p>
+          <p>轮到火星外面这片空地时，石块们本来也排好队，准备拼出一颗新的岩石行星！可谁想到，隔壁住进了一位太阳系最重的大块头——<strong>木星</strong>，它的体重比其他所有行星加起来还要重两倍多！</p>
+          <p>这就像你在蹦床上认真地拼乐高城堡，旁边却有一头大象不停地“咚咚咚”原地起跳。每次你刚把两块积木搭好，蹦床就剧烈晃动，积木不仅拼不上，还被震得四处乱飞、摔成碎片！木星强大的引力就像那头蹦跳的大象，把这片区域的太空石块拉得东倒西歪、一撞就碎。几十亿年过去，它们始终没能拼成一颗完整的行星，只好排成一圈，变成了今天的“小行星带”。</p>
+        </div>
+      </article>
+
+      <!-- Card 3: Deeper Science Mechanism -->
+      <article class="info-card card-science">
+        <div class="card-header">
+          <div class="card-icon" aria-hidden="true">🔭</div>
+          <h2 class="card-title" id="card3-title">科学原理深挖</h2>
+        </div>
+        <div class="card-body" id="card3-body">
+          <p>太阳系诞生于一团巨大的星际气体与尘埃云（太阳星云）。早期岩石尘埃通过低速碰撞慢慢黏合，形成被称为“星子”的岩石团块，再通过<strong>引力吸积</strong>成长为行星。但如果附近存在超大质量天体，这套和平的“拼积木”过程就会被彻底打断。</p>
+          <p>木星质量约为地球的 <strong>318 倍</strong>，且在太阳系最早期就迅速成型。它对火星与木星之间区域施加了持续而强烈的<strong>引力摄动（Gravitational Perturbation）</strong>。特别是当某些小行星公转周期与木星形成简单整数比（例如 3:1 或 2:1）时，就会触发<strong>轨道共振</strong>——就像在秋千荡到最高点时一次次精准推一把，把小行星的轨道拉得越来越扁（偏心率大幅升高），甚至清出明显的<strong>柯克伍德空隙</strong>。</p>
+          <p>在这些扰动下，小行星之间的相对碰撞速度飙升到约 <strong>5 公里/秒</strong>（比步枪子弹还快好几倍）。如此高速的撞击不会让石块融合，反而不断把它们撞成更小的碎块，历史上超过 99% 的原始物质也被木星甩出了这片区域。直到今天，整条小行星带所有天体（包括最大的矮行星谷神星）加起来，总质量也只有月球的约 3% 到 4%。</p>
+        </div>
+      </article>
+
+      <!-- Card 4: Try It Yourself -->
+      <article class="info-card card-try full-span">
+        <div class="card-header">
+          <div class="card-icon" aria-hidden="true">🧪</div>
+          <h2 class="card-title" id="card4-title">动手玩一玩</h2>
+        </div>
+        <div class="experiments-grid">
+          <div class="exp-card">
+            <div>
+              <h3 class="exp-title"><span class="exp-num">1</span><span id="exp1-title">把木星“变没”，见证新行星诞生！</span></h3>
+              <p class="exp-desc" id="exp1-desc">点击情景按钮“假如没有木星”，或把“木星引力”滑块拉到 0.00×。观察左上角的碰撞速度降到 1 km/s 以下，躁动的石块逐渐安静下来，向轨道中央聚拢，慢慢拼出一颗发光的“新行星雏形”！</p>
+            </div>
+            <button type="button" class="exp-btn" data-exp="no_jupiter" id="exp1-btn">▶ 立即试试</button>
+          </div>
+
+          <div class="exp-card">
+            <div>
+              <h3 class="exp-title"><span class="exp-num">2</span><span id="exp2-title">寻找木星的“隐形引力绳”</span></h3>
+              <p class="exp-desc" id="exp2-desc">切回“现实太阳系”（1.00×）并确保打开“引力拉扯线与共振带”。拖动画面从正上方俯视，看看每当小行星经过木星附近时，发光的引力弧线如何把它们拽偏，并在轨道中激起橙色碰撞火花。</p>
+            </div>
+            <button type="button" class="exp-btn" data-exp="real" id="exp2-btn">▶ 立即试试</button>
+          </div>
+
+          <div class="exp-card">
+            <div>
+              <h3 class="exp-title"><span class="exp-num">3</span><span id="exp3-title">开启“超级木星风暴”模式</span></h3>
+              <p class="exp-desc" id="exp3-desc">点击“超级木星风暴”或把木星引力推到 2.40× 以上。注意观察紫色引力波瞬间扩大，小行星轨道变得极度拉长（偏心率飙升），高速碰撞火花接连爆发——引力越强，石块越难和平共处！</p>
+            </div>
+            <button type="button" class="exp-btn" data-exp="super_jupiter" id="exp3-btn">▶ 立即试试</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div id="footer-copy">© One AI Team · 3D 十万个为什么科学馆</div>
+    <div class="footer-links">
+      <a href="/" class="footer-home" id="footer-home">← 返回首页</a>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    /* =========================================================================
+       1. TRILINGUAL I18N DICTIONARY (ZH / EN / FR)
+       ========================================================================= */
+    const I18N = {
+      zh: {
+        pageTitle: '为什么小行星都挤在火星和木星之间？ | 3D 十万个为什么',
+        brandName: '3D 十万个为什么',
+        metaDiscipline: '天文 · 引力摄动',
+        metaAge: '适合 7–9 岁',
+        heroKicker: '✦ 互动宇宙科学馆 · 小行星带实验室',
+        heroTitle: '为什么小行星都挤在火星和木星之间？',
+        heroSubtitle: '拖动下方 3D 太阳系模型，调节木星的引力大小，亲眼看看这位“大块头邻居”如何把能拼成新行星的石块搅成一片小行星带！',
+        lblSun: '太阳',
+        lblMars: '火星',
+        lblBelt: '小行星带',
+        lblJupiter: '木星',
+        lblProto: '新行星雏形',
+        hudLblMass: '木星引力倍率',
+        hudLblSpeed: '平均碰撞速度',
+        hudLblEcc: '轨道偏心率',
+        hudLblState: '石块演化状态',
+        statePlanet: '正在拼成新行星！',
+        stateBelt: '撞碎成小行星带',
+        stateChaos: '狂暴散射与粉碎！',
+        calloutPlanetTitle: '引力平静：积木正在拼合！',
+        calloutPlanetDesc: '没有木星捣乱，石块轨道变圆、速度变慢，正温柔地聚拢成一颗新的岩石行星！',
+        calloutBeltTitle: '引力摄动正在发生',
+        calloutBeltDesc: '紫色与金色光弧代表木星对附近石块的强大引力拉扯，高速撞击让石块无法黏成大行星。',
+        calloutChaosTitle: '超级木星狂暴扰动！',
+        calloutChaosDesc: '极端强大的引力把石块甩向拉长的椭圆轨道，剧烈碰撞让碎石四处飞溅。',
+        hintText: '拖动旋转视角 · 滚轮或双指缩放',
+        presetHeading: '情景实验：',
+        presetReal: '🪐 现实太阳系',
+        presetNoJup: '🌍 假如没有木星',
+        presetSuperJup: '⚡ 超级木星风暴',
+        btnPause: '⏸ 暂停',
+        btnPlay: '▶ 继续',
+        btnReset: '↺ 重置视角',
+        ctrlLblMass: '木星引力（质量）',
+        ctrlLblSpeed: '模拟时间流速',
+        ctrlLblGravity: '引力拉扯线与共振带',
+        ctrlSubGravity: '显示木星如何隔空拽动石块',
+        ctrlLblOrbits: '碰撞火花与行星轨道',
+        ctrlSubOrbits: '高亮撞击碎裂瞬间与运行轨道',
+        card1Title: '一句话秒懂',
+        card1Body: '火星和木星之间原本有很多能拼成新行星的太空石块，但紧挨着它们的“超级大块头”木星实在太重了！木星强大的引力不断拉扯这些石块，让它们互相高速撞碎、根本黏不到一起，于是就留下了一整圈热闹的小行星带。',
+        card2Title: '小朋友也能懂的故事与比喻',
+        card2Html: '<p>想象一下，46亿年前太阳系还是个热热闹闹的“宇宙积木工地”，到处飘着无数碎石块。在水星、金星、地球和火星的位置，小石块轻轻碰在一起，就像滚雪球一样越滚越大，很快拼成了圆溜溜的大行星。</p><p>轮到火星外面这片空地时，石块们本来也排好队，准备拼出一颗新的岩石行星！可谁想到，隔壁住进了一位太阳系最重的大块头——<strong>木星</strong>，它的体重比其他所有行星加起来还要重两倍多！</p><p>这就像你在蹦床上认真地拼乐高城堡，旁边却有一头大象不停地“咚咚咚”原地起跳。每次你刚把两块积木搭好，蹦床就剧烈晃动，积木不仅拼不上，还被震得四处乱飞、摔成碎片！木星强大的引力就像那头蹦跳的大象，把这片区域的太空石块拉得东倒西歪、一撞就碎。几十亿年过去，它们始终没能拼成一颗完整的行星，只好排成一圈，变成了今天的“小行星带”。</p>',
+        card3Title: '科学原理深挖',
+        card3Html: '<p>太阳系诞生于一团巨大的星际气体与尘埃云（太阳星云）。早期岩石尘埃通过低速碰撞慢慢黏合，形成被称为“星子”的岩石团块，再通过<strong>引力吸积</strong>成长为行星。但如果附近存在超大质量天体，这套和平的“拼积木”过程就会被彻底打断。</p><p>木星质量约为地球的 <strong>318 倍</strong>，且在太阳系最早期就迅速成型。它对火星与木星之间区域施加了持续而强烈的<strong>引力摄动（Gravitational Perturbation）</strong>。特别是当某些小行星公转周期与木星形成简单整数比（例如 3:1 或 2:1）时，就会触发<strong>轨道共振</strong>——就像在秋千荡到最高点时一次次精准推一把，把小行星的轨道拉得越来越扁（偏心率大幅升高），甚至清出明显的<strong>柯克伍德空隙</strong>。</p><p>在这些扰动下，小行星之间的相对碰撞速度飙升到约 <strong>5 公里/秒</strong>（比步枪子弹还快好几倍）。如此高速的撞击不会让石块融合，反而不断把它们撞成更小的碎块，历史上超过 99% 的原始物质也被木星甩出了这片区域。直到今天，整条小行星带所有天体（包括最大的矮行星谷神星）加起来，总质量也只有月球的约 3% 到 4%。</p>',
+        card4Title: '动手玩一玩',
+        exp1Title: '把木星“变没”，见证新行星诞生！',
+        exp1Desc: '点击情景按钮“假如没有木星”，或把“木星引力”滑块拉到 0.00×。观察左上角的碰撞速度降到 1 km/s 以下，躁动的石块逐渐安静下来，向轨道中央聚拢，慢慢拼出一颗发光的“新行星雏形”！',
+        exp2Title: '寻找木星的“隐形引力绳”',
+        exp2Desc: '切回“现实太阳系”（1.00×）并确保打开“引力拉扯线与共振带”。拖动画面从正上方俯视，看看每当小行星经过木星附近时，发光的引力弧线如何把它们拽偏，并在轨道中激起橙色碰撞火花。',
+        exp3Title: '开启“超级木星风暴”模式',
+        exp3Desc: '点击“超级木星风暴”或把木星引力推到 2.40× 以上。注意观察紫色引力波瞬间扩大，小行星轨道变得极度拉长（偏心率飙升），高速碰撞火花接连爆发——引力越强，石块越难和平共处！',
+        expBtn: '▶ 立即试试',
+        footerCopy: '© One AI Team · 3D 十万个为什么科学馆',
+        footerHome: '← 返回首页'
+      },
+      en: {
+        pageTitle: 'Why are so many asteroids gathered between Mars and Jupiter? | 3D 100k Why',
+        brandName: '3D 100k Why',
+        metaDiscipline: 'Astronomy · Gravity Perturbation',
+        metaAge: 'Ages 7–9',
+        heroKicker: '✦ Interactive Space Museum · Asteroid Belt Lab',
+        heroTitle: 'Why are so many asteroids gathered between Mars and Jupiter?',
+        heroSubtitle: 'Drag to explore the 3D Solar System and adjust Jupiter’s gravity to see how this giant neighbor kept space rocks from clumping into a planet!',
+        lblSun: 'Sun',
+        lblMars: 'Mars',
+        lblBelt: 'Asteroid Belt',
+        lblJupiter: 'Jupiter',
+        lblProto: 'Proto-Planet',
+        hudLblMass: 'Jupiter Gravity',
+        hudLblSpeed: 'Avg Collision Speed',
+        hudLblEcc: 'Orbit Eccentricity',
+        hudLblState: 'Rock State',
+        statePlanet: 'Forming a Planet!',
+        stateBelt: 'Shattered Belt',
+        stateChaos: 'Violent Scattering!',
+        calloutPlanetTitle: 'Calm Gravity: Building a World!',
+        calloutPlanetDesc: 'Without Jupiter shaking things up, orbits turn circular and slow—rocks gently stick together into a glowing proto-planet!',
+        calloutBeltTitle: 'Gravitational Perturbation Active',
+        calloutBeltDesc: 'Glowing arcs show Jupiter yanking nearby asteroids, driving high-speed crashes that shatter rocks apart.',
+        calloutChaosTitle: 'Super-Jupiter Chaos!',
+        calloutChaosDesc: 'Extreme gravity whips rocks into stretched oval paths, triggering intense smashing sparks across the belt.',
+        hintText: 'Drag to rotate · Scroll or pinch to zoom',
+        presetHeading: 'Scenarios:',
+        presetReal: '🪐 Real Solar System',
+        presetNoJup: '🌍 No Jupiter!',
+        presetSuperJup: '⚡ Super-Jupiter Chaos',
+        btnPause: '⏸ Pause',
+        btnPlay: '▶ Play',
+        btnReset: '↺ Reset View',
+        ctrlLblMass: 'Jupiter Gravity (Mass)',
+        ctrlLblSpeed: 'Simulation Speed',
+        ctrlLblGravity: 'Gravity Tugs & Resonances',
+        ctrlSubGravity: 'See Jupiter pull rocks across space',
+        ctrlLblOrbits: 'Collision Sparks & Orbits',
+        ctrlSubOrbits: 'Highlight smashing impacts & paths',
+        card1Title: 'Quick Answer',
+        card1Body: 'Long ago, there were plenty of space rocks between Mars and Jupiter that could have clumped together into a new planet—but giant Jupiter lived right next door! Its massive gravity kept yanking and whipping those rocks into high-speed crashes, smashing them apart so they stayed a scattered asteroid belt.',
+        card2Title: 'Kid-Friendly Story & Analogy',
+        card2Html: '<p>Imagine the Solar System 4.6 billion years ago as a bustling cosmic LEGO workshop filled with floating space rocks. Where Mercury, Venus, Earth, and Mars sit today, pebbles bumped gently together like rolling snowballs, growing bigger and rounder until they became full-sized planets.</p><p>In the wide lane just past Mars, millions of rocks lined up to build another rocky planet too! There was just one huge problem: their next-door neighbor was <strong>Jupiter</strong>—a heavyweight giant more than twice as massive as all the other planets combined!</p><p>Trying to build a planet next to Jupiter is like trying to build a LEGO castle on a trampoline while an elephant jumps up and down right beside you. Every time two blocks snap together—<em>BOING!</em>—the whole trampoline shakes, flinging bricks flying and smashing your tower back into tiny pieces! Jupiter’s mighty gravity shook those space rocks so hard that they kept crashing instead of sticking. Billions of years later, they are still spinning in a giant ring of leftovers: the Asteroid Belt.</p>',
+        card3Title: 'Deeper Science Mechanism',
+        card3Html: '<p>The Solar System formed from a spinning cloud of gas and dust called the solar nebula. Normally, rocky dust clumps through gentle, low-speed collisions into mountain-sized building blocks called planetesimals, which then merge via <strong>gravitational accretion</strong> into planets. However, a nearby gas giant completely disrupts this peaceful assembly line.</p><p>Jupiter weighs about <strong>318 Earth masses</strong> and formed very early. Its immense pull exerts continuous <strong>gravitational perturbation</strong> on the region between Mars and Jupiter. Whenever an asteroid’s orbital period matches a simple fraction of Jupiter’s (such as 3:1 or 2:1), it hits an <strong>orbital resonance</strong>—getting a rhythmic tug at the exact same point on every few laps, like pushing a playground swing higher and higher. This stretches orbits into elongated ellipses (high eccentricity) and even carves out empty lanes called <strong>Kirkwood gaps</strong>.</p><p>Stirred up by Jupiter, asteroids slam into each other at around <strong>5 km/s</strong>—many times faster than a rifle bullet! At those speeds, collisions shatter rocks instead of welding them together, and over 99% of the belt’s original material was flung away long ago. Even today, every asteroid in the belt combined (including dwarf planet Ceres) adds up to only about 3%–4% of our Moon’s mass.</p>',
+        card4Title: 'Try It Yourself',
+        exp1Title: 'Make Jupiter Vanish & Grow a Planet!',
+        exp1Desc: 'Click “No Jupiter!” or slide Jupiter Gravity down to 0.00×. Watch the collision speed drop below 1 km/s as the restless rocks calm down, drift inward, and assemble into a glowing new proto-planet!',
+        exp2Title: 'Spot the Invisible Gravity Tugs',
+        exp2Desc: 'Switch to “Real Solar System” (1.00×) with “Gravity Tugs & Resonances” turned ON. Drag the camera overhead to see glowing arcs stretch from Jupiter to passing asteroids, shaking their paths and sparking crashes.',
+        exp3Title: 'Unleash Super-Jupiter Chaos',
+        exp3Desc: 'Select “Super-Jupiter Chaos” or drag Jupiter Gravity past 2.40×. Watch the violet gravity waves surge, orbital eccentricity skyrocket, and bright orange impact sparks erupt across the belt!',
+        expBtn: '▶ Try Now',
+        footerCopy: '© One AI Team · 3D 100k Why Science Museum',
+        footerHome: '← Back to Home'
+      },
+      fr: {
+        pageTitle: 'Pourquoi y a-t-il tant d’astéroïdes entre Mars et Jupiter ? | 3D 100k Pourquoi',
+        brandName: '3D 100k Pourquoi',
+        metaDiscipline: 'Astronomie · Perturbation gravitationnelle',
+        metaAge: '7–9 ans',
+        heroKicker: '✦ Musée Spatial Interactif · Labo Ceinture d’Astéroïdes',
+        heroTitle: 'Pourquoi y a-t-il tant d’astéroïdes entre Mars et Jupiter ?',
+        heroSubtitle: 'Fais tourner ce Système solaire en 3D et règle la gravité de Jupiter pour voir comment cette voisine géante a empêché les roches de former une planète !',
+        lblSun: 'Soleil',
+        lblMars: 'Mars',
+        lblBelt: 'Ceinture d’astéroïdes',
+        lblJupiter: 'Jupiter',
+        lblProto: 'Proto-planète',
+        hudLblMass: 'Gravité de Jupiter',
+        hudLblSpeed: 'Vitesse de choc',
+        hudLblEcc: 'Excentricité',
+        hudLblState: 'État des roches',
+        statePlanet: 'Formation d’une planète !',
+        stateBelt: 'Ceinture brisée',
+        stateChaos: 'Dispersion violente !',
+        calloutPlanetTitle: 'Gravité calme : une planète naît !',
+        calloutPlanetDesc: 'Sans Jupiter pour les secouer, les roches ralentissent et se regroupent doucement en une nouvelle proto-planète !',
+        calloutBeltTitle: 'Perturbation gravitationnelle active',
+        calloutBeltDesc: 'Les arcs lumineux montrent Jupiter tirant sur les astéroïdes, provoquant des chocs violents qui les brisent.',
+        calloutChaosTitle: 'Chaos Super-Jupiter !',
+        calloutChaosDesc: 'Une gravité extrême étire les orbites et multiplie les éclats de collisions destructrices.',
+        hintText: 'Glisser pour tourner · Molette ou pincer pour zoomer',
+        presetHeading: 'Scénarios :',
+        presetReal: '🪐 Système solaire réel',
+        presetNoJup: '🌍 Sans Jupiter !',
+        presetSuperJup: '⚡ Chaos Super-Jupiter',
+        btnPause: '⏸ Pause',
+        btnPlay: '▶ Lecture',
+        btnReset: '↺ Réinitialiser',
+        ctrlLblMass: 'Gravité de Jupiter (Masse)',
+        ctrlLblSpeed: 'Vitesse de simulation',
+        ctrlLblGravity: 'Fils de gravité & résonances',
+        ctrlSubGravity: 'Voir Jupiter tirer les roches à distance',
+        ctrlLblOrbits: 'Étincelles & orbites',
+        ctrlSubOrbits: 'Afficher les chocs et trajectoires',
+        card1Title: 'En un clin d’œil',
+        card1Body: 'Autrefois, il y avait entre Mars et Jupiter assez de roches spatiales pour former une nouvelle planète, mais la géante Jupiter habitait juste à côté ! Son immense gravité n’a cessé de secouer ces roches et de les faire s’entrechoquer à grande vitesse, les brisant en mille morceaux pour former la ceinture d’astéroïdes.',
+        card2Title: 'L’histoire pour comprendre',
+        card2Html: '<p>Imagine le Système solaire il y a 4,6 milliards d’années comme un immense atelier de briques de construction rempli de cailloux flottants. Là où se trouvent Mercure, Vénus, la Terre et Mars, les pierres se sont cognées tout doucement et collées comme des boules de neige pour devenir de belles planètes rondes.</p><p>Juste après Mars, plein de roches s’apprêtaient elles aussi à bâtir une nouvelle planète rocheuse ! Mais un voisin colossal venait de s’installer juste à côté : <strong>Jupiter</strong>, plus de deux fois plus lourde que toutes les autres planètes réunies !</p><p>Essayer de construire une planète à côté de Jupiter, c’est comme vouloir monter un château en briques sur un trampoline pendant qu’un éléphant saute sans arrêt à côté de toi. À peine assembles-tu deux pièces que — <em>BOUM !</em> — tout tremble, les briques volent en éclats et ton château s’effondre ! La gravité géante de Jupiter a tellement secoué ces roches spatiales qu’elles se sont cassées au lieu de fusionner, formant encore aujourd’hui la grande ceinture d’astéroïdes.</p>',
+        card3Title: 'Le mécanisme scientifique',
+        card3Html: '<p>Le Système solaire est né d’un nuage de gaz et de poussières appelé nébuleuse solaire. Normalement, les poussières rocheuses s’assemblent lors de collisions lentes en petits corps (planétésimaux) qui grandissent par <strong>accrétion gravitationnelle</strong>. Mais la présence d’une planète géante toute proche perturbe totalement ce mécanisme.</p><p>Avec une masse d’environ <strong>318 fois celle de la Terre</strong>, Jupiter s’est formée très tôt et exerce une puissante <strong>perturbation gravitationnelle</strong> entre Mars et elle. Quand la période orbitale d’un astéroïde forme un rapport simple avec celle de Jupiter (comme 3:1 ou 2:1), une <strong>résonance orbitale</strong> se crée : comme lorsqu’on pousse une balançoire au bon moment, l’orbite s’allonge fortement (excentricité élevée), creusant même des zones vides appelées <strong>lacunes de Kirkwood</strong>.</p><p>Secoués par Jupiter, les astéroïdes se percutent à environ <strong>5 km/s</strong>, bien plus vite qu’une balle de fusil ! Au lieu de fusionner, ils se fragmentent, et plus de 99 % de la masse initiale a été éjectée au fil du temps. Aujourd’hui, tous les astéroïdes réunis (y compris la planète naine Cérès) ne pèsent qu’environ 3 à 4 % de la masse de notre Lune.</p>',
+        card4Title: 'À toi de jouer',
+        exp1Title: 'Fais disparaître Jupiter et crée une planète !',
+        exp1Desc: 'Clique sur « Sans Jupiter ! » ou glisse la Gravité de Jupiter à 0,00×. Regarde la vitesse de choc chuter sous 1 km/s pendant que les roches se calment et s’assemblent en une brillante proto-planète !',
+        exp2Title: 'Repère les fils invisibles de gravité',
+        exp2Desc: 'Reviens sur « Système solaire réel » (1,00×) avec « Fils de gravité & résonances » activé. Fais pivoter la vue au-dessus du disque pour voir Jupiter tirer les astéroïdes de passage et déclencher des étincelles de choc.',
+        exp3Title: 'Déclenche le chaos Super-Jupiter',
+        exp3Desc: 'Choisis « Chaos Super-Jupiter » ou monte la gravité au-delà de 2,40×. Observe les ondes violettes grandir, les orbites s’étirer fortement et les étincelles orange exploser partout dans la ceinture !',
+        expBtn: '▶ Essayer',
+        footerCopy: '© One AI Team · Musée scientifique 3D 100k Pourquoi',
+        footerHome: '← Retour à l’accueil'
+      }
+    };
+
+    /* =========================================================================
+       2. APP STATE & UI BINDINGS
+       ========================================================================= */
+    const state = {
+      lang: 'zh',
+      jupiterMass: 1.0,
+      simSpeed: 1.0,
+      showGravity: true,
+      showOrbits: true,
+      paused: false,
+      activePreset: 'real',
+      accretion: 0.0,
+      simTime: 0.0,
+      userInteracted: false
+    };
+
+    const PRESETS = {
+      real: { jupiterMass: 1.0, simSpeed: 1.0, showGravity: true, showOrbits: true },
+      no_jupiter: { jupiterMass: 0.0, simSpeed: 1.4, showGravity: true, showOrbits: true },
+      super_jupiter: { jupiterMass: 2.4, simSpeed: 1.6, showGravity: true, showOrbits: true }
+    };
+
+    const dom = {
+      brandName: document.getElementById('brand-name'),
+      metaDiscipline: document.getElementById('meta-discipline'),
+      metaAge: document.getElementById('meta-age'),
+      heroKicker: document.getElementById('hero-kicker'),
+      heroTitle: document.getElementById('hero-title'),
+      heroSubtitle: document.getElementById('hero-subtitle'),
+      lblSun: document.getElementById('lbl-sun'),
+      lblSunText: document.getElementById('lbl-sun-text'),
+      lblMars: document.getElementById('lbl-mars'),
+      lblMarsText: document.getElementById('lbl-mars-text'),
+      lblBelt: document.getElementById('lbl-belt'),
+      lblBeltText: document.getElementById('lbl-belt-text'),
+      lblJupiter: document.getElementById('lbl-jupiter'),
+      lblJupiterText: document.getElementById('lbl-jupiter-text'),
+      lblProto: document.getElementById('lbl-proto'),
+      lblProtoText: document.getElementById('lbl-proto-text'),
+      hudLblMass: document.getElementById('hud-lbl-mass'),
+      hudValMass: document.getElementById('hud-val-mass'),
+      hudLblSpeed: document.getElementById('hud-lbl-speed'),
+      hudValSpeed: document.getElementById('hud-val-speed'),
+      hudLblEcc: document.getElementById('hud-lbl-ecc'),
+      hudValEcc: document.getElementById('hud-val-ecc'),
+      hudLblState: document.getElementById('hud-lbl-state'),
+      hudValState: document.getElementById('hud-val-state'),
+      calloutTitle: document.getElementById('callout-title'),
+      calloutDesc: document.getElementById('callout-desc'),
+      stageHint: document.getElementById('stage-hint'),
+      hintText: document.getElementById('hint-text'),
+      presetHeading: document.getElementById('preset-heading'),
+      btnPresetReal: document.getElementById('btn-preset-real'),
+      btnPresetNoJup: document.getElementById('btn-preset-no-jup'),
+      btnPresetSuperJup: document.getElementById('btn-preset-super-jup'),
+      btnPlay: document.getElementById('btn-play'),
+      btnReset: document.getElementById('btn-reset'),
+      ctrlLblMass: document.getElementById('ctrl-lbl-mass'),
+      ctrlValMass: document.getElementById('ctrl-val-mass'),
+      sliderMass: document.getElementById('slider-mass'),
+      ctrlLblSpeed: document.getElementById('ctrl-lbl-speed'),
+      ctrlValSpeed: document.getElementById('ctrl-val-speed'),
+      sliderSpeed: document.getElementById('slider-speed'),
+      ctrlLblGravity: document.getElementById('ctrl-lbl-gravity'),
+      ctrlSubGravity: document.getElementById('ctrl-sub-gravity'),
+      toggleGravity: document.getElementById('toggle-gravity'),
+      ctrlLblOrbits: document.getElementById('ctrl-lbl-orbits'),
+      ctrlSubOrbits: document.getElementById('ctrl-sub-orbits'),
+      toggleOrbits: document.getElementById('toggle-orbits'),
+      card1Title: document.getElementById('card1-title'),
+      card1Body: document.getElementById('card1-body'),
+      card2Title: document.getElementById('card2-title'),
+      card2Body: document.getElementById('card2-body'),
+      card3Title: document.getElementById('card3-title'),
+      card3Body: document.getElementById('card3-body'),
+      card4Title: document.getElementById('card4-title'),
+      exp1Title: document.getElementById('exp1-title'),
+      exp1Desc: document.getElementById('exp1-desc'),
+      exp1Btn: document.getElementById('exp1-btn'),
+      exp2Title: document.getElementById('exp2-title'),
+      exp2Desc: document.getElementById('exp2-desc'),
+      exp2Btn: document.getElementById('exp2-btn'),
+      exp3Title: document.getElementById('exp3-title'),
+      exp3Desc: document.getElementById('exp3-desc'),
+      exp3Btn: document.getElementById('exp3-btn'),
+      footerCopy: document.getElementById('footer-copy'),
+      footerHome: document.getElementById('footer-home'),
+      stageContainer: document.getElementById('stage-container'),
+      canvas: document.getElementById('scene-canvas')
+    };
+
+    function applyLanguage(lang) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      document.title = t.pageTitle;
+
+      dom.brandName.textContent = t.brandName;
+      dom.metaDiscipline.textContent = t.metaDiscipline;
+      dom.metaAge.textContent = t.metaAge;
+      dom.heroKicker.textContent = t.heroKicker;
+      dom.heroTitle.textContent = t.heroTitle;
+      dom.heroSubtitle.textContent = t.heroSubtitle;
+
+      dom.lblSunText.textContent = t.lblSun;
+      dom.lblMarsText.textContent = t.lblMars;
+      dom.lblBeltText.textContent = t.lblBelt;
+      dom.lblJupiterText.textContent = t.lblJupiter;
+      dom.lblProtoText.textContent = t.lblProto;
+
+      dom.hudLblMass.textContent = t.hudLblMass;
+      dom.hudLblSpeed.textContent = t.hudLblSpeed;
+      dom.hudLblEcc.textContent = t.hudLblEcc;
+      dom.hudLblState.textContent = t.hudLblState;
+
+      dom.hintText.textContent = t.hintText;
+      dom.presetHeading.textContent = t.presetHeading;
+      dom.btnPresetReal.textContent = t.presetReal;
+      dom.btnPresetNoJup.textContent = t.presetNoJup;
+      dom.btnPresetSuperJup.textContent = t.presetSuperJup;
+      dom.btnPlay.textContent = state.paused ? t.btnPlay : t.btnPause;
+      dom.btnReset.textContent = t.btnReset;
+
+      dom.ctrlLblMass.textContent = t.ctrlLblMass;
+      dom.ctrlLblSpeed.textContent = t.ctrlLblSpeed;
+      dom.ctrlLblGravity.textContent = t.ctrlLblGravity;
+      dom.ctrlSubGravity.textContent = t.ctrlSubGravity;
+      dom.ctrlLblOrbits.textContent = t.ctrlLblOrbits;
+      dom.ctrlSubOrbits.textContent = t.ctrlSubOrbits;
+
+      dom.card1Title.textContent = t.card1Title;
+      dom.card1Body.textContent = t.card1Body;
+      dom.card2Title.textContent = t.card2Title;
+      dom.card2Body.innerHTML = t.card2Html;
+      dom.card3Title.textContent = t.card3Title;
+      dom.card3Body.innerHTML = t.card3Html;
+      dom.card4Title.textContent = t.card4Title;
+
+      dom.exp1Title.textContent = t.exp1Title;
+      dom.exp1Desc.textContent = t.exp1Desc;
+      dom.exp1Btn.textContent = t.expBtn;
+      dom.exp2Title.textContent = t.exp2Title;
+      dom.exp2Desc.textContent = t.exp2Desc;
+      dom.exp2Btn.textContent = t.expBtn;
+      dom.exp3Title.textContent = t.exp3Title;
+      dom.exp3Desc.textContent = t.exp3Desc;
+      dom.exp3Btn.textContent = t.expBtn;
+
+      dom.footerCopy.textContent = t.footerCopy;
+      dom.footerHome.textContent = t.footerHome;
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      updateHUDTelemetry();
+    }
+
+    function updateHUDTelemetry() {
+      const t = I18N[state.lang];
+      const m = state.jupiterMass;
+
+      dom.ctrlValMass.textContent = `${m.toFixed(2)}×`;
+      dom.ctrlValSpeed.textContent = `${state.simSpeed.toFixed(1)}×`;
+      dom.hudValMass.textContent = `${m.toFixed(2)} × J`;
+
+      // Physically grounded educational readouts
+      const avgSpeed = 0.35 + Math.pow(m, 0.92) * 4.75;
+      const avgEcc = 0.02 + Math.pow(m, 0.88) * 0.13;
+      dom.hudValSpeed.textContent = `${avgSpeed.toFixed(1)} km/s`;
+      dom.hudValEcc.textContent = avgEcc.toFixed(2);
+
+      dom.hudValState.classList.remove('state-planet', 'state-belt', 'state-chaos');
+      if (m < 0.28) {
+        dom.hudValState.textContent = t.statePlanet;
+        dom.hudValState.classList.add('state-planet');
+        dom.calloutTitle.textContent = t.calloutPlanetTitle;
+        dom.calloutDesc.textContent = t.calloutPlanetDesc;
+      } else if (m <= 1.55) {
+        dom.hudValState.textContent = t.stateBelt;
+        dom.hudValState.classList.add('state-belt');
+        dom.calloutTitle.textContent = t.calloutBeltTitle;
+        dom.calloutDesc.textContent = t.calloutBeltDesc;
+      } else {
+        dom.hudValState.textContent = t.stateChaos;
+        dom.hudValState.classList.add('state-chaos');
+        dom.calloutTitle.textContent = t.calloutChaosTitle;
+        dom.calloutDesc.textContent = t.calloutChaosDesc;
+      }
+    }
+
+    function syncPresetButtons(presetKey) {
+      state.activePreset = presetKey;
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.preset === presetKey);
+      });
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      state.jupiterMass = p.jupiterMass;
+      state.simSpeed = p.simSpeed;
+      state.showGravity = p.showGravity;
+      state.showOrbits = p.showOrbits;
+      state.paused = false;
+
+      dom.sliderMass.value = String(p.jupiterMass);
+      dom.sliderSpeed.value = String(p.simSpeed);
+      dom.toggleGravity.checked = p.showGravity;
+      dom.toggleOrbits.checked = p.showOrbits;
+      dom.btnPlay.textContent = I18N[state.lang].btnPause;
+
+      syncPresetButtons(key);
+      updateHUDTelemetry();
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    dom.sliderMass.addEventListener('input', (e) => {
+      state.jupiterMass = parseFloat(e.target.value);
+      syncPresetButtons(null);
+      updateHUDTelemetry();
+    });
+
+    dom.sliderSpeed.addEventListener('input', (e) => {
+      state.simSpeed = parseFloat(e.target.value);
+      syncPresetButtons(null);
+      updateHUDTelemetry();
+    });
+
+    dom.toggleGravity.addEventListener('change', (e) => {
+      state.showGravity = e.target.checked;
+    });
+
+    dom.toggleOrbits.addEventListener('change', (e) => {
+      state.showOrbits = e.target.checked;
+    });
+
+    dom.btnPlay.addEventListener('click', () => {
+      state.paused = !state.paused;
+      dom.btnPlay.textContent = state.paused ? I18N[state.lang].btnPlay : I18N[state.lang].btnPause;
+    });
+
+    document.querySelectorAll('.exp-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const expKey = btn.dataset.exp;
+        applyPreset(expKey);
+        if (expKey === 'real') {
+          // Move camera nicely overhead to see gravity tug lines clearly
+          cam.targetPhi = 0.56;
+          cam.targetRadius = dom.stageContainer.clientWidth < 640 ? 44 : 36;
+        } else if (expKey === 'no_jupiter') {
+          cam.targetPhi = 0.86;
+          cam.targetRadius = dom.stageContainer.clientWidth < 640 ? 40 : 32;
+        } else if (expKey === 'super_jupiter') {
+          cam.targetPhi = 0.78;
+          cam.targetRadius = dom.stageContainer.clientWidth < 640 ? 46 : 38;
+        }
+        document.getElementById('exhibit-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+
+    /* =========================================================================
+       3. CUSTOM SPHERICAL CAMERA STATE (NO ADDONS)
+       ========================================================================= */
+    const isNarrowInit = dom.stageContainer.clientWidth < 640;
+    const cam = {
+      theta: 0.72,
+      phi: 0.94,
+      radius: isNarrowInit ? 46 : 36,
+      targetTheta: 0.72,
+      targetPhi: 0.94,
+      targetRadius: isNarrowInit ? 46 : 36,
+      minRadius: 15,
+      maxRadius: 68,
+      minPhi: 0.16,
+      maxPhi: Math.PI - 0.18
+    };
+
+    function resetCamera() {
+      const narrow = dom.stageContainer.clientWidth < 640;
+      cam.targetTheta = 0.72;
+      cam.targetPhi = 0.94;
+      cam.targetRadius = narrow ? 46 : 36;
+    }
+
+    dom.btnReset.addEventListener('click', () => {
+      resetCamera();
+    });
+
+    /* =========================================================================
+       4. PROCEDURAL CANVAS TEXTURES
+       ========================================================================= */
+    function createGlowSpriteTexture(stops) {
+      const size = 256;
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      stops.forEach(([pos, col]) => g.addColorStop(pos, col));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createSunTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#ff9800');
+      g.addColorStop(0.5, '#ffe066');
+      g.addColorStop(1, '#ff8f00');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 256);
+
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 256;
+        const r = 4 + Math.random() * 22;
+        const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+        const bright = Math.random() > 0.45;
+        grad.addColorStop(0, bright ? 'rgba(255,253,220,0.55)' : 'rgba(234,88,12,0.42)');
+        grad.addColorStop(1, 'rgba(255,160,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createEarthTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(0, 0, 256, 128);
+      ctx.fillStyle = '#22c55e';
+      for (let i = 0; i < 26; i++) {
+        ctx.beginPath();
+        ctx.ellipse(
+          Math.random() * 256,
+          24 + Math.random() * 80,
+          8 + Math.random() * 22,
+          5 + Math.random() * 14,
+          Math.random() * Math.PI,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      for (let i = 0; i < 20; i++) {
+        ctx.beginPath();
+        ctx.ellipse(Math.random() * 256, 15 + Math.random() * 98, 12 + Math.random() * 26, 3 + Math.random() * 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 256, 9);
+      ctx.fillRect(0, 119, 256, 9);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createMarsTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#e2e8f0');
+      g.addColorStop(0.08, '#d97745');
+      g.addColorStop(0.5, '#c2410c');
+      g.addColorStop(0.92, '#b45309');
+      g.addColorStop(1, '#f1f5f9');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 256);
+
+      for (let i = 0; i < 110; i++) {
+        const x = Math.random() * 512;
+        const y = 22 + Math.random() * 212;
+        const rx = 8 + Math.random() * 34;
+        const ry = 4 + Math.random() * 16;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(124,45,18,0.34)' : 'rgba(251,146,60,0.28)';
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, Math.random() * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < 45; i++) {
+        const x = Math.random() * 512;
+        const y = 25 + Math.random() * 206;
+        const r = 2 + Math.random() * 6;
+        ctx.strokeStyle = 'rgba(255,215,175,0.28)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createJupiterTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      const bands = [
+        [0.00, '#8d7b68'],
+        [0.10, '#c8a986'],
+        [0.18, '#e8d5b7'],
+        [0.26, '#b86b3a'],
+        [0.34, '#f0dfc2'],
+        [0.44, '#c77d4b'],
+        [0.52, '#f5e8cf'],
+        [0.62, '#a85a32'],
+        [0.72, '#e3cba8'],
+        [0.82, '#b97b4c'],
+        [0.90, '#c9b396'],
+        [1.00, '#7d6b58']
+      ];
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      bands.forEach(([pos, col]) => grad.addColorStop(pos, col));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Subtle wavy cloud streaks
+      for (let y = 14; y < 242; y += 6) {
+        ctx.strokeStyle = y % 12 === 0 ? 'rgba(255,248,230,0.22)' : 'rgba(130,62,28,0.18)';
+        ctx.lineWidth = 2 + Math.random() * 2.5;
+        ctx.beginPath();
+        for (let x = 0; x <= 512; x += 16) {
+          const wave = Math.sin(x * 0.04 + y * 0.25) * 2.4;
+          if (x === 0) ctx.moveTo(x, y + wave);
+          else ctx.lineTo(x, y + wave);
+        }
+        ctx.stroke();
+      }
+
+      // Great Red Spot
+      const grsX = 320;
+      const grsY = 158;
+      const grs = ctx.createRadialGradient(grsX, grsY, 4, grsX, grsY, 34);
+      grs.addColorStop(0, '#ea580c');
+      grs.addColorStop(0.55, '#c2410c');
+      grs.addColorStop(0.85, 'rgba(245,180,130,0.65)');
+      grs.addColorStop(1, 'rgba(245,180,130,0)');
+      ctx.fillStyle = grs;
+      ctx.beginPath();
+      ctx.ellipse(grsX, grsY, 36, 20, -0.06, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createProtoPlanetTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(0, 0, 256, 128);
+
+      for (let i = 0; i < 85; i++) {
+        ctx.fillStyle = Math.random() > 0.45 ? 'rgba(148,163,184,0.35)' : 'rgba(30,41,59,0.5)';
+        ctx.beginPath();
+        ctx.arc(Math.random() * 256, Math.random() * 128, 3 + Math.random() * 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Glowing molten accretion seams
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 16; i++) {
+        ctx.beginPath();
+        let x = Math.random() * 256;
+        let y = Math.random() * 128;
+        ctx.moveTo(x, y);
+        for (let s = 0; s < 5; s++) {
+          x += (Math.random() - 0.5) * 32;
+          y += (Math.random() - 0.5) * 24;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createRockyAsteroidGeometry() {
+      const geo = new THREE.IcosahedronGeometry(1, 1);
+      const pos = geo.attributes.position;
+      const hashMap = new Map();
+
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vy = pos.getY(i);
+        const vz = pos.getZ(i);
+        const key = `${Math.round(vx * 500)},${Math.round(vy * 500)},${Math.round(vz * 500)}`;
+        let factor = hashMap.get(key);
+        if (factor === undefined) {
+          // Deterministic organic craggy bump
+          const n = Math.sin(vx * 4.7 + vy * 3.1) * Math.cos(vz * 5.3 - vx * 2.2);
+          factor = 0.76 + 0.38 * (0.5 + 0.5 * n);
+          hashMap.set(key, factor);
+        }
+        pos.setXYZ(i, vx * factor * 1.15, vy * factor * 0.85, vz * factor * 1.0);
+      }
+      pos.needsUpdate = true;
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    /* =========================================================================
+       5. THREE.JS SCENE SETUP
+       ========================================================================= */
+    const renderer = new THREE.WebGLRenderer({
+      canvas: dom.canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050814);
+
+    const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.2, 400);
+
+    // Rich Museum Lighting
+    const hemiLight = new THREE.HemisphereLight(0xa5c9ff, 0x1b1530, 0.52);
+    scene.add(hemiLight);
+
+    const sunPointLight = new THREE.PointLight(0xfff1d0, 4.2, 160, 0.28);
+    sunPointLight.position.set(0, 0, 0);
+    scene.add(sunPointLight);
+
+    const rimLight = new THREE.DirectionalLight(0x7aa8ff, 0.55);
+    rimLight.position.set(-18, 26, -24);
+    scene.add(rimLight);
+
+    // Starfield Backdrop
+    {
+      const starCount = 1500;
+      const starPos = new Float32Array(starCount * 3);
+      const starCol = new Float32Array(starCount * 3);
+      const palette = [
+        new THREE.Color(0xffffff),
+        new THREE.Color(0xcbdcff),
+        new THREE.Color(0xffe7ba),
+        new THREE.Color(0x9ec5ff)
+      ];
+      for (let i = 0; i < starCount; i++) {
+        const r = 95 + Math.random() * 85;
+        const u = Math.random();
+        const v = Math.random();
+        const theta = 2 * Math.PI * u;
+        const phi = Math.acos(2 * v - 1);
+        starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i * 3 + 1] = r * Math.cos(phi);
+        starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+        const c = palette[i % palette.length];
+        const b = 0.55 + Math.random() * 0.45;
+        starCol[i * 3] = c.r * b;
+        starCol[i * 3 + 1] = c.g * b;
+        starCol[i * 3 + 2] = c.b * b;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+      const starMat = new THREE.PointsMaterial({
+        size: 0.95,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9,
+        sizeAttenuation: true
+      });
+      scene.add(new THREE.Points(starGeo, starMat));
+    }
+
+    // THE SUN
+    const sunTex = createSunTexture();
+    const sunMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(2.6, 40, 32),
+      new THREE.MeshBasicMaterial({ map: sunTex })
+    );
+    scene.add(sunMesh);
+
+    const sunCoronaTex = createGlowSpriteTexture([
+      [0.0, 'rgba(255, 250, 210, 0.95)'],
+      [0.24, 'rgba(255, 195, 70, 0.52)'],
+      [0.55, 'rgba(255, 120, 25, 0.16)'],
+      [1.0, 'rgba(255, 80, 0, 0.0)']
+    ]);
+    const sunCorona = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: sunCoronaTex,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    sunCorona.scale.set(11.5, 11.5, 1);
+    scene.add(sunCorona);
+
+    // Helper for Circular Orbit Loops
+    function createOrbitLoop(radius, colorHex, opacity) {
+      const segments = 140;
+      const pts = [];
+      for (let i = 0; i < segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity
+      });
+      return new THREE.LineLoop(geo, mat);
+    }
+
+    const orbitsGroup = new THREE.Group();
+    scene.add(orbitsGroup);
+
+    const R_EARTH = 6.1;
+    const R_MARS = 9.0;
+    const R_BELT_MIN = 11.5;
+    const R_BELT_MAX = 17.6;
+    const R_PROTO = 14.55;
+    const R_JUPITER = 21.4;
+
+    orbitsGroup.add(createOrbitLoop(R_EARTH, 0x3b82f6, 0.25));
+    orbitsGroup.add(createOrbitLoop(R_MARS, 0xf97316, 0.5));
+    orbitsGroup.add(createOrbitLoop(R_JUPITER, 0xfbbf24, 0.5));
+
+    // Faint Luminous Asteroid Belt Band
+    const beltDustRing = new THREE.Mesh(
+      new THREE.RingGeometry(R_BELT_MIN - 0.3, R_BELT_MAX + 0.3, 96),
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.06,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    );
+    beltDustRing.rotation.x = -Math.PI / 2;
+    orbitsGroup.add(beltDustRing);
+
+    // Kirkwood Resonance Highlight Rings (3:1 & 2:1 resonances)
+    const gravityFieldGroup = new THREE.Group();
+    scene.add(gravityFieldGroup);
+
+    function createResonanceRing(r) {
+      const mesh = new THREE.Mesh(
+        new THREE.RingGeometry(r - 0.16, r + 0.16, 96),
+        new THREE.MeshBasicMaterial({
+          color: 0xa78bfa,
+          transparent: true,
+          opacity: 0.24,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      return mesh;
+    }
+    const resonanceRing31 = createResonanceRing(13.05);
+    const resonanceRing21 = createResonanceRing(15.95);
+    gravityFieldGroup.add(resonanceRing31, resonanceRing21);
+
+    // EARTH (Inner Reference)
+    const earthMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.62, 24, 20),
+      new THREE.MeshStandardMaterial({
+        map: createEarthTexture(),
+        roughness: 0.72,
+        metalness: 0.05
+      })
+    );
+    scene.add(earthMesh);
+
+    // MARS
+    const marsMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.76, 32, 24),
+      new THREE.MeshStandardMaterial({
+        map: createMarsTexture(),
+        roughness: 0.85,
+        metalness: 0.04
+      })
+    );
+    scene.add(marsMesh);
+
+    // JUPITER + GRAVITY WELL AURA
+    const jupiterGroup = new THREE.Group();
+    scene.add(jupiterGroup);
+
+    const jupiterMat = new THREE.MeshStandardMaterial({
+      map: createJupiterTexture(),
+      roughness: 0.65,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 1.0
+    });
+    const jupiterMesh = new THREE.Mesh(new THREE.SphereGeometry(2.05, 42, 32), jupiterMat);
+    jupiterGroup.add(jupiterMesh);
+
+    // Ghost outline when Jupiter mass is ~0
+    const jupiterGhostRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.4, 0.05, 12, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0x94a3b8,
+        transparent: true,
+        opacity: 0.0
+      })
+    );
+    jupiterGhostRing.rotation.x = Math.PI / 2;
+    jupiterGroup.add(jupiterGhostRing);
+
+    // Pulsing Gravity Waves around Jupiter
+    const jupWavesGroup = new THREE.Group();
+    jupiterGroup.add(jupWavesGroup);
+    const jupWaves = [];
+    for (let i = 0; i < 3; i++) {
+      const waveMat = new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0xfbbf24 : 0xa78bfa,
+        transparent: true,
+        opacity: 0.25,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const waveMesh = new THREE.Mesh(new THREE.RingGeometry(2.6, 2.78, 64), waveMat);
+      waveMesh.rotation.x = -Math.PI / 2;
+      jupWavesGroup.add(waveMesh);
+      jupWaves.push({ mesh: waveMesh, mat: waveMat, phase: i / 3 });
+    }
+
+    const jupGlowSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: createGlowSpriteTexture([
+          [0.0, 'rgba(167, 139, 250, 0.55)'],
+          [0.45, 'rgba(251, 191, 36, 0.18)'],
+          [1.0, 'rgba(167, 139, 250, 0.0)']
+        ]),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    jupGlowSprite.scale.set(9.5, 9.5, 1);
+    jupWavesGroup.add(jupGlowSprite);
+
+    // PROTO-PLANET (Forms when Jupiter is absent!)
+    const protoGroup = new THREE.Group();
+    scene.add(protoGroup);
+    const protoMat = new THREE.MeshStandardMaterial({
+      map: createProtoPlanetTexture(),
+      emissive: new THREE.Color(0xf59e0b),
+      emissiveIntensity: 0.28,
+      roughness: 0.78,
+      metalness: 0.1
+    });
+    const protoMesh = new THREE.Mesh(new THREE.SphereGeometry(1.12, 32, 24), protoMat);
+    protoGroup.add(protoMesh);
+
+    const protoHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: createGlowSpriteTexture([
+          [0.0, 'rgba(52, 211, 153, 0.7)'],
+          [0.4, 'rgba(251, 191, 36, 0.26)'],
+          [1.0, 'rgba(52, 211, 153, 0.0)']
+        ]),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    protoHalo.scale.set(4.5, 4.5, 1);
+    protoGroup.add(protoHalo);
+    protoGroup.visible = false;
+
+    /* =========================================================================
+       6. INSTANCED ASTEROID BELT (380 3D ROCKY BODIES)
+       ========================================================================= */
+    const ASTEROID_COUNT = 380;
+    const asteroidGeo = createRockyAsteroidGeometry();
+    const asteroidMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.88,
+      metalness: 0.16,
+      flatShading: true
+    });
+    const asteroidInstanced = new THREE.InstancedMesh(asteroidGeo, asteroidMat, ASTEROID_COUNT);
+    asteroidInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(asteroidInstanced);
+
+    const rockPalette = [
+      new THREE.Color(0x9ca3af),
+      new THREE.Color(0xb8a38c),
+      new THREE.Color(0x7d8597),
+      new THREE.Color(0xc69f7a),
+      new THREE.Color(0x8e8378)
+    ];
+    const flashHotColor = new THREE.Color(0xffaa33);
+    const tempColor = new THREE.Color();
+
+    const asteroids = [];
+    for (let i = 0; i < ASTEROID_COUNT; i++) {
+      // Distribute across belt with gentle resonance sensitivity
+      let r = R_BELT_MIN + Math.random() * (R_BELT_MAX - R_BELT_MIN);
+      const near31 = Math.abs(r - 13.05) < 0.45;
+      const near21 = Math.abs(r - 15.95) < 0.45;
+      const isCeres = i === 0;
+      if (isCeres) r = R_PROTO;
+
+      const size = isCeres ? 0.42 : 0.1 + Math.pow(Math.random(), 2.2) * 0.22;
+      const baseColor = rockPalette[i % rockPalette.length].clone();
+      baseColor.offsetHSL((Math.random() - 0.5) * 0.04, (Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.1);
+
+      asteroidInstanced.setColorAt(i, baseColor);
+
+      asteroids.push({
+        baseR: r,
+        angle: Math.random() * Math.PI * 2,
+        omega: 1.95 * Math.pow(r / 12, -1.5),
+        eccPhase: Math.random() * Math.PI * 2,
+        baseEcc: 0.015 + Math.random() * 0.035,
+        inclination: (Math.random() - 0.5) * 0.16,
+        incPhase: Math.random() * Math.PI * 2,
+        size,
+        rx: Math.random() * Math.PI * 2,
+        ry: Math.random() * Math.PI * 2,
+        rSpeedX: (Math.random() - 0.5) * 1.8,
+        rSpeedY: (Math.random() - 0.5) * 1.8,
+        baseColor,
+        flash: 0,
+        isResonant: near31 || near21,
+        clumpWeight: isCeres ? 1.0 : (Math.random() < 0.76 ? 0.65 + Math.random() * 0.35 : 0.18),
+        clumpOffset: (Math.random() - 0.5) * 0.4,
+        worldX: r,
+        worldY: 0,
+        worldZ: 0
+      });
+    }
+    if (asteroidInstanced.instanceColor) {
+      asteroidInstanced.instanceColor.needsUpdate = true;
+    }
+
+    /* =========================================================================
+       7. DYNAMIC GRAVITY TUG LINES (CURVED ARCS FROM JUPITER TO ASTEROIDS)
+       ========================================================================= */
+    const MAX_TUG_ARCS = 16;
+    const ARC_SEGS = 8;
+    const MAX_TUG_VERTS = MAX_TUG_ARCS * ARC_SEGS * 2;
+    const tugPositions = new Float32Array(MAX_TUG_VERTS * 3);
+    const tugColors = new Float32Array(MAX_TUG_VERTS * 3);
+
+    const tugGeo = new THREE.BufferGeometry();
+    tugGeo.setAttribute('position', new THREE.BufferAttribute(tugPositions, 3));
+    tugGeo.setAttribute('color', new THREE.BufferAttribute(tugColors, 3));
+    tugGeo.setDrawRange(0, 0);
+
+    const tugMat = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const tugLines = new THREE.LineSegments(tugGeo, tugMat);
+    gravityFieldGroup.add(tugLines);
+
+    /* =========================================================================
+       8. COLLISION SPARK PARTICLES POOL
+       ========================================================================= */
+    const MAX_SPARKS = 96;
+    const sparkPos = new Float32Array(MAX_SPARKS * 3);
+    const sparkCol = new Float32Array(MAX_SPARKS * 3);
+    const sparks = [];
+    for (let i = 0; i < MAX_SPARKS; i++) {
+      sparks.push({
+        active: false,
+        life: 0,
+        maxLife: 0.6,
+        x: 0, y: 0, z: 0,
+        vx: 0, vy: 0, vz: 0
+      });
+      sparkPos[i * 3 + 1] = -999;
+    }
+
+    const sparkGeo = new THREE.BufferGeometry();
+    sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+    sparkGeo.setAttribute('color', new THREE.BufferAttribute(sparkCol, 3));
+
+    const sparkTex = createGlowSpriteTexture([
+      [0.0, 'rgba(255,255,255,1)'],
+      [0.35, 'rgba(255,190,60,0.9)'],
+      [1.0, 'rgba(255,80,10,0)']
+    ]);
+    const sparkPoints = new THREE.Points(
+      sparkGeo,
+      new THREE.PointsMaterial({
+        size: 1.15,
+        map: sparkTex,
+        vertexColors: true,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(sparkPoints);
+
+    let sparkCursor = 0;
+    function spawnCollisionBurst(wx, wy, wz, intensity) {
+      const count = 8;
+      for (let k = 0; k < count; k++) {
+        const s = sparks[sparkCursor];
+        sparkCursor = (sparkCursor + 1) % MAX_SPARKS;
+        s.active = true;
+        s.life = 0;
+        s.maxLife = 0.42 + Math.random() * 0.35;
+        s.x = wx;
+        s.y = wy;
+        s.z = wz;
+        const speed = (1.6 + Math.random() * 3.0) * intensity;
+        const a = Math.random() * Math.PI * 2;
+        const elev = (Math.random() - 0.5) * Math.PI * 0.7;
+        s.vx = Math.cos(a) * Math.cos(elev) * speed;
+        s.vy = Math.sin(elev) * speed;
+        s.vz = Math.sin(a) * Math.cos(elev) * speed;
+      }
+    }
+
+    /* =========================================================================
+       9. POINTER + TOUCH + WHEEL CAMERA INTERACTION
+       ========================================================================= */
+    const activePointers = new Map();
+    let prevPinchDist = null;
+    let lastDragX = 0;
+    let lastDragY = 0;
+
+    function markInteracted() {
+      if (!state.userInteracted) {
+        state.userInteracted = true;
+        dom.stageHint.classList.add('dimmed');
+      }
+    }
+
+    dom.stageContainer.addEventListener('pointerdown', (e) => {
+      markInteracted();
+      dom.stageContainer.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
+        prevPinchDist = null;
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        prevPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+    });
+
+    dom.stageContainer.addEventListener('pointermove', (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        const dx = e.clientX - lastDragX;
+        const dy = e.clientY - lastDragY;
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
+
+        cam.targetTheta -= dx * 0.007;
+        cam.targetPhi = Math.max(cam.minPhi, Math.min(cam.maxPhi, cam.targetPhi - dy * 0.0065));
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (prevPinchDist !== null) {
+          const delta = prevPinchDist - dist;
+          cam.targetRadius = Math.max(cam.minRadius, Math.min(cam.maxRadius, cam.targetRadius + delta * 0.08));
+        }
+        prevPinchDist = dist;
+      }
+    });
+
+    function handlePointerUp(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) {
+        prevPinchDist = null;
+      }
+      if (activePointers.size === 1) {
+        const pt = Array.from(activePointers.values())[0];
+        lastDragX = pt.x;
+        lastDragY = pt.y;
+      }
+    }
+
+    dom.stageContainer.addEventListener('pointerup', handlePointerUp);
+    dom.stageContainer.addEventListener('pointercancel', handlePointerUp);
+
+    dom.stageContainer.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      markInteracted();
+      cam.targetRadius = Math.max(cam.minRadius, Math.min(cam.maxRadius, cam.targetRadius + e.deltaY * 0.025));
+    }, { passive: false });
+
+    /* =========================================================================
+       10. RESIZE HANDLER
+       ========================================================================= */
+    function resizeScene() {
+      const w = dom.stageContainer.clientWidth || 800;
+      const h = dom.stageContainer.clientHeight || 480;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+    }
+
+    const resizeObserver = new ResizeObserver(resizeScene);
+    resizeObserver.observe(dom.stageContainer);
+    window.addEventListener('resize', resizeScene);
+    resizeScene();
+
+    /* =========================================================================
+       11. 3D-TO-2D LABEL PROJECTION HELPER
+       ========================================================================= */
+    const projVec = new THREE.Vector3();
+    function positionLabel(el, worldPos, yOffset, visible) {
+      if (!visible) {
+        el.style.opacity = '0';
+        return;
+      }
+      projVec.copy(worldPos);
+      projVec.y += yOffset;
+      projVec.project(camera);
+      if (projVec.z > 1 || projVec.z < -1) {
+        el.style.opacity = '0';
+        return;
+      }
+      const w = dom.stageContainer.clientWidth;
+      const h = dom.stageContainer.clientHeight;
+      const x = (projVec.x * 0.5 + 0.5) * w;
+      const y = (-projVec.y * 0.5 + 0.5) * h;
+      if (x < 18 || x > w - 18 || y < 22 || y > h - 18) {
+        el.style.opacity = '0';
+        return;
+      }
+      el.style.opacity = '1';
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    }
+
+    /* =========================================================================
+       12. MAIN PHYSICS & RENDER LOOP
+       ========================================================================= */
+    const dummy = new THREE.Object3D();
+    const sunWorldPos = new THREE.Vector3(0, 0, 0);
+    const marsWorldPos = new THREE.Vector3();
+    const beltLabelPos = new THREE.Vector3();
+    const jupWorldPos = new THREE.Vector3();
+    const protoWorldPos = new THREE.Vector3();
+
+    let earthAngle = 0.6;
+    let marsAngle = 2.1;
+    let jupAngle = -0.55;
+    let protoAngle = 0.85;
+    let collisionTimer = 0;
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.max(0, Math.min(0.08, (now - lastTime) / 1000));
+      lastTime = now;
+
+      // Smooth Camera Damping
+      const damp = Math.min(1, dt * 8.5);
+      cam.theta += (cam.targetTheta - cam.theta) * damp;
+      cam.phi += (cam.targetPhi - cam.phi) * damp;
+      cam.radius += (cam.targetRadius - cam.radius) * damp;
+
+      camera.position.set(
+        cam.radius * Math.sin(cam.phi) * Math.sin(cam.theta),
+        cam.radius * Math.cos(cam.phi),
+        cam.radius * Math.sin(cam.phi) * Math.cos(cam.theta)
+      );
+      camera.lookAt(0, 0, 0);
+
+      const stepDt = state.paused ? 0 : dt * state.simSpeed;
+      state.simTime += stepDt;
+
+      // Rotate Sun & Pulse Corona
+      sunMesh.rotation.y += stepDt * 0.18;
+      const sunPulse = 11.4 + Math.sin(now * 0.0025) * 0.45;
+      sunCorona.scale.set(sunPulse, sunPulse, 1);
+
+      // Orbit Inner Planets & Jupiter
+      earthAngle += stepDt * 0.62;
+      marsAngle += stepDt * 0.42;
+      jupAngle += stepDt * 0.19;
+      protoAngle += stepDt * 0.285;
+
+      earthMesh.position.set(Math.cos(earthAngle) * R_EARTH, 0, Math.sin(earthAngle) * R_EARTH);
+      earthMesh.rotation.y += stepDt * 1.1;
+
+      marsWorldPos.set(Math.cos(marsAngle) * R_MARS, 0, Math.sin(marsAngle) * R_MARS);
+      marsMesh.position.copy(marsWorldPos);
+      marsMesh.rotation.y += stepDt * 0.85;
+
+      jupWorldPos.set(Math.cos(jupAngle) * R_JUPITER, 0, Math.sin(jupAngle) * R_JUPITER);
+      jupiterGroup.position.copy(jupWorldPos);
+      jupiterMesh.rotation.y += stepDt * 1.45;
+
+      // Jupiter Visual Scaling & Gravity Well Aura
+      const m = state.jupiterMass;
+      const isNoJup = m < 0.08;
+      const jupScale = isNoJup ? 0.35 : 0.72 + Math.pow(m, 0.38) * 0.28;
+      jupiterMesh.scale.setScalar(jupScale);
+      jupiterMat.opacity = isNoJup ? 0.14 : Math.min(1.0, 0.42 + m * 0.7);
+      jupiterGhostRing.material.opacity = isNoJup ? 0.55 : 0.0;
+
+      // Toggle visibility
+      orbitsGroup.visible = state.showOrbits;
+      gravityFieldGroup.visible = state.showGravity;
+      jupWavesGroup.visible = state.showGravity && m > 0.06;
+
+      // Animate Jupiter's Pulsing Gravity Waves
+      if (jupWavesGroup.visible) {
+        const waveReach = 1.0 + m * 0.95;
+        for (let i = 0; i < jupWaves.length; i++) {
+          const w = jupWaves[i];
+          const p = (w.phase + now * 0.00045 * (0.6 + m * 0.5)) % 1;
+          const sc = 0.75 + p * 2.1 * waveReach;
+          w.mesh.scale.setScalar(sc);
+          w.mat.opacity = (1 - p) * Math.min(0.45, 0.12 + m * 0.18);
+        }
+        const glowSc = 6.5 + m * 4.2;
+        jupGlowSprite.scale.set(glowSc, glowSc, 1);
+      }
+
+      // Kirkwood Resonance Ring Pulse
+      const resOpacity = m > 0.35 ? Math.min(0.32, (m - 0.3) * 0.18) * (0.75 + 0.25 * Math.sin(now * 0.003)) : 0;
+      resonanceRing31.material.opacity = resOpacity;
+      resonanceRing21.material.opacity = resOpacity;
+
+      // Accretion Progress (When Jupiter mass is very low, asteroids smoothly assemble!)
+      if (m < 0.28) {
+        state.accretion = Math.min(1, state.accretion + stepDt * 0.28);
+      } else {
+        state.accretion = Math.max(0, state.accretion - stepDt * (0.45 + m * 0.45));
+      }
+
+      protoWorldPos.set(Math.cos(protoAngle) * R_PROTO, 0, Math.sin(protoAngle) * R_PROTO);
+      protoGroup.position.copy(protoWorldPos);
+      if (state.accretion > 0.04) {
+        protoGroup.visible = true;
+        const ps = Math.pow(state.accretion, 0.75) * 1.18;
+        protoMesh.scale.setScalar(ps);
+        protoMesh.rotation.y += stepDt * 0.9;
+        protoHalo.scale.set(ps * 4.0, ps * 4.0, 1);
+      } else {
+        protoGroup.visible = false;
+      }
+
+      // Update All 380 Asteroids & Collect Top Perturbed Candidates for Tug Lines
+      const tugCandidates = [];
+      let colorDirty = false;
+      const perturbStrength = Math.pow(m, 0.95);
+
+      for (let i = 0; i < ASTEROID_COUNT; i++) {
+        const a = asteroids[i];
+        a.angle += stepDt * a.omega * 0.22;
+        a.rx += stepDt * a.rSpeedX;
+        a.ry += stepDt * a.rSpeedY;
+
+        // Effective orbital eccentricity & vertical tilt driven by Jupiter
+        const resBoost = a.isResonant ? 1.55 : 1.0;
+        const ecc = a.baseEcc + perturbStrength * 0.115 * resBoost;
+        const inc = a.inclination * (0.35 + perturbStrength * 1.35);
+
+        // Gently push resonant asteroids slightly out of Kirkwood gaps when Jupiter is active
+        let targetR = a.baseR;
+        if (m > 0.45 && a.isResonant) {
+          const near31 = Math.abs(a.baseR - 13.05) < 0.45;
+          const gapCenter = near31 ? 13.05 : 15.95;
+          const sign = a.baseR >= gapCenter ? 1 : -1;
+          targetR += sign * Math.min(0.42, (m - 0.4) * 0.28);
+        }
+
+        const rEllip = targetR * (1 - ecc * Math.cos(a.angle - a.eccPhase));
+        let wx = Math.cos(a.angle) * rEllip;
+        let wz = Math.sin(a.angle) * rEllip;
+        let wy = Math.sin(a.angle + a.incPhase) * rEllip * inc;
+
+        // Direct Jupiter Gravitational Tug Wobble
+        const dxJ = jupWorldPos.x - wx;
+        const dzJ = jupWorldPos.z - wz;
+        const distSq = dxJ * dxJ + dzJ * dzJ;
+        const distJ = Math.sqrt(distSq);
+
+        if (m > 0.05 && distJ < 15.5) {
+          const pull = (m * 2.4 * resBoost) / (distSq + 7.0);
+          wx += dxJ * pull;
+          wz += dzJ * pull;
+          if (state.showGravity) {
+            tugCandidates.push({ idx: i, dist: distJ, pull });
+          }
+        }
+
+        // Proto-Planet Accretion Pull (when Jupiter is gone)
+        let visualScale = a.size;
+        if (state.accretion > 0.01 && a.clumpWeight > 0.2) {
+          const blend = Math.min(1, state.accretion * a.clumpWeight);
+          const smoothBlend = blend * blend * (3 - 2 * blend);
+          // Blend toward proto-planet orbit & gather gently around it
+          const swirlAngle = protoAngle + a.clumpOffset * (1 - smoothBlend * 0.72) + Math.sin(state.simTime + i) * 0.06;
+          const swirlR = R_PROTO + (a.baseR - R_PROTO) * (1 - smoothBlend * 0.88);
+          const targetX = Math.cos(swirlAngle) * swirlR;
+          const targetZ = Math.sin(swirlAngle) * swirlR;
+          const targetY = wy * (1 - smoothBlend * 0.9);
+
+          wx = wx + (targetX - wx) * smoothBlend;
+          wy = wy + (targetY - wy) * smoothBlend;
+          wz = wz + (targetZ - wz) * smoothBlend;
+
+          // Innermost pebbles visually merge into the growing proto-planet
+          if (smoothBlend > 0.72 && Math.hypot(wx - protoWorldPos.x, wz - protoWorldPos.z) < 1.35) {
+            visualScale *= Math.max(0.12, 1 - (smoothBlend - 0.72) * 3.1);
+          }
+        }
+
+        a.worldX = wx;
+        a.worldY = wy;
+        a.worldZ = wz;
+
+        dummy.position.set(wx, wy, wz);
+        dummy.rotation.set(a.rx, a.ry, 0);
+        dummy.scale.setScalar(visualScale);
+        dummy.updateMatrix();
+        asteroidInstanced.setMatrixAt(i, dummy.matrix);
+
+        // Decay impact flash color
+        if (a.flash > 0.001) {
+          a.flash = Math.max(0, a.flash - dt * 2.1);
+          tempColor.copy(a.baseColor).lerp(flashHotColor, a.flash);
+          asteroidInstanced.setColorAt(i, tempColor);
+          colorDirty = true;
+        }
+      }
+      asteroidInstanced.instanceMatrix.needsUpdate = true;
+
+      // Trigger Periodic High-Speed Collision Sparks (proportional to Jupiter gravity!)
+      if (!state.paused && m >= 0.35 && state.showOrbits) {
+        const collisionsPerSec = Math.pow(m, 1.55) * 2.6 * state.simSpeed;
+        collisionTimer += dt * collisionsPerSec;
+        while (collisionTimer >= 1.0) {
+          collisionTimer -= 1.0;
+          // Prefer picking a strongly perturbed asteroid if available
+          let chosenIdx = Math.floor(Math.random() * ASTEROID_COUNT);
+          if (tugCandidates.length > 0 && Math.random() < 0.65) {
+            chosenIdx = tugCandidates[Math.floor(Math.random() * tugCandidates.length)].idx;
+          }
+          const ast = asteroids[chosenIdx];
+          ast.flash = 1.0;
+          tempColor.copy(flashHotColor);
+          asteroidInstanced.setColorAt(chosenIdx, tempColor);
+          colorDirty = true;
+          spawnCollisionBurst(ast.worldX, ast.worldY, ast.worldZ, 0.7 + m * 0.45);
+        }
+      }
+
+      if (colorDirty && asteroidInstanced.instanceColor) {
+        asteroidInstanced.instanceColor.needsUpdate = true;
+      }
+
+      // Build Dynamic Curved Gravity Tug Lines from Jupiter to Most Perturbed Asteroids
+      if (state.showGravity && m > 0.08 && tugCandidates.length > 0) {
+        tugCandidates.sort((a, b) => b.pull - a.pull);
+        const count = Math.min(MAX_TUG_ARCS, tugCandidates.length);
+        let ptr = 0;
+
+        for (let k = 0; k < count; k++) {
+          const ast = asteroids[tugCandidates[k].idx];
+          const x0 = jupWorldPos.x, y0 = jupWorldPos.y, z0 = jupWorldPos.z;
+          const x1 = ast.worldX, y1 = ast.worldY, z1 = ast.worldZ;
+          const midX = (x0 + x1) * 0.5;
+          const midZ = (z0 + z1) * 0.5;
+          const arcLift = 0.75 + (k % 3) * 0.45 + m * 0.3;
+
+          for (let s = 0; s < ARC_SEGS; s++) {
+            const t0 = s / ARC_SEGS;
+            const t1 = (s + 1) / ARC_SEGS;
+
+            const px0 = (1 - t0) * (1 - t0) * x0 + 2 * (1 - t0) * t0 * midX + t0 * t0 * x1;
+            const py0 = (1 - t0) * (1 - t0) * y0 + 2 * (1 - t0) * t0 * arcLift + t0 * t0 * y1;
+            const pz0 = (1 - t0) * (1 - t0) * z0 + 2 * (1 - t0) * t0 * midZ + t0 * t0 * z1;
+
+            const px1 = (1 - t1) * (1 - t1) * x0 + 2 * (1 - t1) * t1 * midX + t1 * t1 * x1;
+            const py1 = (1 - t1) * (1 - t1) * y0 + 2 * (1 - t1) * t1 * arcLift + t1 * t1 * y1;
+            const pz1 = (1 - t1) * (1 - t1) * z0 + 2 * (1 - t1) * t1 * midZ + t1 * t1 * z1;
+
+            tugPositions[ptr * 3] = px0;
+            tugPositions[ptr * 3 + 1] = py0;
+            tugPositions[ptr * 3 + 2] = pz0;
+            // Gradient: warm gold/violet at Jupiter -> cyan/orange at asteroid
+            const fade0 = Math.min(1, 0.35 + m * 0.35) * (1 - t0 * 0.25);
+            tugColors[ptr * 3] = (0.95 * (1 - t0) + 0.35 * t0) * fade0;
+            tugColors[ptr * 3 + 1] = (0.55 * (1 - t0) + 0.78 * t0) * fade0;
+            tugColors[ptr * 3 + 2] = (1.0 * (1 - t0) + 0.98 * t0) * fade0;
+            ptr++;
+
+            tugPositions[ptr * 3] = px1;
+            tugPositions[ptr * 3 + 1] = py1;
+            tugPositions[ptr * 3 + 2] = pz1;
+            const fade1 = Math.min(1, 0.35 + m * 0.35) * (1 - t1 * 0.25);
+            tugColors[ptr * 3] = (0.95 * (1 - t1) + 0.35 * t1) * fade1;
+            tugColors[ptr * 3 + 1] = (0.55 * (1 - t1) + 0.78 * t1) * fade1;
+            tugColors[ptr * 3 + 2] = (1.0 * (1 - t1) + 0.98 * t1) * fade1;
+            ptr++;
+          }
+        }
+        tugGeo.setDrawRange(0, ptr);
+        tugGeo.attributes.position.needsUpdate = true;
+        tugGeo.attributes.color.needsUpdate = true;
+      } else {
+        tugGeo.setDrawRange(0, 0);
+      }
+
+      // Update Collision Sparks
+      let sparksUpdated = false;
+      sparkPoints.visible = state.showOrbits;
+      for (let i = 0; i < MAX_SPARKS; i++) {
+        const s = sparks[i];
+        if (!s.active) continue;
+        sparksUpdated = true;
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          s.active = false;
+          sparkPos[i * 3 + 1] = -999;
+          sparkCol[i * 3] = 0;
+          sparkCol[i * 3 + 1] = 0;
+          sparkCol[i * 3 + 2] = 0;
+        } else {
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.z += s.vz * dt;
+          const k = 1 - s.life / s.maxLife;
+          sparkPos[i * 3] = s.x;
+          sparkPos[i * 3 + 1] = s.y;
+          sparkPos[i * 3 + 2] = s.z;
+          sparkCol[i * 3] = 1.0 * k;
+          sparkCol[i * 3 + 1] = (0.55 + 0.45 * k) * k;
+          sparkCol[i * 3 + 2] = 0.2 * k * k;
+        }
+      }
+      if (sparksUpdated) {
+        sparkGeo.attributes.position.needsUpdate = true;
+        sparkGeo.attributes.color.needsUpdate = true;
+      }
+
+      // Render Scene
+      renderer.render(scene, camera);
+
+      // Update Floating 3D Labels
+      beltLabelPos.set(Math.cos(jupAngle + 2.35) * R_PROTO, 0.3, Math.sin(jupAngle + 2.35) * R_PROTO);
+      positionLabel(dom.lblSun, sunWorldPos, 3.1, true);
+      positionLabel(dom.lblMars, marsWorldPos, 1.35, true);
+      positionLabel(dom.lblBelt, beltLabelPos, 1.0, state.accretion < 0.6);
+      positionLabel(dom.lblJupiter, jupWorldPos, isNoJup ? 1.8 : 2.65 * jupScale, true);
+      positionLabel(dom.lblProto, protoWorldPos, 1.95, state.accretion > 0.22);
+    }
+
+    // Initialize default Chinese HUD and start render loop
+    updateHUDTelemetry();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

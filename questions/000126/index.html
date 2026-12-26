@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>为什么彗星的轨道常常是又扁又长的？ | 3D 十万个为什么</title>
+  <meta name="description" content="通过可交互的3D太阳系引力扰动实验，直观探索为什么来自柯伊伯带和奥尔特云的彗星会被路过恒星或银河潮汐力推一把，从而沿着又扁又长的椭圆轨道冲向太阳并拖出耀眼彗尾。" />
+  <script type="importmap">{"imports":{"three":"/assets/why3d/three.module.min.js"}}</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "为什么彗星的轨道常常是又扁又长的？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "大多数彗星诞生在远离太阳的柯伊伯带和奥尔特云，那里太阳引力很微弱。当路过的恒星、银河系潮汐力或巨行星的引力轻轻扰动它们时，彗星的横向公转速度和角动量减小，便开始向太阳坠落。在太阳引力加速下，彗星在近日点高速急转弯，随后又被甩回极其遥远的出发点附近，因而形成了近点极近、远点极远的又扁又长椭圆轨道。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-deep: #050816;
+      --bg-mid: #0b132b;
+      --panel: rgba(13, 21, 44, 0.78);
+      --panel-strong: rgba(11, 18, 38, 0.88);
+      --border: rgba(125, 211, 252, 0.22);
+      --border-warm: rgba(251, 191, 36, 0.30);
+      --text: #eef6ff;
+      --text-dim: #9db2d1;
+      --cyan: #38bdf8;
+      --cyan-bright: #7dd3fc;
+      --gold: #fbbf24;
+      --amber: #fb923c;
+      --violet: #a78bfa;
+      --emerald: #34d399;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-glow: 0 18px 50px rgba(2, 6, 23, 0.65);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(ellipse 90% 55% at 20% 0%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(ellipse 80% 50% at 85% 10%, rgba(167, 139, 250, 0.12), transparent 55%),
+        linear-gradient(180deg, #040713 0%, #091126 52%, #050816 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--cyan-bright);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(5, 9, 22, 0.80);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: 0.02em;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(167, 139, 250, 0.22));
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      white-space: nowrap;
+    }
+
+    .brand-logo .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 74, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .pill.accent {
+      color: var(--cyan-bright);
+      border-color: rgba(56, 189, 248, 0.34);
+      background: rgba(14, 116, 144, 0.22);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(15, 23, 48, 0.9);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: #fff;
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.42);
+    }
+
+    /* Main Container */
+    .page-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+    }
+
+    .hero-header {
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 3.2vw, 2.35rem);
+      font-weight: 850;
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+      background: linear-gradient(110deg, #ffffff 15%, #bae6fd 60%, #fde68a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: clamp(0.92rem, 1.5vw, 1.04rem);
+      max-width: 78ch;
+    }
+
+    /* 3D Exhibit Stage */
+    .exhibit-shell {
+      border-radius: var(--radius-lg);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-glow);
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      min-height: 450px;
+      max-height: 680px;
+      background: radial-gradient(circle at 42% 48%, #0c1736 0%, #050816 74%);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #scene-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating Live HUD */
+    .hud-panel {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      width: min(292px, calc(100% - 28px));
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(6, 11, 27, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .hud-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--cyan-bright);
+    }
+
+    .hud-phase {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #e0f2fe;
+      white-space: nowrap;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .hud-phase.hot {
+      background: rgba(251, 146, 60, 0.24);
+      border-color: rgba(251, 191, 36, 0.58);
+      color: #fef3c7;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+    }
+
+    .hud-metric {
+      background: rgba(15, 25, 52, 0.58);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 9px;
+      padding: 6px 8px;
+    }
+
+    .hud-label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      display: block;
+      line-height: 1.25;
+    }
+
+    .hud-value {
+      font-size: 0.96rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .hud-value.cyan { color: var(--cyan-bright); }
+    .hud-value.gold { color: var(--gold); }
+    .hud-value.amber { color: var(--amber); }
+
+    .hud-speed-bar {
+      margin-top: 9px;
+    }
+
+    .hud-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.71rem;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .hud-bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+
+    .hud-bar-fill {
+      height: 100%;
+      width: 25%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24, #f97316);
+      transition: width 0.08s linear;
+    }
+
+    /* Legend + Interaction Hint */
+    .stage-legend {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 11, 27, 0.70);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.20);
+      font-size: 0.74rem;
+      color: #dbeafe;
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .drag-hint {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(6, 11, 27, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .drag-hint .icon {
+      color: var(--cyan-bright);
+      font-size: 0.9rem;
+    }
+
+    /* Controls Deck */
+    .controls-deck {
+      padding: 16px 20px 18px;
+      background: var(--panel-strong);
+      border-top: 1px solid rgba(125, 211, 252, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .presets-group, .actions-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .group-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-right: 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      background: rgba(20, 32, 66, 0.75);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: rgba(34, 54, 102, 0.9);
+      border-color: rgba(125, 211, 252, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn.active-preset {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.36), rgba(99, 102, 241, 0.36));
+      border-color: var(--cyan-bright);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.26);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: rgba(186, 230, 253, 0.45);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 14px 18px;
+      align-items: center;
+    }
+
+    .slider-card {
+      background: rgba(15, 24, 50, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 10px 13px;
+    }
+
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .slider-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan-bright);
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .toggles-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 196px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(15, 24, 50, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #dbeafe;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* 4 Content Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .info-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 34px rgba(2, 6, 23, 0.45);
+      overflow: hidden;
+    }
+
+    .info-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--card-accent, #38bdf8), transparent 85%);
+    }
+
+    .card-quick {
+      grid-column: 1 / -1;
+      --card-accent: #fbbf24;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(14, 23, 48, 0.85) 42%, rgba(56, 189, 248, 0.10));
+      border-color: var(--border-warm);
+    }
+
+    .card-story {
+      --card-accent: #38bdf8;
+    }
+
+    .card-science {
+      --card-accent: #a78bfa;
+    }
+
+    .card-try {
+      grid-column: 1 / -1;
+      --card-accent: #34d399;
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--card-accent, #38bdf8);
+      margin-bottom: 10px;
+    }
+
+    .info-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .quick-text {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: #fefce8;
+      line-height: 1.72;
+    }
+
+    .card-body p {
+      margin: 0 0 10px;
+      color: #dbe7f8;
+      font-size: 0.96rem;
+      line-height: 1.78;
+    }
+
+    .card-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .experiments-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .exp-step {
+      background: rgba(11, 20, 44, 0.72);
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+
+    .exp-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(52, 211, 153, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .exp-step h3 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #ecfdf5;
+    }
+
+    .exp-step p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 20px 36px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .sliders-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .toggles-col {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .toggle-item {
+        flex: 1 1 200px;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .experiments-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .meta-pills {
+        display: none;
+      }
+      .page-wrap {
+        padding: 14px 12px 32px;
+      }
+      .stage-wrap {
+        height: 48vh;
+        min-height: 340px;
+      }
+      .hud-panel {
+        top: 10px;
+        left: 10px;
+        width: min(232px, calc(100% - 20px));
+        padding: 9px 10px;
+      }
+      .hud-value {
+        font-size: 0.86rem;
+      }
+      .stage-legend {
+        display: none;
+      }
+      .drag-hint {
+        bottom: 10px;
+        right: 10px;
+        font-size: 0.7rem;
+        padding: 5px 10px;
+      }
+      .controls-deck {
+        padding: 12px 14px 14px;
+      }
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+      .info-card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="/" class="brand-logo">
+          <span class="dot"></span>
+          <span data-i18n="brand">3D 十万个为什么</span>
+        </a>
+        <div class="meta-pills">
+          <span class="pill accent" data-i18n="discipline">天文学 · 引力扰动</span>
+          <span class="pill" data-i18n="ageBand">适读 10-12 岁</span>
+          <span class="pill">#000126</span>
+        </div>
+      </div>
+
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="zh">中文</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="fr">FR</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero-header">
+      <h1 class="hero-title" data-i18n="question">为什么彗星的轨道常常是又扁又长的？</h1>
+      <p class="hero-sub" data-i18n="subtitle">探索太阳系边缘的冰封家园，亲手调节路过恒星的引力扰动，观察一颗慢悠悠的冰块如何被“推”进一条又扁又长的高速椭圆轨道！</p>
+    </section>
+
+    <section class="exhibit-shell" aria-label="3D Comet Orbit Perturbation Exhibit">
+      <div class="stage-wrap" id="stage-wrap">
+        <canvas id="scene-canvas"></canvas>
+
+        <!-- Live Telemetry HUD -->
+        <div class="hud-panel" aria-live="polite">
+          <div class="hud-header">
+            <span class="hud-title" data-i18n="hudTitle">实时轨道监测</span>
+            <span class="hud-phase" id="hud-phase">🌠 受扰坠落</span>
+          </div>
+          <div class="hud-grid">
+            <div class="hud-metric">
+              <span class="hud-label" data-i18n="hudEcc">轨道偏心率 e</span>
+              <span class="hud-value cyan" id="val-ecc">0.80</span>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-label" data-i18n="hudDist">距太阳距离</span>
+              <span class="hud-value" id="val-dist">12.4 AU</span>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-label" data-i18n="hudSpeed">实时飞行速度</span>
+              <span class="hud-value gold" id="val-speed">9.8 km/s</span>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-label" data-i18n="hudGrav">太阳引力倍率</span>
+              <span class="hud-value amber" id="val-grav">5.9×</span>
+            </div>
+          </div>
+          <div class="hud-speed-bar">
+            <div class="hud-bar-head">
+              <span data-i18n="hudTail">太阳加热与彗尾活跃度</span>
+              <span id="val-heat">22%</span>
+            </div>
+            <div class="hud-bar-track">
+              <div class="hud-bar-fill" id="bar-heat"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Legend -->
+        <div class="stage-legend">
+          <div class="legend-item">
+            <span class="swatch" style="background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></span>
+            <span data-i18n="legVel">青色箭头：飞行速度</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#fb923c; box-shadow:0 0 8px #fb923c;"></span>
+            <span data-i18n="legGrav">橙色箭头：太阳引力</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#c4b5fd; box-shadow:0 0 8px #c4b5fd;"></span>
+            <span data-i18n="legStar">紫色恒星：路过引力源</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#fde68a; box-shadow:0 0 8px #fde68a;"></span>
+            <span data-i18n="legTails">双彗尾：背离太阳吹散</span>
+          </div>
+        </div>
+
+        <div class="drag-hint">
+          <span class="icon">⟳</span>
+          <span data-i18n="dragHint">拖动旋转 3D 视角 · 滚轮/双指缩放</span>
+        </div>
+      </div>
+
+      <!-- Interactive Control Deck -->
+      <div class="controls-deck">
+        <div class="controls-top-row">
+          <div class="presets-group">
+            <span class="group-label" data-i18n="presetLabel">情景预设：</span>
+            <button type="button" class="btn" id="preset-calm" data-preset="calm" data-i18n="presetCalm">❄️ 宁静冰带</button>
+            <button type="button" class="btn active-preset" id="preset-halley" data-preset="halley" data-i18n="presetHalley">☄️ 哈雷型长椭圆</button>
+            <button type="button" class="btn" id="preset-sungrazer" data-preset="sungrazer" data-i18n="presetSungrazer">🔥 掠日大彗星</button>
+          </div>
+          <div class="actions-group">
+            <button type="button" class="btn primary" id="btn-play">⏸ <span data-i18n="btnPause">暂停</span></button>
+            <button type="button" class="btn" id="btn-reset">↺ <span data-i18n="btnReset">重置</span></button>
+          </div>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-card">
+            <div class="slider-head">
+              <span data-i18n="lblPerturb">引力扰动强度（轨道拉扁程度）</span>
+              <span class="slider-val" id="txt-ecc">e = 0.80</span>
+            </div>
+            <input type="range" id="slider-ecc" min="0.06" max="0.91" step="0.01" value="0.80" />
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-head">
+              <span data-i18n="lblTilt">三维轨道倾角</span>
+              <span class="slider-val" id="txt-tilt">18°</span>
+            </div>
+            <input type="range" id="slider-tilt" min="0" max="55" step="1" value="18" />
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-head">
+              <span data-i18n="lblSpeed">时间流速</span>
+              <span class="slider-val" id="txt-speed">1.0×</span>
+            </div>
+            <input type="range" id="slider-speed" min="0.2" max="2.8" step="0.1" value="1.0" />
+          </div>
+
+          <div class="toggles-col">
+            <label class="toggle-item">
+              <span data-i18n="togVectors">显示速度与引力矢量</span>
+              <input type="checkbox" id="toggle-vectors" checked />
+            </label>
+            <label class="toggle-item">
+              <span data-i18n="togRef">显示原圆轨道与行星参照</span>
+              <input type="checkbox" id="toggle-ref" checked />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Layered Educational Cards (Pre-rendered in Chinese for SEO) -->
+    <section class="cards-grid">
+      <!-- Card 1: Quick Answer -->
+      <article class="info-card card-quick">
+        <div class="card-badge" data-i18n="c1Badge">⚡ 一句话秒懂</div>
+        <h2 data-i18n="c1Title">核心答案</h2>
+        <p class="quick-text" id="c1-body">彗星原本住在太阳系极遥远的冰冷边缘，遭到路过恒星或银河潮汐力轻轻“推一把”后，失去横向平衡向太阳急速坠落，绕太阳高速甩个急弯后又被抛回遥远的老家，于是轨道被拉成了又扁又长的椭圆。</p>
+      </article>
+
+      <!-- Card 2: Kid-Friendly Story & Analogy -->
+      <article class="info-card card-story">
+        <div class="card-badge" data-i18n="c2Badge">🎈 小朋友也能懂的故事与比喻</div>
+        <h2 data-i18n="c2Title">大碗边上的“冰弹珠”奇遇</h2>
+        <div class="card-body" id="c2-body">
+          <p>想象太阳系是一个超级巨大的光滑大漏斗，发光的太阳就在漏斗最深的正中央。八大行星像听话的小弹珠，一直在漏斗中部的圆形跑道上稳稳转圈；而彗星呢，是一颗裹满冰霜的“脏雪球”，原本住在漏斗最远、最冷的边缘——那里离太阳太远，它慢悠悠地转一圈甚至要几百年，轨道本来挺圆的。</p>
+          <p>有一天，一颗路过的恒星在宇宙外围打了个“引力喷嚏”，或者银河系轻轻晃动了一下。对边缘那颗慢吞吞的小雪球来说，哪怕只被轻轻推了一把、横着跑的速度稍微变慢了一点点，它立刻就站不稳脚，开始顺着大漏斗的斜坡一路向太阳滑落！</p>
+          <p>越靠近太阳，坡度越陡，小雪球冲得像过山车一样飞快，身上的冰瞬间汽化，拖出长长的发光大尾巴；冲到最低点时，它借着惊人的速度绕太阳甩了一个漂亮的急弯，再顺着惯性一路冲回当初出发的遥远漏斗边。起点极远、拐弯极近，轨迹自然就像一根被拉长的超级橡皮筋！</p>
+        </div>
+      </article>
+
+      <!-- Card 3: Deeper Science Mechanism -->
+      <article class="info-card card-science">
+        <div class="card-badge" data-i18n="c3Badge">🔬 科学原理深挖</div>
+        <h2 data-i18n="c3Title">引力扰动、角动量与开普勒定律</h2>
+        <div class="card-body" id="c3-body">
+          <p>太阳系的绝大多数彗星并非诞生在内太阳系，而是储存在海王星轨道之外的<strong>柯伊伯带</strong>（距太阳约 30–50 天文单位）以及更遥远的球状<strong>奥尔特云</strong>中。根据万有引力定律，引力与距离平方成反比（F ∝ 1/r²），在这些遥远边疆，太阳的束缚非常微弱，彗星公转速度极慢。</p>
+          <p>当附近经过的恒星、巨分子云、<strong>银河系潮汐力</strong>或巨行星对彗星施加<strong>引力扰动</strong>时，只要略微削减彗星的横向速度，它的轨道<strong>角动量</strong>就会明显下降，无法再维持原来的近圆轨道。由于出发点高度不变，这个受扰动的位置成为新轨道的<strong>远日点</strong>，而彗星则向太阳系内部坠落，形成距离太阳很近的<strong>近日点</strong>。</p>
+          <p>在向内坠落的过程中，引力势能不断转化为动能，遵循<strong>开普勒第二定律</strong>（相同时间内扫过相同面积）：彗星在远日点慢如蜗牛，冲到近日点时速度可暴增十几倍甚至数十倍，随后借高速重新攀升回深空。此外，由于奥尔特云呈三维球壳分布，受扰彗星不仅<strong>偏心率 e 接近 1</strong>（又扁又长），还常带着很大的倾角从行星轨道面的上下方斜冲进来；靠近太阳时，冰体升华形成彗发，太阳风和光压再把气体与尘埃吹成始终背离太阳的离子尾与尘埃尾。</p>
+        </div>
+      </article>
+
+      <!-- Card 4: Try It Yourself -->
+      <article class="info-card card-try">
+        <div class="card-badge" data-i18n="c4Badge">🧪 动手玩一玩</div>
+        <h2 data-i18n="c4Title">三个 3D 实验室小挑战</h2>
+        <div class="experiments-list" id="c4-body">
+          <div class="exp-step">
+            <div class="exp-num">1</div>
+            <h3>对比“推一把”前后</h3>
+            <p>先点击<strong>「❄️ 宁静冰带」</strong>，看彗星如何沿着外围虚线圆轨慢慢飘行；再点击<strong>「🔥 掠日大彗星」</strong>，观察紫色路过恒星靠近并拉出金色引力弧线，圆轨道瞬间被拉成尖长的椭圆，盯着左上角监测面板，看近日点的太阳引力倍率如何暴涨几百倍！</p>
+          </div>
+          <div class="exp-step">
+            <div class="exp-num">2</div>
+            <h3>破解彗尾的神奇方向</h3>
+            <p>保持<strong>「显示速度与引力矢量」</strong>开启，把<strong>「时间流速」</strong>调慢到 0.4×，仔细看彗星冲过太阳急转弯的瞬间：青色速度箭头会猛然拉长，而蓝色离子尾永远背向太阳——所以彗星飞离太阳时，竟然是“尾巴冲在前面”倒着飞的！</p>
+          </div>
+          <div class="exp-step">
+            <div class="exp-num">3</div>
+            <h3>解锁三维宇宙大斜坡</h3>
+            <p>把<strong>「三维轨道倾角」</strong>滑块拉到 45° 以上，再用手指或鼠标把 3D 视角压低到侧面平视。你会发现地球、木星、土星都老老实实待在同一个大平盘里，唯有受奥尔特云引力扰动的彗星会从头顶斜着俯冲进来！</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>© One AI Team · <span data-i18n="footerTag">《3D 十万个为什么》交互式科学馆</span></div>
+    <div class="footer-links">
+      <a href="/" data-i18n="footerHome">返回首页</a>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    /* =========================================================================
+       1. TRILINGUAL I18N DICTIONARY (ZH / EN / FR)
+       ========================================================================= */
+    const I18N = {
+      zh: {
+        htmlLang: 'zh-CN',
+        pageTitle: '为什么彗星的轨道常常是又扁又长的？ | 3D 十万个为什么',
+        brand: '3D 十万个为什么',
+        discipline: '天文学 · 引力扰动',
+        ageBand: '适读 10-12 岁',
+        question: '为什么彗星的轨道常常是又扁又长的？',
+        subtitle: '探索太阳系边缘的冰封家园，亲手调节路过恒星的引力扰动，观察一颗慢悠悠的冰块如何被“推”进一条又扁又长的高速椭圆轨道！',
+        hudTitle: '实时轨道监测',
+        hudEcc: '轨道偏心率 e',
+        hudDist: '距太阳距离',
+        hudSpeed: '实时飞行速度',
+        hudGrav: '太阳引力倍率',
+        hudTail: '太阳加热与彗尾活跃度',
+        legVel: '青色箭头：飞行速度',
+        legGrav: '橙色箭头：太阳引力',
+        legStar: '紫色恒星：路过引力源',
+        legTails: '双彗尾：背离太阳吹散',
+        dragHint: '拖动旋转 3D 视角 · 滚轮/双指缩放',
+        presetLabel: '情景预设：',
+        presetCalm: '❄️ 宁静冰带',
+        presetHalley: '☄️ 哈雷型长椭圆',
+        presetSungrazer: '🔥 掠日大彗星',
+        btnPause: '暂停',
+        btnPlay: '播放',
+        btnReset: '重置',
+        lblPerturb: '引力扰动强度（轨道拉扁程度）',
+        lblTilt: '三维轨道倾角',
+        lblSpeed: '时间流速',
+        togVectors: '显示速度与引力矢量',
+        togRef: '显示原圆轨道与行星参照',
+        phaseFrozen: '❄️ 远日点慢行',
+        phasePlunge: '🌠 受扰向内坠落',
+        phaseSlingshot: '🔥 近日点高速甩尾',
+        phaseReturn: '🚀 甩回遥远深空',
+        c1Badge: '⚡ 一句话秒懂',
+        c1Title: '核心答案',
+        c1Body: '彗星原本住在太阳系极遥远的冰冷边缘，遭到路过恒星或银河潮汐力轻轻“推一把”后，失去横向平衡向太阳急速坠落，绕太阳高速甩个急弯后又被抛回遥远的老家，于是轨道被拉成了又扁又长的椭圆。',
+        c2Badge: '🎈 小朋友也能懂的故事与比喻',
+        c2Title: '大碗边上的“冰弹珠”奇遇',
+        c2Body: `
+          <p>想象太阳系是一个超级巨大的光滑大漏斗，发光的太阳就在漏斗最深的正中央。八大行星像听话的小弹珠，一直在漏斗中部的圆形跑道上稳稳转圈；而彗星呢，是一颗裹满冰霜的“脏雪球”，原本住在漏斗最远、最冷的边缘——那里离太阳太远，它慢悠悠地转一圈甚至要几百年，轨道本来挺圆的。</p>
+          <p>有一天，一颗路过的恒星在宇宙外围打了个“引力喷嚏”，或者银河系轻轻晃动了一下。对边缘那颗慢吞吞的小雪球来说，哪怕只被轻轻推了一把、横着跑的速度稍微变慢了一点点，它立刻就站不稳脚，开始顺着大漏斗的斜坡一路向太阳滑落！</p>
+          <p>越靠近太阳，坡度越陡，小雪球冲得像过山车一样飞快，身上的冰瞬间汽化，拖出长长的发光大尾巴；冲到最低点时，它借着惊人的速度绕太阳甩了一个漂亮的急弯，再顺着惯性一路冲回当初出发的遥远漏斗边。起点极远、拐弯极近，轨迹自然就像一根被拉长的超级橡皮筋！</p>
+        `,
+        c3Badge: '🔬 科学原理深挖',
+        c3Title: '引力扰动、角动量与开普勒定律',
+        c3Body: `
+          <p>太阳系的绝大多数彗星并非诞生在内太阳系，而是储存在海王星轨道之外的<strong>柯伊伯带</strong>（距太阳约 30–50 天文单位）以及更遥远的球状<strong>奥尔特云</strong>中。根据万有引力定律，引力与距离平方成反比（F ∝ 1/r²），在这些遥远边疆，太阳的束缚非常微弱，彗星公转速度极慢。</p>
+          <p>当附近经过的恒星、巨分子云、<strong>银河系潮汐力</strong>或巨行星对彗星施加<strong>引力扰动</strong>时，只要略微削减彗星的横向速度，它的轨道<strong>角动量</strong>就会明显下降，无法再维持原来的近圆轨道。由于出发点高度不变，这个受扰动的位置成为新轨道的<strong>远日点</strong>，而彗星则向太阳系内部坠落，形成距离太阳很近的<strong>近日点</strong>。</p>
+          <p>在向内坠落的过程中，引力势能不断转化为动能，遵循<strong>开普勒第二定律</strong>（相同时间内扫过相同面积）：彗星在远日点慢如蜗牛，冲到近日点时速度可暴增十几倍甚至数十倍，随后借高速重新攀升回深空。此外，由于奥尔特云呈三维球壳分布，受扰彗星不仅<strong>偏心率 e 接近 1</strong>（又扁又长），还常带着很大的倾角从行星轨道面的上下方斜冲进来；靠近太阳时，冰体升华形成彗发，太阳风和光压再把气体与尘埃吹成始终背离太阳的离子尾与尘埃尾。</p>
+        `,
+        c4Badge: '🧪 动手玩一玩',
+        c4Title: '三个 3D 实验室小挑战',
+        c4Body: `
+          <div class="exp-step">
+            <div class="exp-num">1</div>
+            <h3>对比“推一把”前后</h3>
+            <p>先点击<strong>「❄️ 宁静冰带」</strong>，看彗星如何沿着外围虚线圆轨慢慢飘行；再点击<strong>「🔥 掠日大彗星」</strong>，观察紫色路过恒星靠近并拉出金色引力弧线，圆轨道瞬间被拉成尖长的椭圆，盯着左上角监测面板，看近日点的太阳引力倍率如何暴涨几百倍！</p>
+          </div>
+          <div class="exp-step">
+            <div class="exp-num">2</div>
+            <h3>破解彗尾的神奇方向</h3>
+            <p>保持<strong>「显示速度与引力矢量」</strong>开启，把<strong>「时间流速」</strong>调慢到 0.4×，仔细看彗星冲过太阳急转弯的瞬间：青色速度箭头会猛然拉长，而蓝色离子尾永远背向太阳——所以彗星飞离太阳时，竟然是“尾巴冲在前面”倒着飞的！</p>
+          </div>
+          <div class="exp-step">
+            <div class="exp-num">3</div>
+            <h3>解锁三维宇宙大斜坡</h3>
+            <p>把<strong>「三维轨道倾角」</strong>滑块拉到 45° 以上，再用手指或鼠标把 3D 视角压低到侧面平视。你会发现地球、木星、土星都老老实实待在同一个大平盘里，唯有受奥尔特云引力扰动的彗星会从头顶斜着俯冲进来！</p>
+          </div>
+        `,
+        footerTag: '《3D 十万个为什么》交互式科学馆',
+        footerHome: '返回首页'
+      },
+      en: {
+        htmlLang: 'en',
+        pageTitle: 'Why Do Comets Follow Very Long, Stretched-Out Orbits? | 3D 100k Why',
+        brand: '3D 100k Why',
+        discipline: 'Astronomy · Gravity Perturbation',
+        ageBand: 'Ages 10–12',
+        question: 'Why do comets often follow very long, stretched-out orbits?',
+        subtitle: 'Explore the frozen edge of the Solar System, adjust the gravitational tug of a passing star, and watch a lazy outer-belt ice ball plunge into a stretched-out slingshot orbit!',
+        hudTitle: 'Live Orbit Telemetry',
+        hudEcc: 'Eccentricity (e)',
+        hudDist: 'Sun Distance',
+        hudSpeed: 'Orbital Speed',
+        hudGrav: 'Solar Gravity Pull',
+        hudTail: 'Solar Heating & Tail Activity',
+        legVel: 'Cyan Arrow: Velocity',
+        legGrav: 'Orange Arrow: Solar Gravity',
+        legStar: 'Violet Star: Passing Perturber',
+        legTails: 'Twin Tails: Blown Away from Sun',
+        dragHint: 'Drag to orbit 3D · Scroll / Pinch to zoom',
+        presetLabel: 'Presets:',
+        presetCalm: '❄️ Calm Icy Belt',
+        presetHalley: '☄️ Halley-Style Ellipse',
+        presetSungrazer: '🔥 Extreme Sungrazer',
+        btnPause: 'Pause',
+        btnPlay: 'Play',
+        btnReset: 'Reset',
+        lblPerturb: 'Gravity Perturbation (Orbit Stretch)',
+        lblTilt: '3D Orbital Tilt',
+        lblSpeed: 'Time Speed',
+        togVectors: 'Force & Velocity Vectors',
+        togRef: 'Original Circle & Planets',
+        phaseFrozen: '❄️ Frozen Aphelion Cruise',
+        phasePlunge: '🌠 Perturbed Inward Plunge',
+        phaseSlingshot: '🔥 Perihelion Slingshot!',
+        phaseReturn: '🚀 Flung Back to Deep Space',
+        c1Badge: '⚡ Quick Answer',
+        c1Title: 'In a Nutshell',
+        c1Body: 'Comets start out in the freezing outer fringes of the Solar System where the Sun’s pull is tiny. A gentle gravitational nudge from a passing star or galactic tides slows their sideways drift, sending them plunging toward the Sun for a high-speed hairpin slingshot before flinging them all the way back to deep space.',
+        c2Badge: '🎈 Kid-Friendly Story & Analogy',
+        c2Title: 'The Icy Marble on a Giant Cosmic Funnel',
+        c2Body: `
+          <p>Imagine the Solar System as a gigantic, ultra-smooth funnel with the glowing Sun sitting right at the bottom center. The eight planets are like well-behaved marbles rolling steadily around neat circular tracks near the middle. A comet, however, is a frosty “dirty snowball” living way up on the freezing outer rim of the funnel—so far from the Sun that it creeps along lazily on an almost circular path.</p>
+          <p>One day, a passing star gives a cosmic “gravity sneeze,” or the Milky Way’s gentle tug jostles the outer rim. Because our icy snowball is moving so slowly out there, even the tiniest sideways tap slows it down enough to break its balance—and down the funnel slope it goes, plunging straight toward the Sun!</p>
+          <p>The closer it drops, the steeper the gravity slope gets. Our snowball rockets like a roller coaster, its frozen ice vaporizes into glowing twin tails, and at the very bottom it whips around the Sun in a thrilling hairpin turn. That huge burst of speed launches it right back up toward the distant rim where it started—stretching its loop into a super-long oval!</p>
+        `,
+        c3Badge: '🔬 Deeper Science Mechanism',
+        c3Title: 'Gravitational Perturbation, Angular Momentum & Kepler’s Laws',
+        c3Body: `
+          <p>Most comets do not form near Earth; they reside in the icy <strong>Kuiper Belt</strong> (30–50 AU from the Sun) and the vast, spherical <strong>Oort Cloud</strong> far beyond. Because gravity weakens rapidly with distance (F ∝ 1/r²), the Sun’s grip out there is extraordinarily faint and comets drift at very low orbital speeds.</p>
+          <p>When a <strong>passing star</strong>, giant molecular cloud, <strong>galactic tidal force</strong>, or giant planet applies a <strong>gravitational perturbation</strong>, even a tiny reduction in a comet’s sideways speed sharply cuts its orbital <strong>angular momentum</strong>. Unable to hold its wide circle, the comet keeps its distant starting point as its <strong>aphelion</strong> while falling inward toward a very close <strong>perihelion</strong> near the Sun.</p>
+          <p>As the comet falls inward, gravitational potential energy converts into kinetic energy. Following <strong>Kepler’s Second Law</strong> (equal areas swept in equal times), the comet crawls at aphelion yet accelerates to tens of kilometers per second at perihelion before coasting back out—producing a high-eccentricity ellipse (e approaching 1). Because the Oort Cloud surrounds the Solar System in 3D, perturbed comets can also dive in at steep orbital tilts. Near the Sun, solar heat sublimates ices into a glowing coma while solar wind and radiation pressure push out a straight blue ion tail and a curved golden dust tail—always pointing away from the Sun.</p>
+        `,
+        c4Badge: '🧪 Try It Yourself',
+        c4Title: 'Three 3D Lab Challenges',
+        c4Body: `
+          <div class="exp-step">
+            <div class="exp-num">1</div>
+            <h3>Before vs. After the Nudge</h3>
+            <p>Click <strong>“❄️ Calm Icy Belt”</strong> to watch the comet drift along the dashed outer circle, then switch to <strong>“🔥 Extreme Sungrazer.”</strong> Watch the violet passing star glide closer with golden gravity arcs, stretching the orbit into a razor-long ellipse while the HUD’s Solar Gravity Pull surges hundreds of times!</p>
+          </div>
+          <div class="exp-step">
+            <div class="exp-num">2</div>
+            <h3>Spot the Backward-Flying Tail</h3>
+            <p>Keep <strong>“Force &amp; Velocity Vectors”</strong> on and lower <strong>“Time Speed”</strong> to 0.4×. Watch the perihelion turn closely: the cyan velocity arrow stretches huge, and the blue ion tail always points directly away from the Sun—meaning the comet actually flies tail-first on its way back out!</p>
+          </div>
+          <div class="exp-step">
+            <div class="exp-num">3</div>
+            <h3>Dive In From 3D Space</h3>
+            <p>Slide <strong>“3D Orbital Tilt”</strong> above 45° and drag the 3D view down to a side-on angle. Notice how Earth, Jupiter, and Saturn all orbit on one flat pancake plane, whereas Oort-Cloud comets can plunge dramatically from high above and below!</p>
+          </div>
+        `,
+        footerTag: '3D 100k Why Interactive Science Museum',
+        footerHome: 'Back to Home'
+      },
+      fr: {
+        htmlLang: 'fr',
+        pageTitle: 'Pourquoi les comètes ont-elles souvent des orbites très longues et étirées ? | 3D 100k Pourquoi',
+        brand: '3D 100k Pourquoi',
+        discipline: 'Astronomie · Perturbation gravitationnelle',
+        ageBand: '10–12 ans',
+        question: 'Pourquoi les comètes ont-elles souvent des orbites très longues et étirées ?',
+        subtitle: 'Explore les confins glacés du Système solaire, règle la poussée gravitationnelle d’une étoile de passage et observe une boule de glace plonger sur une orbite elliptique géante !',
+        hudTitle: 'Télémétrie orbitale en direct',
+        hudEcc: 'Excentricité (e)',
+        hudDist: 'Distance au Soleil',
+        hudSpeed: 'Vitesse orbitale',
+        hudGrav: 'Gravité solaire',
+        hudTail: 'Chauffage solaire & queues',
+        legVel: 'Flèche cyan : Vitesse',
+        legGrav: 'Flèche orange : Gravité solaire',
+        legStar: 'Étoile violette : Perturbateur',
+        legTails: 'Doubles queues : Opposées au Soleil',
+        dragHint: 'Glisser pour tourner · Molette / Pincer pour zoomer',
+        presetLabel: 'Scénarios :',
+        presetCalm: '❄️ Ceinture calme',
+        presetHalley: '☄️ Type Halley',
+        presetSungrazer: '🔥 Comète rasante',
+        btnPause: 'Pause',
+        btnPlay: 'Lire',
+        btnReset: 'Réinitialiser',
+        lblPerturb: 'Perturbation gravitationnelle (Étirement)',
+        lblTilt: 'Inclinaison orbitale 3D',
+        lblSpeed: 'Vitesse du temps',
+        togVectors: 'Vecteurs vitesse et gravité',
+        togRef: 'Cercle initial et planètes',
+        phaseFrozen: '❄️ Croisière glacée à l’aphélie',
+        phasePlunge: '🌠 Chute vers le Soleil',
+        phaseSlingshot: '🔥 Fronde au périhélie !',
+        phaseReturn: '🚀 Retour vers l’espace lointain',
+        c1Badge: '⚡ En un clin d’œil',
+        c1Title: 'Réponse express',
+        c1Body: 'Les comètes viennent des frontières glacées du Système solaire, où la gravité du Soleil est minuscule. Une légère poussée gravitationnelle d’une étoile voisine ou de la galaxie suffit à les faire tomber vers le Soleil : elles accélèrent à toute allure, virent sec près de lui et repartent vers leur lointain point de départ sur une ellipse très allongée.',
+        c2Badge: '🎈 L’histoire pour comprendre',
+        c2Title: 'La bille glacée au bord d’un entonnoir géant',
+        c2Body: `
+          <p>Imagine le Système solaire comme un immense entonnoir tout lisse, avec le Soleil brillant tout au fond. Les huit planètes sont comme des billes bien sages qui tournent sur de jolis cercles au milieu. Une comète, elle, est une « boule de neige sale » installée tout là-haut, au bord glacé de l’entonnoir, où elle glisse au ralenti sur un parcours presque rond.</p>
+          <p>Un jour, une étoile qui passe au loin éternue un petit coup de gravité, ou la Voie lactée fait légèrement vibrer le bord. Comme notre boule de glace avance très lentement là-bas, un tout petit freinage sur le côté suffit à lui faire perdre l’équilibre : la voilà qui dévale la pente de l’entonnoir droit vers le Soleil !</p>
+          <p>Plus elle descend, plus la pente s’accélère comme un grand huit ! Sa glace s’évapore en deux queues lumineuses ; tout en bas, sa vitesse folle lui fait contourner le Soleil dans un virage en épingle avant de la propulser à nouveau vers le bord lointain d’où elle venait. Départ très loin, virage tout près : la boucle s’étire comme un gigantesque élastique !</p>
+        `,
+        c3Badge: '🔬 Le mécanisme scientifique',
+        c3Title: 'Perturbation gravitationnelle, moment cinétique et lois de Kepler',
+        c3Body: `
+          <p>La grande majorité des comètes naissent loin de la Terre, dans la <strong>ceinture de Kuiper</strong> (30 à 50 UA du Soleil) et dans le vaste <strong>nuage d’Oort</strong> sphérique. Puisque la gravité décroît avec le carré de la distance (F ∝ 1/r²), l’emprise du Soleil y est très faible et les comètes y dérivent à petite vitesse.</p>
+          <p>Lorsqu’une <strong>étoile de passage</strong>, les <strong>forces de marée galactiques</strong> ou une planète géante exercent une <strong>perturbation gravitationnelle</strong>, une infime baisse de vitesse latérale réduit le <strong>moment cinétique</strong> de la comète. Son point de départ devient alors l’<strong>aphélie</strong> (point le plus éloigné) tandis qu’elle plonge vers un <strong>périhélie</strong> tout proche du Soleil.</p>
+          <p>En tombant, son énergie potentielle se transforme en énergie cinétique selon la <strong>deuxième loi de Kepler</strong> : très lente à l’aphélie, la comète atteint des dizaines de km/s au périhélie avant de remonter dans l’espace profond, dessinant une ellipse à forte <strong>excentricité e</strong> (proche de 1). Comme le nuage d’Oort entoure le Soleil en 3D, son orbite est souvent très inclinée ; près du Soleil, la sublimation libère une chevelure et deux queues (ionique et de poussière) repoussées à l’opposé du Soleil.</p>
+        `,
+        c4Badge: '🧪 À toi de jouer',
+        c4Title: 'Trois mini-expériences 3D',
+        c4Body: `
+          <div class="exp-step">
+            <div class="exp-num">1</div>
+            <h3>Comparer avant et après la poussée</h3>
+            <p>Clique sur <strong>« ❄️ Ceinture calme »</strong> pour voir la comète suivre le cercle pointillé, puis passe à <strong>« 🔥 Comète rasante »</strong>. Observe l’étoile violette s’approcher avec ses arcs dorés, l’orbite s’étirer en aiguille et la gravité solaire s’envoler dans le panneau en haut à gauche !</p>
+          </div>
+          <div class="exp-step">
+            <div class="exp-num">2</div>
+            <h3>Le secret des queues à l’envers</h3>
+            <p>Laisse <strong>« Vecteurs vitesse et gravité »</strong> activé et ralentis <strong>« Vitesse du temps »</strong> à 0,4×. Au virage près du Soleil, la flèche cyan s’allonge brusquement et la queue bleue reste toujours dirigée à l’opposé du Soleil : en repartant, la comète file donc la queue devant !</p>
+          </div>
+          <div class="exp-step">
+            <div class="exp-num">3</div>
+            <h3>Plonger depuis l’espace en 3D</h3>
+            <p>Pousse <strong>« Inclinaison orbitale 3D »</strong> au-delà de 45° et incline la caméra sur le côté. Tu verras que la Terre, Jupiter et Saturne restent sur un même disque plat, alors que les comètes perturbées peuvent surgir par-dessus ou par-dessous !</p>
+          </div>
+        `,
+        footerTag: 'Musée scientifique interactif 3D 100k Pourquoi',
+        footerHome: 'Retour à l’accueil'
+      }
+    };
+
+    let currentLang = 'zh';
+
+    /* =========================================================================
+       2. SIMULATION STATE & PRESETS
+       ========================================================================= */
+    const PRESETS = {
+      calm:      { ecc: 0.08, tilt: 4,  speed: 1.0 },
+      halley:    { ecc: 0.80, tilt: 18, speed: 1.0 },
+      sungrazer: { ecc: 0.91, tilt: 34, speed: 1.0 }
+    };
+
+    const R0_SCENE = 34.0;   // Aphelion radius in 3D units (represents 30 AU outer Kuiper frontier)
+    const R0_AU = 30.0;      // Physical aphelion in AU
+    const SCENE_PER_AU = R0_SCENE / R0_AU;
+
+    const state = {
+      ecc: 0.80,
+      targetEcc: 0.80,
+      tiltDeg: 18,
+      targetTiltDeg: 18,
+      simSpeed: 1.0,
+      paused: false,
+      showVectors: true,
+      showRef: true,
+      meanAnomaly: 2.15,     // Start heading inward so user quickly sees the blazing slingshot
+      elapsed: 0
+    };
+
+    /* =========================================================================
+       3. DOM REFERENCES
+       ========================================================================= */
+    const stageWrap = document.getElementById('stage-wrap');
+    const canvas = document.getElementById('scene-canvas');
+    const sliderEcc = document.getElementById('slider-ecc');
+    const sliderTilt = document.getElementById('slider-tilt');
+    const sliderSpeed = document.getElementById('slider-speed');
+    const txtEcc = document.getElementById('txt-ecc');
+    const txtTilt = document.getElementById('txt-tilt');
+    const txtSpeed = document.getElementById('txt-speed');
+    const toggleVectors = document.getElementById('toggle-vectors');
+    const toggleRef = document.getElementById('toggle-ref');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const presetButtons = Array.from(document.querySelectorAll('[data-preset]'));
+    const langButtons = Array.from(document.querySelectorAll('.lang-btn'));
+
+    const hudPhase = document.getElementById('hud-phase');
+    const valEcc = document.getElementById('val-ecc');
+    const valDist = document.getElementById('val-dist');
+    const valSpeed = document.getElementById('val-speed');
+    const valGrav = document.getElementById('val-grav');
+    const valHeat = document.getElementById('val-heat');
+    const barHeat = document.getElementById('bar-heat');
+
+    /* =========================================================================
+       4. PROCEDURAL CANVAS TEXTURES (NO EXTERNAL IMAGES)
+       ========================================================================= */
+    function makeRadialGlowTexture(stops) {
+      const size = 256;
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      for (const [offset, color] of stops) {
+        g.addColorStop(offset, color);
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeSunTexture() {
+      const w = 512, h = 256;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#ff8c00');
+      grad.addColorStop(0.5, '#ffbe33');
+      grad.addColorStop(1, '#ff7b00');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Granulation speckles & plasma loops
+      for (let i = 0; i < 1400; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        const r = 1.5 + Math.random() * 6.5;
+        const bright = Math.random() > 0.35;
+        ctx.fillStyle = bright
+          ? `rgba(255, 246, 185, ${0.14 + Math.random() * 0.25})`
+          : `rgba(217, 72, 15, ${0.16 + Math.random() * 0.22})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeCometNucleusTexture() {
+      const size = 256;
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#5a6b82';
+      ctx.fillRect(0, 0, size, size);
+
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * size;
+        const y = Math.random() * size;
+        const r = 1 + Math.random() * 8;
+        const isIce = Math.random() > 0.55;
+        ctx.fillStyle = isIce
+          ? `rgba(186, 230, 253, ${0.15 + Math.random() * 0.3})`
+          : `rgba(30, 41, 59, ${0.22 + Math.random() * 0.3})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeTailBeamTexture(innerColor, midColor) {
+      const w = 128, h = 256;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, h, 0, 0);
+      g.addColorStop(0.0, innerColor);
+      g.addColorStop(0.32, midColor);
+      g.addColorStop(0.75, 'rgba(56, 189, 248, 0.08)');
+      g.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft horizontal edges
+      const side = ctx.createLinearGradient(0, 0, w, 0);
+      side.addColorStop(0.0, 'rgba(0,0,0,1)');
+      side.addColorStop(0.25, 'rgba(0,0,0,0)');
+      side.addColorStop(0.75, 'rgba(0,0,0,0)');
+      side.addColorStop(1.0, 'rgba(0,0,0,1)');
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = side;
+      ctx.fillRect(0, 0, w, h);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makePlanetBandTexture(colors) {
+      const w = 256, h = 128;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      colors.forEach(([pos, col]) => g.addColorStop(pos, col));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    /* =========================================================================
+       5. THREE.JS SCENE SETUP
+       ========================================================================= */
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x040714);
+    scene.fog = new THREE.FogExp2(0x040714, 0.0042);
+
+    const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.2, 420);
+
+    // Rich Lighting
+    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.72);
+    scene.add(hemiLight);
+
+    const sunPointLight = new THREE.PointLight(0xfff1c1, 4.2, 160, 0.45);
+    sunPointLight.position.set(0, 0, 0);
+    scene.add(sunPointLight);
+
+    const rimDirLight = new THREE.DirectionalLight(0x7dd3fc, 0.55);
+    rimDirLight.position.set(-35, 45, 30);
+    scene.add(rimDirLight);
+
+    const perturberLight = new THREE.PointLight(0xc4b5fd, 1.8, 70, 0.9);
+    scene.add(perturberLight);
+
+    // Reusable Glow Sprites
+    const softParticleTex = makeRadialGlowTexture([
+      [0.0, 'rgba(255,255,255,1)'],
+      [0.35, 'rgba(224,242,254,0.65)'],
+      [0.7, 'rgba(125,211,252,0.18)'],
+      [1.0, 'rgba(0,0,0,0)']
+    ]);
+
+    const sunGlowTex = makeRadialGlowTexture([
+      [0.0, 'rgba(255, 252, 220, 1)'],
+      [0.18, 'rgba(255, 214, 92, 0.85)'],
+      [0.45, 'rgba(251, 146, 60, 0.28)'],
+      [1.0, 'rgba(251, 146, 60, 0)']
+    ]);
+
+    const violetGlowTex = makeRadialGlowTexture([
+      [0.0, 'rgba(255, 255, 255, 1)'],
+      [0.2, 'rgba(221, 214, 254, 0.85)'],
+      [0.52, 'rgba(167, 139, 250, 0.30)'],
+      [1.0, 'rgba(124, 58, 237, 0)']
+    ]);
+
+    /* ---- Deep Cosmos Starfield ---- */
+    {
+      const starCount = 2400;
+      const pos = new Float32Array(starCount * 3);
+      const col = new Float32Array(starCount * 3);
+      const palette = [
+        new THREE.Color(0xe0f2fe),
+        new THREE.Color(0xffffff),
+        new THREE.Color(0xfef3c7),
+        new THREE.Color(0xc4b5fd),
+        new THREE.Color(0x93c5fd)
+      ];
+      for (let i = 0; i < starCount; i++) {
+        const u = Math.random();
+        const v = Math.random();
+        const theta = 2 * Math.PI * u;
+        const phi = Math.acos(2 * v - 1);
+        const rad = 125 + Math.random() * 140;
+        pos[i * 3]     = rad * Math.sin(phi) * Math.cos(theta);
+        pos[i * 3 + 1] = rad * Math.cos(phi);
+        pos[i * 3 + 2] = rad * Math.sin(phi) * Math.sin(theta);
+
+        const c = palette[Math.floor(Math.random() * palette.length)];
+        const b = 0.45 + Math.random() * 0.55;
+        col[i * 3]     = c.r * b;
+        col[i * 3 + 1] = c.g * b;
+        col[i * 3 + 2] = c.b * b;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      const mat = new THREE.PointsMaterial({
+        size: 1.35,
+        map: softParticleTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      scene.add(new THREE.Points(geo, mat));
+    }
+
+    /* ---- The Sun at Focus (0, 0, 0) ---- */
+    const sunGroup = new THREE.Group();
+    scene.add(sunGroup);
+
+    const sunMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.92, 40, 32),
+      new THREE.MeshBasicMaterial({ map: makeSunTexture() })
+    );
+    sunGroup.add(sunMesh);
+
+    const sunCorona = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: sunGlowTex,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    sunCorona.scale.set(6.4, 6.4, 1);
+    sunGroup.add(sunCorona);
+
+    const sunOuterHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: sunGlowTex,
+        color: 0xfb923c,
+        transparent: true,
+        opacity: 0.34,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    sunOuterHalo.scale.set(13.5, 13.5, 1);
+    sunGroup.add(sunOuterHalo);
+
+    /* ---- Reference System: Ecliptic Disk, Inner & Outer Planets, Original Circle ---- */
+    const refGroup = new THREE.Group();
+    scene.add(refGroup);
+
+    // Subtle translucent ecliptic grid disk so 3D tilt stands out dramatically
+    const eclipticRingGeo = new THREE.RingGeometry(1.5, R0_SCENE, 96, 1);
+    const eclipticDisk = new THREE.Mesh(
+      eclipticRingGeo,
+      new THREE.MeshBasicMaterial({
+        color: 0x1e3a5f,
+        transparent: true,
+        opacity: 0.08,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    );
+    eclipticDisk.rotation.x = -Math.PI / 2;
+    refGroup.add(eclipticDisk);
+
+    // Original Undisturbed Circular Orbit (dashed cyan ring at R0_SCENE)
+    function createCircleLine(radius, segments, color, opacity, dashed = false) {
+      const pts = [];
+      for (let i = 0; i <= segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = dashed
+        ? new THREE.LineDashedMaterial({
+            color,
+            transparent: true,
+            opacity,
+            dashSize: 1.4,
+            gapSize: 0.9
+          })
+        : new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+      const line = new THREE.Line(geo, mat);
+      if (dashed) line.computeLineDistances();
+      return line;
+    }
+
+    const originalCircleLine = createCircleLine(R0_SCENE, 160, 0x38bdf8, 0.52, true);
+    refGroup.add(originalCircleLine);
+
+    // Planetary Orbits & Animated Planets (True-to-AU-ratio reference!)
+    const planetDefs = [
+      {
+        name: 'Earth',
+        radius: 1.9,     // slightly lifted from 1.13 so it doesn't touch solar corona
+        size: 0.28,
+        speed: 0.95,
+        angle: 0.8,
+        orbitColor: 0x38bdf8,
+        mat: new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1d4ed8, emissiveIntensity: 0.35, roughness: 0.5 })
+      },
+      {
+        name: 'Jupiter',
+        radius: 5.2 * SCENE_PER_AU,
+        size: 0.66,
+        speed: 0.36,
+        angle: 2.5,
+        orbitColor: 0xfbbf24,
+        mat: new THREE.MeshStandardMaterial({
+          map: makePlanetBandTexture([
+            [0.0, '#b47b52'], [0.25, '#e8cda4'], [0.45, '#c97b4b'], [0.65, '#f2dfc0'], [0.85, '#b87649'], [1.0, '#966141']
+          ]),
+          roughness: 0.72
+        })
+      },
+      {
+        name: 'Saturn',
+        radius: 9.5 * SCENE_PER_AU,
+        size: 0.54,
+        speed: 0.22,
+        angle: 4.3,
+        orbitColor: 0xfde68a,
+        hasRing: true,
+        mat: new THREE.MeshStandardMaterial({
+          map: makePlanetBandTexture([
+            [0.0, '#bfa46f'], [0.35, '#ebd9a7'], [0.65, '#d6bc84'], [1.0, '#a88c58']
+          ]),
+          roughness: 0.75
+        })
+      },
+      {
+        name: 'Neptune',
+        radius: 26.5,
+        size: 0.44,
+        speed: 0.08,
+        angle: 5.5,
+        orbitColor: 0x60a5fa,
+        mat: new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1e40af, emissiveIntensity: 0.4, roughness: 0.6 })
+      }
+    ];
+
+    const planetMeshes = [];
+    for (const p of planetDefs) {
+      refGroup.add(createCircleLine(p.radius, 128, p.orbitColor, 0.22, false));
+      const pGroup = new THREE.Group();
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(p.size, 24, 18), p.mat);
+      pGroup.add(sphere);
+      if (p.hasRing) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(p.size * 1.45, p.size * 2.45, 48),
+          new THREE.MeshBasicMaterial({
+            color: 0xe7d3a3,
+            transparent: true,
+            opacity: 0.62,
+            side: THREE.DoubleSide
+          })
+        );
+        ring.rotation.x = Math.PI / 2.4;
+        pGroup.add(ring);
+      }
+      refGroup.add(pGroup);
+      planetMeshes.push({ def: p, group: pGroup, angle: p.angle });
+    }
+
+    /* ---- Kuiper Belt + Outer Oort Cloud Halo ---- */
+    const icyBeltGroup = new THREE.Group();
+    scene.add(icyBeltGroup);
+    {
+      const beltCount = 1350;
+      const pos = new Float32Array(beltCount * 3);
+      const col = new Float32Array(beltCount * 3);
+      for (let i = 0; i < beltCount; i++) {
+        const isOort = i > 920;
+        if (!isOort) {
+          // Distant icy Kuiper Belt donut around R0_SCENE (31 to 43)
+          const a = Math.random() * Math.PI * 2;
+          const r = 31.2 + Math.random() * 11.5;
+          const y = (Math.random() - 0.5) * 4.2 * (0.4 + Math.random() * 0.6);
+          pos[i * 3]     = Math.cos(a) * r;
+          pos[i * 3 + 1] = y;
+          pos[i * 3 + 2] = Math.sin(a) * r;
+          col[i * 3]     = 0.55 + Math.random() * 0.35;
+          col[i * 3 + 1] = 0.80 + Math.random() * 0.2;
+          col[i * 3 + 2] = 1.0;
+        } else {
+          // Outer spherical Oort Cloud shell
+          const u = Math.random();
+          const v = Math.random();
+          const theta = 2 * Math.PI * u;
+          const phi = Math.acos(2 * v - 1);
+          const r = 42 + Math.random() * 20;
+          pos[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+          pos[i * 3 + 1] = r * Math.cos(phi);
+          pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          col[i * 3]     = 0.62;
+          col[i * 3 + 1] = 0.72;
+          col[i * 3 + 2] = 0.98;
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      const mat = new THREE.PointsMaterial({
+        size: 0.72,
+        map: softParticleTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.65,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      icyBeltGroup.add(new THREE.Points(geo, mat));
+    }
+
+    /* ---- Passing Star & Gravitational Perturbation Field Arcs ---- */
+    const perturberGroup = new THREE.Group();
+    scene.add(perturberGroup);
+
+    const perturberCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.95, 28, 24),
+      new THREE.MeshBasicMaterial({ color: 0xede9fe })
+    );
+    perturberGroup.add(perturberCore);
+
+    const perturberHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: violetGlowTex,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    perturberHalo.scale.set(9.5, 9.5, 1);
+    perturberGroup.add(perturberHalo);
+
+    // Subtle gravity well ripples around passing star
+    const rippleRings = [];
+    for (let i = 0; i < 3; i++) {
+      const ring = createCircleLine(2.5 + i * 2.2, 64, 0xc4b5fd, 0.25, false);
+      ring.rotation.x = Math.PI * 0.15 * (i - 1);
+      perturberGroup.add(ring);
+      rippleRings.push(ring);
+    }
+
+    // Golden perturbation force-tug curves connecting passing star to aphelion zone
+    const TUG_ARC_COUNT = 5;
+    const TUG_POINTS = 32;
+    const tugArcs = [];
+    const tugBeads = [];
+    for (let k = 0; k < TUG_ARC_COUNT; k++) {
+      const arr = new Float32Array(TUG_POINTS * 3);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+      const mat = new THREE.LineBasicMaterial({
+        color: 0xfbbf24,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const line = new THREE.Line(geo, mat);
+      scene.add(line);
+      tugArcs.push({ line, geo, mat, arr, spread: (k - (TUG_ARC_COUNT - 1) / 2) * 2.4 });
+
+      const bead = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: sunGlowTex,
+          color: 0xfde68a,
+          transparent: true,
+          opacity: 0.85,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      bead.scale.set(1.1, 1.1, 1);
+      scene.add(bead);
+      tugBeads.push({ sprite: bead, phase: k / TUG_ARC_COUNT });
+    }
+
+    /* ---- Comet's Perturbed Elliptical Orbit (Velocity Heatmap Colored!) ---- */
+    const ORBIT_SEGMENTS = 220;
+    const orbitPositions = new Float32Array((ORBIT_SEGMENTS + 1) * 3);
+    const orbitColors = new Float32Array((ORBIT_SEGMENTS + 1) * 3);
+    const orbitGeo = new THREE.BufferGeometry();
+    orbitGeo.setAttribute('position', new THREE.BufferAttribute(orbitPositions, 3));
+    orbitGeo.setAttribute('color', new THREE.BufferAttribute(orbitColors, 3));
+
+    const orbitMat = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.95
+    });
+    const orbitLine = new THREE.Line(orbitGeo, orbitMat);
+    scene.add(orbitLine);
+
+    // Aphelion & Perihelion glowing marker dots on the comet's orbit
+    const aphelionMarker = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: softParticleTex,
+        color: 0x7dd3fc,
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    aphelionMarker.scale.set(2.2, 2.2, 1);
+    scene.add(aphelionMarker);
+
+    const perihelionMarker = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: sunGlowTex,
+        color: 0xfb923c,
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    perihelionMarker.scale.set(1.9, 1.9, 1);
+    scene.add(perihelionMarker);
+
+    /* ---- Comet Nucleus, Glowing Coma & Dual Tails ---- */
+    const cometRoot = new THREE.Group();
+    scene.add(cometRoot);
+
+    // Irregular rocky-icy nucleus
+    const nucleusGeo = new THREE.IcosahedronGeometry(0.46, 2);
+    const nPos = nucleusGeo.attributes.position;
+    for (let i = 0; i < nPos.count; i++) {
+      const vx = nPos.getX(i), vy = nPos.getY(i), vz = nPos.getZ(i);
+      const bump = 1 + 0.18 * Math.sin(vx * 7.2 + vy * 5.1) * Math.cos(vz * 6.4);
+      nPos.setXYZ(i, vx * bump * 1.18, vy * bump * 0.88, vz * bump * 0.96);
+    }
+    nucleusGeo.computeVertexNormals();
+
+    const nucleusMesh = new THREE.Mesh(
+      nucleusGeo,
+      new THREE.MeshStandardMaterial({
+        map: makeCometNucleusTexture(),
+        roughness: 0.82,
+        metalness: 0.08,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 0.25
+      })
+    );
+    cometRoot.add(nucleusMesh);
+
+    // Glowing Coma Halo
+    const comaSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: makeRadialGlowTexture([
+          [0.0, 'rgba(255,255,255,0.95)'],
+          [0.25, 'rgba(125,211,252,0.75)'],
+          [0.58, 'rgba(56,189,248,0.22)'],
+          [1.0, 'rgba(0,0,0,0)']
+        ]),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    comaSprite.scale.set(2.4, 2.4, 1);
+    cometRoot.add(comaSprite);
+
+    // Ion Tail Mesh (Straight electric-cyan plasma cone pointing strictly away from Sun)
+    const ionTailGroup = new THREE.Group();
+    cometRoot.add(ionTailGroup);
+
+    const ionConeGeo = new THREE.CylinderGeometry(0.18, 0.92, 1.0, 20, 1, true);
+    ionConeGeo.translate(0, 0.5, 0);
+    ionConeGeo.rotateX(Math.PI / 2); // Align along +Z so lookAt aims it!
+    const ionTailMesh = new THREE.Mesh(
+      ionConeGeo,
+      new THREE.MeshBasicMaterial({
+        map: makeTailBeamTexture('rgba(186, 230, 253, 0.85)', 'rgba(56, 189, 248, 0.42)'),
+        transparent: true,
+        opacity: 0.82,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    ionTailGroup.add(ionTailMesh);
+
+    // Dust Tail Mesh (Broader warm golden fan slightly curved behind velocity)
+    const dustTailGroup = new THREE.Group();
+    cometRoot.add(dustTailGroup);
+
+    const dustConeGeo = new THREE.CylinderGeometry(0.24, 1.75, 1.0, 20, 1, true);
+    dustConeGeo.translate(0, 0.5, 0);
+    dustConeGeo.rotateX(Math.PI / 2);
+    const dustTailMesh = new THREE.Mesh(
+      dustConeGeo,
+      new THREE.MeshBasicMaterial({
+        map: makeTailBeamTexture('rgba(254, 243, 199, 0.72)', 'rgba(251, 191, 36, 0.30)'),
+        transparent: true,
+        opacity: 0.72,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    dustTailGroup.add(dustTailMesh);
+
+    // Live Particle Stream for Ion + Dust Tails (world-space)
+    const TAIL_PARTICLES = 260;
+    const tpPos = new Float32Array(TAIL_PARTICLES * 3);
+    const tpCol = new Float32Array(TAIL_PARTICLES * 3);
+    const tpLife = new Float32Array(TAIL_PARTICLES);
+    const tpMaxLife = new Float32Array(TAIL_PARTICLES);
+    const tpVel = new Float32Array(TAIL_PARTICLES * 3);
+    const tpKind = new Uint8Array(TAIL_PARTICLES); // 0 = ion, 1 = dust
+
+    for (let i = 0; i < TAIL_PARTICLES; i++) {
+      tpKind[i] = i < 130 ? 0 : 1;
+      tpLife[i] = Math.random();
+      tpMaxLife[i] = 0.5 + Math.random() * 0.9;
+      tpPos[i * 3] = 9999;
+    }
+
+    const tpGeo = new THREE.BufferGeometry();
+    tpGeo.setAttribute('position', new THREE.BufferAttribute(tpPos, 3));
+    tpGeo.setAttribute('color', new THREE.BufferAttribute(tpCol, 3));
+    const tpMat = new THREE.PointsMaterial({
+      size: 0.78,
+      map: softParticleTex,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const tailPoints = new THREE.Points(tpGeo, tpMat);
+    scene.add(tailPoints);
+
+    /* ---- Custom Sleek 3D Vector Arrows (Velocity & Solar Gravity) ---- */
+    function createVectorArrow(colorHex) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      const shaftGeo = new THREE.CylinderGeometry(0.085, 0.085, 1.0, 12);
+      shaftGeo.translate(0, 0.5, 0);
+      shaftGeo.rotateX(Math.PI / 2);
+      const shaft = new THREE.Mesh(shaftGeo, mat);
+
+      const headGeo = new THREE.ConeGeometry(0.24, 0.68, 14);
+      headGeo.translate(0, 0.34, 0);
+      headGeo.rotateX(Math.PI / 2);
+      const head = new THREE.Mesh(headGeo, mat);
+
+      group.add(shaft, head);
+      return {
+        group,
+        setVector(origin, dirUnit, length) {
+          const L = Math.max(0.75, length);
+          const shaftLen = Math.max(0.2, L - 0.65);
+          group.position.copy(origin);
+          group.lookAt(
+            origin.x + dirUnit.x,
+            origin.y + dirUnit.y,
+            origin.z + dirUnit.z
+          );
+          shaft.scale.set(1, 1, shaftLen);
+          head.position.set(0, 0, shaftLen);
+        }
+      };
+    }
+
+    const velocityArrow = createVectorArrow(0x38bdf8);
+    const gravityArrow = createVectorArrow(0xfb923c);
+    scene.add(velocityArrow.group);
+    scene.add(gravityArrow.group);
+
+    /* =========================================================================
+       6. ORBITAL MECHANICS (EXACT KEPLER SOLVER)
+       ========================================================================= */
+    // Solve M = E + e * sin(E) where E = 0 is aphelion (+R0), E = PI is perihelion (-rp)
+    function solveKeplerAphelion(M, e) {
+      let mNorm = ((M % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      let lo = 0.0;
+      let hi = Math.PI * 2;
+      // 20 steps of guaranteed monotonic bisection
+      for (let i = 0; i < 20; i++) {
+        const mid = 0.5 * (lo + hi);
+        if (mid + e * Math.sin(mid) < mNorm) lo = mid;
+        else hi = mid;
+      }
+      let E = 0.5 * (lo + hi);
+      // 2 Newton polish steps for machine precision
+      for (let i = 0; i < 2; i++) {
+        const f = E + e * Math.sin(E) - mNorm;
+        const fp = 1 + e * Math.cos(E);
+        E -= f / Math.max(0.02, fp);
+      }
+      return E;
+    }
+
+    // Rotate orbital-plane point (x, 0, z) around Z-axis by inclination (so aphelion tilts up/down cleanly!)
+    // Actually rotating around X-axis keeps aphelion on +X and tilts the side of the orbit;
+    // rotating around Z-axis lifts aphelion up above the ecliptic! Even better: rotate around a diagonal
+    // line of nodes so BOTH perihelion and aphelion show dramatic 3D inclination!
+    const tmpOrbPos = new THREE.Vector3();
+    const tmpOrbVel = new THREE.Vector3();
+
+    function evalOrbitPoint(E, e, tiltRad, outPos, outVelDir) {
+      const a = R0_SCENE / (1 + e);
+      const b = a * Math.sqrt(Math.max(0.001, 1 - e * e));
+
+      // Local orbital plane coordinates (Sun at origin, aphelion at +R0, perihelion at -rp)
+      const lx = a * (Math.cos(E) + e);
+      const lz = b * Math.sin(E);
+
+      // Rotate around an axis angled slightly so tilt is visually super clear from every angle
+      // Tilt around Z-axis lifts aphelion (+X) into +Y and drops perihelion (-X) into -Y
+      const cosT = Math.cos(tiltRad);
+      const sinT = Math.sin(tiltRad);
+
+      outPos.set(
+        lx * cosT,
+        lx * sinT,
+        lz
+      );
+
+      if (outVelDir) {
+        // Tangent direction d/dE = (-a sin E, 0, b cos E)
+        const vx = -a * Math.sin(E);
+        const vz = b * Math.cos(E);
+        outVelDir.set(
+          vx * cosT,
+          vx * sinT,
+          vz
+        ).normalize();
+      }
+    }
+
+    const colorSlow = new THREE.Color(0x38bdf8);
+    const colorMid  = new THREE.Color(0x93c5fd);
+    const colorFast = new THREE.Color(0xfbbf24);
+    const colorHot  = new THREE.Color(0xf97316);
+    const tmpCol    = new THREE.Color();
+
+    function rebuildOrbitCurve(e, tiltRad) {
+      const a = R0_SCENE / (1 + e);
+      const rMin = a * (1 - e);
+      const rMax = R0_SCENE;
+
+      for (let i = 0; i <= ORBIT_SEGMENTS; i++) {
+        const E = (i / ORBIT_SEGMENTS) * Math.PI * 2;
+        evalOrbitPoint(E, e, tiltRad, tmpOrbPos, null);
+        orbitPositions[i * 3]     = tmpOrbPos.x;
+        orbitPositions[i * 3 + 1] = tmpOrbPos.y;
+        orbitPositions[i * 3 + 2] = tmpOrbPos.z;
+
+        // Velocity heatmap: closer to Sun = brighter amber-orange
+        const r = tmpOrbPos.length();
+        const t = Math.max(0, Math.min(1, 1 - (r - rMin) / Math.max(0.5, rMax - rMin)));
+        const heatT = Math.pow(t, 2.2);
+        if (heatT < 0.45) {
+          tmpCol.copy(colorSlow).lerp(colorMid, heatT / 0.45);
+        } else if (heatT < 0.78) {
+          tmpCol.copy(colorMid).lerp(colorFast, (heatT - 0.45) / 0.33);
+        } else {
+          tmpCol.copy(colorFast).lerp(colorHot, (heatT - 0.78) / 0.22);
+        }
+        orbitColors[i * 3]     = tmpCol.r;
+        orbitColors[i * 3 + 1] = tmpCol.g;
+        orbitColors[i * 3 + 2] = tmpCol.b;
+      }
+      orbitGeo.attributes.position.needsUpdate = true;
+      orbitGeo.attributes.color.needsUpdate = true;
+
+      // Update aphelion & perihelion markers
+      evalOrbitPoint(0, e, tiltRad, aphelionMarker.position, null);
+      evalOrbitPoint(Math.PI, e, tiltRad, perihelionMarker.position, null);
+    }
+
+    function updatePerturberVisuals(e, tiltRad, timeSec) {
+      // As perturbation strength e rises, the passing star drifts dramatically closer to aphelion
+      const cosT = Math.cos(tiltRad);
+      const sinT = Math.sin(tiltRad);
+      const aphelionPos = new THREE.Vector3(R0_SCENE * cosT, R0_SCENE * sinT, 0);
+
+      // Passing star offset from aphelion: far (~26 units) at low e, close (~8.5 units) at high e
+      const proximity = (e - 0.05) / 0.86;
+      const distFromAph = 26.0 - proximity * 16.5;
+      const starPos = new THREE.Vector3(
+        aphelionPos.x + distFromAph * 0.72,
+        aphelionPos.y + 4.8 + Math.sin(timeSec * 0.5) * 0.8,
+        -distFromAph * 0.62 + Math.cos(timeSec * 0.35) * 1.2
+      );
+
+      perturberGroup.position.copy(starPos);
+      perturberLight.position.copy(starPos);
+      perturberLight.intensity = 0.6 + proximity * 2.4;
+
+      const haloScale = 6.5 + proximity * 5.8 + Math.sin(timeSec * 2.4) * 0.4;
+      perturberHalo.scale.set(haloScale, haloScale, 1);
+
+      rippleRings.forEach((ring, idx) => {
+        const s = 0.8 + ((timeSec * 0.45 + idx * 0.33) % 1.0) * (1.2 + proximity * 0.9);
+        ring.scale.setScalar(s);
+        ring.material.opacity = (1 - (s - 0.8) / (1.2 + proximity * 0.9)) * (0.12 + proximity * 0.35);
+      });
+
+      // Update golden gravity-tug arcs between passing star and aphelion zone
+      const showTug = state.showVectors && proximity > 0.04;
+      const midBase = new THREE.Vector3().addVectors(aphelionPos, starPos).multiplyScalar(0.5);
+
+      for (let k = 0; k < TUG_ARC_COUNT; k++) {
+        const arc = tugArcs[k];
+        const bead = tugBeads[k];
+        arc.line.visible = showTug;
+        bead.sprite.visible = showTug;
+        if (!showTug) continue;
+
+        arc.mat.opacity = 0.14 + proximity * 0.48;
+        const ctrl = new THREE.Vector3(
+          midBase.x,
+          midBase.y + arc.spread * 0.75 + Math.sin(timeSec * 1.4 + k) * 0.6,
+          midBase.z + arc.spread * 0.95
+        );
+
+        for (let i = 0; i < TUG_POINTS; i++) {
+          const t = i / (TUG_POINTS - 1);
+          const inv = 1 - t;
+          // Quadratic Bezier from aphelion to passing star
+          arc.arr[i * 3]     = inv * inv * aphelionPos.x + 2 * inv * t * ctrl.x + t * t * starPos.x;
+          arc.arr[i * 3 + 1] = inv * inv * aphelionPos.y + 2 * inv * t * ctrl.y + t * t * starPos.y;
+          arc.arr[i * 3 + 2] = inv * inv * aphelionPos.z + 2 * inv * t * ctrl.z + t * t * starPos.z;
+        }
+        arc.geo.attributes.position.needsUpdate = true;
+
+        // Animated glowing energy bead sliding along the tug curve
+        const bt = (timeSec * (0.38 + proximity * 0.45) + bead.phase) % 1.0;
+        const binv = 1 - bt;
+        bead.sprite.position.set(
+          binv * binv * aphelionPos.x + 2 * binv * bt * ctrl.x + bt * bt * starPos.x,
+          binv * binv * aphelionPos.y + 2 * binv * bt * ctrl.y + bt * bt * starPos.y,
+          binv * binv * aphelionPos.z + 2 * binv * bt * ctrl.z + bt * bt * starPos.z
+        );
+        const bs = (0.7 + proximity * 0.9) * Math.sin(bt * Math.PI);
+        bead.sprite.scale.set(bs, bs, 1);
+      }
+    }
+
+    /* =========================================================================
+       7. CUSTOM SMOOTH SPHERICAL CAMERA CONTROLS (NO ORBITCONTROLS)
+       ========================================================================= */
+    const camCtrl = {
+      theta: 0.72,
+      phi: 1.04,
+      radius: 56,
+      targetTheta: 0.72,
+      targetPhi: 1.04,
+      targetRadius: 56,
+      lookTarget: new THREE.Vector3(10, 1.5, 0),
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      pointers: new Map(),
+      lastPinchDist: 0
+    };
+
+    function resetCamera() {
+      camCtrl.targetTheta = 0.72;
+      camCtrl.targetPhi = 1.04;
+      camCtrl.targetRadius = 56;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      camCtrl.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (camCtrl.pointers.size === 1) {
+        camCtrl.dragging = true;
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+      } else if (camCtrl.pointers.size === 2) {
+        camCtrl.dragging = false;
+        const pts = Array.from(camCtrl.pointers.values());
+        camCtrl.lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!camCtrl.pointers.has(e.pointerId)) return;
+      camCtrl.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (camCtrl.pointers.size === 1 && camCtrl.dragging) {
+        const dx = e.clientX - camCtrl.lastX;
+        const dy = e.clientY - camCtrl.lastY;
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+        camCtrl.targetTheta -= dx * 0.0068;
+        camCtrl.targetPhi = Math.max(0.16, Math.min(Math.PI - 0.16, camCtrl.targetPhi - dy * 0.0062));
+      } else if (camCtrl.pointers.size === 2) {
+        const pts = Array.from(camCtrl.pointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (camCtrl.lastPinchDist > 0) {
+          const ratio = camCtrl.lastPinchDist / Math.max(10, dist);
+          camCtrl.targetRadius = Math.max(15, Math.min(108, camCtrl.targetRadius * ratio));
+        }
+        camCtrl.lastPinchDist = dist;
+      }
+    });
+
+    function releasePointer(e) {
+      camCtrl.pointers.delete(e.pointerId);
+      if (camCtrl.pointers.size < 2) camCtrl.lastPinchDist = 0;
+      if (camCtrl.pointers.size === 1) {
+        const rem = Array.from(camCtrl.pointers.values())[0];
+        camCtrl.dragging = true;
+        camCtrl.lastX = rem.x;
+        camCtrl.lastY = rem.y;
+      } else if (camCtrl.pointers.size === 0) {
+        camCtrl.dragging = false;
+      }
+    }
+
+    canvas.addEventListener('pointerup', releasePointer);
+    canvas.addEventListener('pointercancel', releasePointer);
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = Math.exp(e.deltaY * 0.0011);
+      camCtrl.targetRadius = Math.max(15, Math.min(108, camCtrl.targetRadius * factor));
+    }, { passive: false });
+
+    /* =========================================================================
+       8. UI CONTROLS & LANGUAGE SWITCHER
+       ========================================================================= */
+    function updateControlReadouts() {
+      txtEcc.textContent = `e = ${state.targetEcc.toFixed(2)}`;
+      txtTilt.textContent = `${Math.round(state.targetTiltDeg)}°`;
+      txtSpeed.textContent = `${state.simSpeed.toFixed(1)}×`;
+    }
+
+    function setActivePresetButton(name) {
+      presetButtons.forEach((btn) => {
+        btn.classList.toggle('active-preset', btn.dataset.preset === name);
+      });
+    }
+
+    function applyPreset(name) {
+      const p = PRESETS[name];
+      if (!p) return;
+      state.targetEcc = p.ecc;
+      state.targetTiltDeg = p.tilt;
+      state.simSpeed = p.speed;
+      sliderEcc.value = String(p.ecc);
+      sliderTilt.value = String(p.tilt);
+      sliderSpeed.value = String(p.speed);
+      setActivePresetButton(name);
+      updateControlReadouts();
+    }
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    sliderEcc.addEventListener('input', () => {
+      state.targetEcc = parseFloat(sliderEcc.value);
+      setActivePresetButton('');
+      updateControlReadouts();
+    });
+
+    sliderTilt.addEventListener('input', () => {
+      state.targetTiltDeg = parseFloat(sliderTilt.value);
+      setActivePresetButton('');
+      updateControlReadouts();
+    });
+
+    sliderSpeed.addEventListener('input', () => {
+      state.simSpeed = parseFloat(sliderSpeed.value);
+      updateControlReadouts();
+    });
+
+    toggleVectors.addEventListener('change', () => {
+      state.showVectors = toggleVectors.checked;
+    });
+
+    toggleRef.addEventListener('change', () => {
+      state.showRef = toggleRef.checked;
+      refGroup.visible = state.showRef;
+    });
+
+    function updatePlayButton() {
+      const dict = I18N[currentLang];
+      btnPlay.innerHTML = state.paused
+        ? `▶ <span>${dict.btnPlay}</span>`
+        : `⏸ <span>${dict.btnPause}</span>`;
+    }
+
+    btnPlay.addEventListener('click', () => {
+      state.paused = !state.paused;
+      updatePlayButton();
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.paused = false;
+      state.meanAnomaly = 2.15;
+      state.showVectors = true;
+      state.showRef = true;
+      toggleVectors.checked = true;
+      toggleRef.checked = true;
+      refGroup.visible = true;
+      applyPreset('halley');
+      resetCamera();
+      updatePlayButton();
+    });
+
+    function applyLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      const dict = I18N[lang];
+      document.documentElement.lang = dict.htmlLang;
+      document.title = dict.pageTitle;
+
+      langButtons.forEach((b) => b.classList.toggle('active', b.dataset.lang === lang));
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) {
+          el.textContent = dict[key];
+        }
+      });
+
+      document.getElementById('c1-body').textContent = dict.c1Body;
+      document.getElementById('c2-body').innerHTML = dict.c2Body;
+      document.getElementById('c3-body').innerHTML = dict.c3Body;
+      document.getElementById('c4-body').innerHTML = dict.c4Body;
+
+      updatePlayButton();
+    }
+
+    langButtons.forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    /* =========================================================================
+       9. RESIZE HANDLING
+       ========================================================================= */
+    function handleResize() {
+      const w = stageWrap.clientWidth || 800;
+      const h = stageWrap.clientHeight || 500;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+    }
+
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(handleResize).observe(stageWrap);
+    }
+    handleResize();
+
+    /* =========================================================================
+       10. ANIMATION & REAL-TIME PHYSICS LOOP
+       ========================================================================= */
+    const antiSunDir = new THREE.Vector3();
+    const gravDir = new THREE.Vector3();
+    const dustDir = new THREE.Vector3();
+    const lookPoint = new THREE.Vector3();
+    const desiredTarget = new THREE.Vector3();
+
+    let lastTime = performance.now();
+    let hudTimer = 0;
+
+    rebuildOrbitCurve(state.ecc, THREE.MathUtils.degToRad(state.tiltDeg));
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.max(0, Math.min(0.08, (now - lastTime) / 1000));
+      lastTime = now;
+
+      // Smoothly interpolate eccentricity & inclination when sliders/presets change
+      const smooth = 1 - Math.exp(-8.5 * dt);
+      const prevEcc = state.ecc;
+      const prevTilt = state.tiltDeg;
+      state.ecc += (state.targetEcc - state.ecc) * smooth;
+      state.tiltDeg += (state.targetTiltDeg - state.tiltDeg) * smooth;
+
+      const tiltRad = THREE.MathUtils.degToRad(state.tiltDeg);
+      if (Math.abs(state.ecc - prevEcc) > 0.0001 || Math.abs(state.tiltDeg - prevTilt) > 0.001) {
+        rebuildOrbitCurve(state.ecc, tiltRad);
+      }
+
+      if (!state.paused) {
+        state.elapsed += dt * state.simSpeed;
+
+        // Kepler's 3rd Law scaled period: smaller semi-major axis -> faster full orbital cycle
+        const aScene = R0_SCENE / (1 + state.ecc);
+        const periodRatio = Math.pow(aScene / 19.0, 1.15);
+        const meanMotion = (Math.PI * 2) / (14.5 * periodRatio);
+        state.meanAnomaly = (state.meanAnomaly + meanMotion * dt * state.simSpeed) % (Math.PI * 2);
+
+        // Rotate Sun, Kuiper belt & planets gently
+        sunMesh.rotation.y += dt * 0.25 * state.simSpeed;
+        icyBeltGroup.rotation.y += dt * 0.015 * state.simSpeed;
+        nucleusMesh.rotation.x += dt * 0.65 * state.simSpeed;
+        nucleusMesh.rotation.y += dt * 0.9 * state.simSpeed;
+
+        for (const p of planetMeshes) {
+          p.angle += p.def.speed * dt * state.simSpeed;
+          p.group.position.set(
+            Math.cos(p.angle) * p.def.radius,
+            0,
+            Math.sin(p.angle) * p.def.radius
+          );
+          p.group.rotation.y += dt * 0.8;
+        }
+      } else {
+        // Keep planet positions initialized even if paused on frame 1
+        for (const p of planetMeshes) {
+          p.group.position.set(
+            Math.cos(p.angle) * p.def.radius,
+            0,
+            Math.sin(p.angle) * p.def.radius
+          );
+        }
+      }
+
+      // Compute exact Keplerian comet position & velocity direction
+      const E = solveKeplerAphelion(state.meanAnomaly, state.ecc);
+      evalOrbitPoint(E, state.ecc, tiltRad, tmpOrbPos, tmpOrbVel);
+      cometRoot.position.copy(tmpOrbPos);
+
+      // Physical telemetry calculations (true vis-viva equation, AU & km/s)
+      const rScene = Math.max(1.1, tmpOrbPos.length());
+      const rAU = rScene / SCENE_PER_AU;
+      const aAU = R0_AU / (1 + state.ecc);
+      const speedKmS = 29.78 * Math.sqrt(Math.max(0.0001, 2 / rAU - 1 / aAU));
+      const gravRatio = Math.pow(R0_AU / rAU, 2); // Gravity relative to outer belt aphelion
+
+      // Solar heating & tail activity (ramps dramatically inside ~14 AU)
+      const heatRaw = Math.max(0, Math.min(1, (15.5 - rAU) / 13.8));
+      const heat = Math.pow(heatRaw, 1.35);
+
+      // Orient Anti-Sun Ion Tail and Curved Dust Tail
+      antiSunDir.copy(tmpOrbPos).normalize();
+      gravDir.copy(antiSunDir).negate();
+
+      // Ion tail points strictly radially away from Sun (pushed by fast solar wind)
+      const ionLen = 0.6 + heat * 11.8;
+      ionTailGroup.visible = heat > 0.025;
+      if (ionTailGroup.visible) {
+        lookPoint.copy(tmpOrbPos).add(antiSunDir);
+        ionTailGroup.lookAt(lookPoint);
+        ionTailMesh.scale.set(0.65 + heat * 0.65, 0.65 + heat * 0.65, ionLen);
+        ionTailMesh.material.opacity = 0.12 + heat * 0.78;
+      }
+
+      // Dust tail points away from Sun, gently swept back opposite to orbital velocity
+      const dustLen = 0.5 + heat * 9.6;
+      dustTailGroup.visible = heat > 0.035;
+      if (dustTailGroup.visible) {
+        dustDir.copy(antiSunDir).multiplyScalar(0.78).addScaledVector(tmpOrbVel, -0.46).normalize();
+        lookPoint.copy(tmpOrbPos).add(dustDir);
+        dustTailGroup.lookAt(lookPoint);
+        dustTailMesh.scale.set(0.75 + heat * 0.9, 0.75 + heat * 0.9, dustLen);
+        dustTailMesh.material.opacity = 0.10 + heat * 0.62;
+      }
+
+      // Coma glow expands near the Sun
+      const comaScale = 1.2 + heat * 3.1;
+      comaSprite.scale.set(comaScale, comaScale, 1);
+      comaSprite.material.opacity = 0.32 + heat * 0.68;
+      nucleusMesh.material.emissiveIntensity = 0.15 + heat * 0.75;
+
+      // Update world-space ion & dust tail particles
+      if (!state.paused) {
+        const pDt = dt * state.simSpeed;
+        for (let i = 0; i < TAIL_PARTICLES; i++) {
+          tpLife[i] += pDt;
+          if (tpLife[i] >= tpMaxLife[i]) {
+            tpLife[i] = 0;
+            tpMaxLife[i] = 0.35 + Math.random() * 0.65;
+            if (heat > 0.04) {
+              const isIon = tpKind[i] === 0;
+              const spread = isIon ? 0.25 : 0.55;
+              tpPos[i * 3]     = tmpOrbPos.x + (Math.random() - 0.5) * 0.35;
+              tpPos[i * 3 + 1] = tmpOrbPos.y + (Math.random() - 0.5) * 0.35;
+              tpPos[i * 3 + 2] = tmpOrbPos.z + (Math.random() - 0.5) * 0.35;
+
+              const dir = isIon ? antiSunDir : dustDir;
+              const spd = (isIon ? 9.5 : 5.6) * (0.45 + heat * 1.15);
+              tpVel[i * 3]     = dir.x * spd + (Math.random() - 0.5) * spread * 3.0;
+              tpVel[i * 3 + 1] = dir.y * spd + (Math.random() - 0.5) * spread * 3.0;
+              tpVel[i * 3 + 2] = dir.z * spd + (Math.random() - 0.5) * spread * 3.0;
+            } else {
+              tpPos[i * 3] = 9999;
+              tpVel[i * 3] = tpVel[i * 3 + 1] = tpVel[i * 3 + 2] = 0;
+            }
+          } else if (tpPos[i * 3] < 5000) {
+            tpPos[i * 3]     += tpVel[i * 3] * pDt;
+            tpPos[i * 3 + 1] += tpVel[i * 3 + 1] * pDt;
+            tpPos[i * 3 + 2] += tpVel[i * 3 + 2] * pDt;
+          }
+
+          const fade = Math.max(0, 1 - tpLife[i] / tpMaxLife[i]) * heat;
+          if (tpKind[i] === 0) {
+            tpCol[i * 3]     = 0.35 * fade;
+            tpCol[i * 3 + 1] = 0.82 * fade;
+            tpCol[i * 3 + 2] = 1.00 * fade;
+          } else {
+            tpCol[i * 3]     = 1.00 * fade;
+            tpCol[i * 3 + 1] = 0.85 * fade;
+            tpCol[i * 3 + 2] = 0.45 * fade;
+          }
+        }
+        tpGeo.attributes.position.needsUpdate = true;
+        tpGeo.attributes.color.needsUpdate = true;
+      }
+
+      // Update Velocity & Gravity 3D Vector Arrows
+      velocityArrow.group.visible = state.showVectors;
+      gravityArrow.group.visible = state.showVectors;
+      if (state.showVectors) {
+        const velLen = Math.min(8.2, 1.35 + Math.sqrt(speedKmS) * 1.05);
+        velocityArrow.setVector(tmpOrbPos, tmpOrbVel, velLen);
+
+        const gravLen = Math.min(rScene * 0.78, Math.min(7.2, 1.15 + Math.log10(Math.max(1, gravRatio)) * 2.15));
+        gravityArrow.setVector(tmpOrbPos, gravDir, gravLen);
+      }
+
+      // Update Passing Star & Golden Perturbation Arcs
+      updatePerturberVisuals(state.ecc, tiltRad, state.elapsed);
+
+      // Pulse Sun corona gently
+      const sunPulse = 6.3 + Math.sin(state.elapsed * 2.2) * 0.32;
+      sunCorona.scale.set(sunPulse, sunPulse, 1);
+
+      // Update Camera with Smooth Damping & Balanced Focus
+      const aFocus = R0_SCENE / (1 + state.ecc);
+      const cx = aFocus * state.ecc * 0.58;
+      desiredTarget.set(cx * Math.cos(tiltRad), cx * Math.sin(tiltRad) * 0.55, 0);
+      camCtrl.lookTarget.lerp(desiredTarget, 1 - Math.exp(-5 * dt));
+
+      const camSmooth = 1 - Math.exp(-9 * dt);
+      camCtrl.theta  += (camCtrl.targetTheta - camCtrl.theta) * camSmooth;
+      camCtrl.phi    += (camCtrl.targetPhi - camCtrl.phi) * camSmooth;
+      camCtrl.radius += (camCtrl.targetRadius - camCtrl.radius) * camSmooth;
+
+      camera.position.set(
+        camCtrl.lookTarget.x + camCtrl.radius * Math.sin(camCtrl.phi) * Math.sin(camCtrl.theta),
+        camCtrl.lookTarget.y + camCtrl.radius * Math.cos(camCtrl.phi),
+        camCtrl.lookTarget.z + camCtrl.radius * Math.sin(camCtrl.phi) * Math.cos(camCtrl.theta)
+      );
+      camera.lookAt(camCtrl.lookTarget);
+
+      // Update Live HUD (~15 Hz for crisp readability)
+      hudTimer += dt;
+      if (hudTimer >= 0.065) {
+        hudTimer = 0;
+        const dict = I18N[currentLang];
+        valEcc.textContent = state.ecc.toFixed(2);
+        valDist.textContent = `${rAU.toFixed(1)} AU`;
+        valSpeed.textContent = `${speedKmS.toFixed(1)} km/s`;
+        valGrav.textContent = gravRatio >= 100
+          ? `${Math.round(gravRatio)}×`
+          : `${gravRatio.toFixed(1)}×`;
+
+        const heatPct = Math.round(heat * 100);
+        valHeat.textContent = `${heatPct}%`;
+        barHeat.style.width = `${Math.max(4, heatPct)}%`;
+
+        let phaseKey = 'phaseFrozen';
+        let isHot = false;
+        if (state.ecc < 0.22) {
+          phaseKey = 'phaseFrozen';
+        } else if (Math.abs(E - Math.PI) < 0.72) {
+          phaseKey = 'phaseSlingshot';
+          isHot = true;
+        } else if (E > 0.45 && E < Math.PI) {
+          phaseKey = 'phasePlunge';
+        } else if (E >= Math.PI && E < Math.PI * 2 - 0.45) {
+          phaseKey = 'phaseReturn';
+        } else {
+          phaseKey = 'phaseFrozen';
+        }
+        hudPhase.textContent = dict[phaseKey];
+        hudPhase.classList.toggle('hot', isHot);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    updateControlReadouts();
+    updatePlayButton();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

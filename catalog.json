@@ -1,0 +1,68 @@
+{
+  "name": "3D 100,000 Whys",
+  "site": "https://why.oneaiteam.com/",
+  "showcase": "https://why.oneaiteam.com/rich/",
+  "copyright": "© One AI Team",
+  "questions": [
+    {
+      "id": "000101",
+      "title": "为什么行星都绕着太阳转？",
+      "path": "questions/000101/index.html",
+      "live_url": "https://why.oneaiteam.com/q/000101/"
+    },
+    {
+      "id": "000106",
+      "title": "为什么月亮会绕着地球转？",
+      "path": "questions/000106/index.html",
+      "live_url": "https://why.oneaiteam.com/q/000106/"
+    },
+    {
+      "id": "000108",
+      "title": "为什么小行星都挤在火星和木星之间？",
+      "path": "questions/000108/index.html",
+      "live_url": "https://why.oneaiteam.com/q/000108/"
+    },
+    {
+      "id": "000126",
+      "title": "为什么彗星的轨道常常是又扁又长的？",
+      "path": "questions/000126/index.html",
+      "live_url": "https://why.oneaiteam.com/q/000126/"
+    },
+    {
+      "id": "000205",
+      "title": "为什么外太阳系行星大多拥有行星环？",
+      "path": "questions/000205/index.html",
+      "live_url": "https://why.oneaiteam.com/q/000205/"
+    },
+    {
+      "id": "000213",
+      "title": "为什么拉格朗日点能让小天体跟着行星一起稳稳绕转？",
+      "path": "questions/000213/index.html",
+      "live_url": "https://why.oneaiteam.com/q/000213/"
+    },
+    {
+      "id": "000245",
+      "title": "为什么太阳对行星的引力只沿连线方向而不改变角动量？",
+      "path": "questions/000245/index.html",
+      "live_url": "https://why.oneaiteam.com/q/000245/"
+    },
+    {
+      "id": "000250",
+      "title": "为什么太阳和行星其实是在绕共同质心旋转？",
+      "path": "questions/000250/index.html",
+      "live_url": "https://why.oneaiteam.com/q/000250/"
+    },
+    {
+      "id": "000261",
+      "title": "为什么行星绕太阳一圈叫一年？",
+      "path": "questions/000261/index.html",
+      "live_url": "https://why.oneaiteam.com/q/000261/"
+    },
+    {
+      "id": "000491",
+      "title": "怎么会金星是倒立着绕太阳转的？",
+      "path": "questions/000491/index.html",
+      "live_url": "https://why.oneaiteam.com/q/000491/"
+    }
+  ]
+}

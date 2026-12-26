@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>为什么月亮会绕着地球转？ | 3D 十万个为什么</title>
+  <meta name="description" content="通过可交互的3D太空引力实验，用孩子一听就懂的比喻和真实牛顿轨道物理，探索为什么月亮会稳稳地绕着地球转，既不掉下来也不飞走。">
+  <script type="importmap">{"imports":{"three":"/assets/why3d/three.module.min.js"}}</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "为什么月亮会绕着地球转？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "地球的引力像一双看不见的大手一直把月亮往里拉，同时月亮又以每秒约1.02公里的速度不停地往前飞跑。向内的引力和向前的惯性速度刚好平衡，月亮就既不会掉到地球上，也不会飞进宇宙深处，而是沿着稳定的轨道一圈一圈绕着地球转。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-deep: #050a18;
+      --bg-mid: #0b142d;
+      --surface: rgba(15, 25, 54, 0.78);
+      --surface-solid: #0f1a38;
+      --surface-border: rgba(148, 189, 255, 0.18);
+      --surface-border-strong: rgba(56, 189, 248, 0.42);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-coral: #fb7185;
+      --accent-mint: #34d399;
+      --accent-violet: #a78bfa;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-glow: 0 18px 50px rgba(2, 6, 23, 0.65);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 15%, rgba(167, 139, 250, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(251, 191, 36, 0.08), transparent 45%),
+        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 45%, #070d1f 100%);
+      color: var(--text-primary);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(5, 10, 24, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s ease;
+    }
+
+    .brand-link:hover {
+      opacity: 0.88;
+    }
+
+    .brand-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #7dd3fc, #0284c7 62%, #1e3a8a 100%);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+      white-space: nowrap;
+    }
+
+    .pill-age {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+
+    /* Language Switcher */
+    .lang-switcher {
+      display: inline-flex;
+      background: rgba(15, 23, 48, 0.9);
+      border: 1px solid var(--surface-border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Hero Header */
+    .hero-header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 16px;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-size: clamp(1.65rem, 3.6vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+      background: linear-gradient(120deg, #ffffff 15%, #bae6fd 58%, #fde68a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.92rem, 1.5vw, 1.05rem);
+      color: var(--text-secondary);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Exhibit Wrapper */
+    .exhibit-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 6px 16px 24px;
+    }
+
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      min-height: 440px;
+      max-height: 690px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0c1736 0%, #040814 78%);
+      border: 1px solid var(--surface-border-strong);
+      box-shadow: var(--shadow-glow), inset 0 0 60px rgba(56, 189, 248, 0.08);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #scene-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating HUD inside 3D Viewport */
+    .hud-overlay {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100% - 28px);
+      pointer-events: none;
+    }
+
+    .hud-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(8, 15, 34, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      color: #a7f3d0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .hud-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-mint);
+      box-shadow: 0 0 10px var(--accent-mint);
+      flex-shrink: 0;
+    }
+
+    .hud-status-badge.state-elliptical {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+    .hud-status-badge.state-elliptical .hud-status-dot {
+      background: var(--accent-gold);
+      box-shadow: 0 0 10px var(--accent-gold);
+    }
+
+    .hud-status-badge.state-danger {
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #fecdd3;
+    }
+    .hud-status-badge.state-danger .hud-status-dot {
+      background: var(--accent-coral);
+      box-shadow: 0 0 10px var(--accent-coral);
+    }
+
+    .hud-status-badge.state-escape {
+      border-color: rgba(167, 139, 250, 0.65);
+      color: #ddd6fe;
+    }
+    .hud-status-badge.state-escape .hud-status-dot {
+      background: var(--accent-violet);
+      box-shadow: 0 0 10px var(--accent-violet);
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(118px, auto));
+      gap: 7px;
+      background: rgba(8, 15, 34, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 189, 255, 0.2);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .hud-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .hud-value {
+      font-size: 0.92rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .hud-value.val-cyan { color: #7dd3fc; }
+    .hud-value.val-gold { color: #fde68a; }
+    .hud-value.val-coral { color: #fda4af; }
+    .hud-value.val-mint { color: #6ee7b7; }
+
+    /* Vector Legend & Drag Hint inside Viewport */
+    .viewport-legend {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(8, 15, 34, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 189, 255, 0.2);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 4px;
+      border-radius: 999px;
+    }
+
+    .swatch-gravity {
+      background: #fb7185;
+      box-shadow: 0 0 8px #fb7185;
+    }
+
+    .swatch-velocity {
+      background: #fbbf24;
+      box-shadow: 0 0 8px #fbbf24;
+    }
+
+    .swatch-tether {
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+
+    .drag-hint {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(8, 15, 34, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 189, 255, 0.24);
+      color: #e2e8f0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    /* Interactive Control Deck */
+    .control-deck {
+      margin-top: 14px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-glow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .deck-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .deck-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      border: 1px solid rgba(148, 189, 255, 0.26);
+      background: rgba(15, 28, 60, 0.85);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+      background: rgba(24, 43, 88, 0.95);
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(99, 102, 241, 0.42));
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+      color: #ffffff;
+    }
+
+    .transport-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: 1px solid rgba(148, 189, 255, 0.28);
+      background: rgba(30, 41, 78, 0.9);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent-gold);
+      background: rgba(45, 62, 112, 0.95);
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(125, 211, 252, 0.5);
+    }
+
+    .action-btn.primary:hover {
+      filter: brightness(1.12);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+      gap: 16px 22px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 189, 255, 0.14);
+    }
+
+    .slider-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slider-readout {
+      font-size: 0.85rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+    }
+
+    .slider-readout.gold {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #38bdf8 70%);
+      border: 2px solid #e0f2fe;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"].range-gold::-webkit-slider-thumb {
+      background: radial-gradient(circle at 35% 35%, #ffffff, #fbbf24 70%);
+      border-color: #fef3c7;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #38bdf8 70%);
+      border: 2px solid #e0f2fe;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+      cursor: pointer;
+    }
+
+    input[type="range"].range-gold::-moz-range-thumb {
+      background: radial-gradient(circle at 35% 35%, #ffffff, #fbbf24 70%);
+      border-color: #fef3c7;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+    }
+
+    .slider-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .toggles-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 195px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.45);
+      border: 1px solid rgba(148, 189, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f8fafc;
+      transition: transform 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .switch input:checked + .switch-track {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      border-color: rgba(125, 211, 252, 0.6);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(20px);
+    }
+
+    /* 4 Layered Science Cards */
+    .content-section {
+      max-width: 1200px;
+      margin: 6px auto 48px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .science-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-glow);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .science-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--card-accent, var(--accent-cyan)), transparent 85%);
+    }
+
+    .card-quick {
+      grid-column: 1 / -1;
+      --card-accent: var(--accent-gold);
+      background: linear-gradient(135deg, rgba(25, 38, 76, 0.86), rgba(15, 24, 52, 0.88));
+      border-color: rgba(251, 191, 36, 0.34);
+    }
+
+    .card-story {
+      --card-accent: var(--accent-mint);
+    }
+
+    .card-mechanism {
+      --card-accent: var(--accent-cyan);
+    }
+
+    .card-experiments {
+      grid-column: 1 / -1;
+      --card-accent: var(--accent-violet);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .quick-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #fef3c7;
+      line-height: 1.75;
+    }
+
+    .card-body {
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      line-height: 1.82;
+    }
+
+    .card-body p + p {
+      margin-top: 10px;
+    }
+
+    .experiments-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .exp-item {
+      background: rgba(8, 15, 35, 0.68);
+      border: 1px solid rgba(167, 139, 250, 0.24);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .exp-item:hover {
+      border-color: rgba(167, 139, 250, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .exp-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.2);
+      color: #ddd6fe;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .exp-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .exp-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.68;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--surface-border);
+      background: rgba(5, 10, 24, 0.72);
+      padding: 24px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-home {
+      color: #7dd3fc;
+      text-decoration: none;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-home:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+      .toggles-col {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+      }
+      .content-section {
+        grid-template-columns: 1fr;
+      }
+      .experiments-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .meta-pills {
+        display: none;
+      }
+      .hero-header {
+        padding: 16px 14px 12px;
+      }
+      .exhibit-shell {
+        padding: 4px 12px 18px;
+      }
+      .stage-frame {
+        height: 48vh;
+        min-height: 340px;
+        border-radius: 16px;
+      }
+      .hud-grid {
+        grid-template-columns: repeat(2, minmax(96px, auto));
+        padding: 7px 9px;
+        gap: 5px 8px;
+      }
+      .hud-value {
+        font-size: 0.82rem;
+      }
+      .hud-status-badge {
+        font-size: 0.76rem;
+        padding: 5px 11px;
+      }
+      .viewport-legend {
+        display: none;
+      }
+      .drag-hint {
+        font-size: 0.7rem;
+        padding: 5px 10px;
+        bottom: 10px;
+        right: 10px;
+      }
+      .control-deck {
+        padding: 14px;
+      }
+      .preset-btn {
+        font-size: 0.8rem;
+        padding: 7px 11px;
+      }
+      .content-section {
+        padding: 0 12px;
+      }
+      .science-card {
+        padding: 18px 18px;
+      }
+      .footer-inner {
+        justify-content: center;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="/" class="brand-link" id="brand-link">
+          <span class="brand-orb" aria-hidden="true">🌍</span>
+          <span id="brand-name">3D 十万个为什么</span>
+        </a>
+        <div class="meta-pills">
+          <span class="pill" id="pill-id">#000106</span>
+          <span class="pill" id="pill-topic">天文 · 引力与卫星</span>
+          <span class="pill pill-age" id="pill-age">4-6岁 启蒙探索</span>
+        </div>
+      </div>
+      <div class="lang-switcher" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="zh">中文</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="fr">FR</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-header">
+      <h1 class="hero-title" id="main-question">为什么月亮会绕着地球转？</h1>
+      <p class="hero-subtitle" id="main-subtitle">拖动太空视角、调节地球引力与月亮速度，亲眼看看“向里拉”和“往前跑”怎样跳出宇宙圆舞曲！</p>
+    </section>
+
+    <section class="exhibit-shell" aria-label="3D Interactive Orbit Exhibit">
+      <div class="stage-frame" id="stage-frame">
+        <canvas id="scene-canvas"></canvas>
+
+        <!-- Live Floating HUD -->
+        <div class="hud-overlay">
+          <div class="hud-status-badge" id="hud-status-badge">
+            <span class="hud-status-dot"></span>
+            <span id="hud-status-text">刚刚好：稳稳绕圈！</span>
+          </div>
+          <div class="hud-grid">
+            <div class="hud-item">
+              <span class="hud-label" id="hud-lbl-dist">地月距离</span>
+              <span class="hud-value val-cyan" id="hud-val-dist">384,400 km</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label" id="hud-lbl-speed">月亮速度</span>
+              <span class="hud-value val-gold" id="hud-val-speed">1.02 km/s</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label" id="hud-lbl-pull">地球引力拉扯</span>
+              <span class="hud-value val-coral" id="hud-val-pull">1.00 ×</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label" id="hud-lbl-orbits">已绕转圈数</span>
+              <span class="hud-value val-mint" id="hud-val-orbits">0.0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vector Legend -->
+        <div class="viewport-legend" id="viewport-legend">
+          <span class="legend-item">
+            <span class="legend-swatch swatch-gravity"></span>
+            <span id="legend-gravity">引力向里拉</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch swatch-velocity"></span>
+            <span id="legend-velocity">月亮往前跑</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch swatch-tether"></span>
+            <span id="legend-tether">看不见的引力手</span>
+          </span>
+        </div>
+
+        <!-- Drag Hint -->
+        <div class="drag-hint" id="drag-hint">🖱️ 拖动旋转 · 滚轮缩放</div>
+      </div>
+
+      <!-- Control Deck -->
+      <div class="control-deck">
+        <div class="deck-top">
+          <div class="preset-group">
+            <span class="deck-label" id="lbl-presets">场景实验</span>
+            <button type="button" class="preset-btn active" id="preset-balanced" data-preset="balanced">✨ <span id="preset-balanced-txt">刚好绕圈</span></button>
+            <button type="button" class="preset-btn" id="preset-nograv" data-preset="nograv">🚀 <span id="preset-nograv-txt">关掉引力飞走</span></button>
+            <button type="button" class="preset-btn" id="preset-slow" data-preset="slow">🌠 <span id="preset-slow-txt">跑得太慢坠落</span></button>
+          </div>
+          <div class="transport-group">
+            <button type="button" class="action-btn primary" id="btn-play-pause">⏸ <span id="btn-play-txt">暂停</span></button>
+            <button type="button" class="action-btn" id="btn-reset">↺ <span id="btn-reset-txt">重置轨道</span></button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="slider-card">
+            <div class="slider-header">
+              <label for="slider-gravity" class="slider-title">🧲 <span id="lbl-gravity">地球引力（向里拉的力气）</span></label>
+              <span class="slider-readout" id="readout-gravity">1.00 ×</span>
+            </div>
+            <input type="range" id="slider-gravity" min="0" max="2.2" step="0.05" value="1.0">
+            <div class="slider-hints">
+              <span id="hint-grav-min">0× 松手失重</span>
+              <span id="hint-grav-mid">1.0× 真实地球</span>
+              <span id="hint-grav-max">2.2× 超强引力</span>
+            </div>
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-header">
+              <label for="slider-speed" class="slider-title">💨 <span id="lbl-speed">月亮速度（往前跑的快慢）</span></label>
+              <span class="slider-readout gold" id="readout-speed">1.00 ×</span>
+            </div>
+            <input type="range" id="slider-speed" class="range-gold" min="0.2" max="1.7" step="0.05" value="1.0">
+            <div class="slider-hints">
+              <span id="hint-spd-min">0.2× 慢吞吞</span>
+              <span id="hint-spd-mid">1.0× 刚好平衡</span>
+              <span id="hint-spd-max">1.7× 超级加速</span>
+            </div>
+          </div>
+
+          <div class="toggles-col">
+            <label class="toggle-row">
+              <span id="lbl-toggle-vectors">显示力与速度箭头</span>
+              <span class="switch">
+                <input type="checkbox" id="toggle-vectors" checked>
+                <span class="switch-track"></span>
+              </span>
+            </label>
+            <label class="toggle-row">
+              <span id="lbl-toggle-well">显示引力漏斗网</span>
+              <span class="switch">
+                <input type="checkbox" id="toggle-well" checked>
+                <span class="switch-track"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Layered Educational Cards (Pre-rendered in Chinese for SEO) -->
+    <section class="content-section">
+      <!-- Card 1: Quick Answer -->
+      <article class="science-card card-quick">
+        <div class="card-header">
+          <div class="card-icon" aria-hidden="true">⚡</div>
+          <h2 class="card-title" id="card1-title">一句话秒懂</h2>
+        </div>
+        <p class="quick-text" id="card1-body">地球像有一双看不见的“引力大手”一直把月亮往里拉，同时月亮自己也在拼命往前直着飞跑；这两种力量配合得刚刚好，月亮就既不会掉到地球上，也不会飞走，只能一圈一圈稳稳绕着地球转！</p>
+      </article>
+
+      <!-- Card 2: Kid-Friendly Story & Analogy -->
+      <article class="science-card card-story">
+        <div class="card-header">
+          <div class="card-icon" aria-hidden="true">🧸</div>
+          <h2 class="card-title" id="card2-title">小朋友也能懂的故事与比喻</h2>
+        </div>
+        <div class="card-body" id="card2-body">
+          <p>想象你在公园的大草坪上，把一个软软的发光毛绒小球绑在跳绳的一头，然后握紧绳子另一头，开心地甩着小球转圈圈。</p>
+          <p>这时，小球其实特别想沿着直线“嗖”地飞到天上去，就像月亮一直想在宇宙里笔直往前冲一样。可是你的小手紧紧拉着绳子，不断把小球往自己身边拽。这根绳子的拉力，就像地球那双看不见的“引力大手”！</p>
+          <p>如果你突然松开手，没有了绳子拉着，小球就会立刻笔直飞走；反过来，如果小球跑得太慢、停了下来，绳子就会把它拉回到你脚边。只有“小球努力往前跑”和“你的手轻轻往里拉”默契合作，小球才能围着你跳出圆圆的太空舞。地球和月亮，每天都在宇宙里玩着这个永远不会累的甩绳子游戏呢！</p>
+        </div>
+      </article>
+
+      <!-- Card 3: Deeper Science Mechanism -->
+      <article class="science-card card-mechanism">
+        <div class="card-header">
+          <div class="card-icon" aria-hidden="true">🔭</div>
+          <h2 class="card-title" id="card3-title">科学原理深挖</h2>
+        </div>
+        <div class="card-body" id="card3-body">
+          <p>从物理学来看，月亮绕地球公转，是<strong>万有引力</strong>与<strong>惯性运动</strong>共同作用的结果。任何有质量的物体之间都存在相互吸引力，地球的质量大约是月球的81倍，它在周围空间形成了一个强大的引力场，时刻产生指向地心的向心力。</p>
+          <p>与此同时，月球正以大约每秒1.02公里（每小时约3680公里）的切线速度向前运动。由于太空中几乎是真空，没有空气阻力让月球减速，根据牛顿第一定律（惯性定律），若没有外力干扰，月球就会沿直线飞离地球。</p>
+          <p>奇妙的是，地球引力每时每刻都在把月球的直线轨迹向内“掰弯”。在距离地球约38.4万公里的轨道上，月球每向前飞一段，就恰好被地球引力往下“拉弯”同样匹配地球曲率的弧度——科学家把这形象地称为“永远在向地球坠落，却总是完美错过地球”。只要速度与引力保持这种动态平衡，月球就会每27.3天稳定地完成一圈公转；若速度过大，轨道会被拉成椭圆甚至挣脱逃逸；若速度过小，月球就会坠向地球。</p>
+        </div>
+      </article>
+
+      <!-- Card 4: Try It Yourself -->
+      <article class="science-card card-experiments">
+        <div class="card-header">
+          <div class="card-icon" aria-hidden="true">🧪</div>
+          <h2 class="card-title" id="card4-title">动手玩一玩</h2>
+        </div>
+        <div class="experiments-grid">
+          <div class="exp-item">
+            <span class="exp-badge" id="exp1-badge">实验 1</span>
+            <h3 class="exp-title" id="exp1-title">如果地球突然“松手”会怎样？</h3>
+            <p class="exp-desc" id="exp1-desc">点击上方「关掉引力飞走」按钮（或把地球引力滑块拖到 0×）。观察蓝色引力光束和粉色箭头瞬间消失，月亮立刻顺着金色速度箭头笔直飞进深空！</p>
+          </div>
+          <div class="exp-item">
+            <span class="exp-badge" id="exp2-badge">实验 2</span>
+            <h3 class="exp-title" id="exp2-title">月亮偷懒跑慢了会掉下来吗？</h3>
+            <p class="exp-desc" id="exp2-desc">点击「跑得太慢坠落」（或把月亮速度滑块拉低到 0.4×）。看看粉色引力箭头怎样压倒短短的金色箭头，把月亮顺着引力漏斗拉向地球！</p>
+          </div>
+          <div class="exp-item">
+            <span class="exp-badge" id="exp3-badge">实验 3</span>
+            <h3 class="exp-title" id="exp3-title">拉出神奇的椭圆与宇宙大逃亡</h3>
+            <p class="exp-desc" id="exp3-desc">先点「刚好绕圈」并打开「引力漏斗网」，再慢慢把月亮速度拉到 1.25×，看看轨道如何被拉成大椭圆；继续推到 1.55×，见证月亮挣脱引力飞向远方！</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a href="/" class="footer-home" id="footer-home">← 返回《3D 十万个为什么》首页</a>
+      <span id="footer-copy">© One AI Team · 3D 十万个为什么互动科学馆</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================
+    // 1. TRILINGUAL I18N DICTIONARY (ZH / EN / FR)
+    // =========================================================
+    const I18N = {
+      zh: {
+        htmlLang: 'zh-CN',
+        pageTitle: '为什么月亮会绕着地球转？ | 3D 十万个为什么',
+        brandName: '3D 十万个为什么',
+        pillTopic: '天文 · 引力与卫星',
+        pillAge: '4-6岁 启蒙探索',
+        mainQuestion: '为什么月亮会绕着地球转？',
+        mainSubtitle: '拖动太空视角、调节地球引力与月亮速度，亲眼看看“向里拉”和“往前跑”怎样跳出宇宙圆舞曲！',
+        hudDist: '地月距离',
+        hudSpeed: '月亮速度',
+        hudPull: '地球引力拉扯',
+        hudOrbits: '已绕转圈数',
+        legendGravity: '引力向里拉',
+        legendVelocity: '月亮往前跑',
+        legendTether: '看不见的引力手',
+        dragHint: '🖱️ 拖动旋转 · 滚轮缩放',
+        lblPresets: '场景实验',
+        presetBalanced: '刚好绕圈',
+        presetNograv: '关掉引力飞走',
+        presetSlow: '跑得太慢坠落',
+        btnPause: '暂停',
+        btnPlay: '继续',
+        btnReset: '重置轨道',
+        lblGravity: '地球引力（向里拉的力气）',
+        lblSpeed: '月亮速度（往前跑的快慢）',
+        hintGravMin: '0× 松手失重',
+        hintGravMid: '1.0× 真实地球',
+        hintGravMax: '2.2× 超强引力',
+        hintSpdMin: '0.2× 慢吞吞',
+        hintSpdMid: '1.0× 刚好平衡',
+        hintSpdMax: '1.7× 超级加速',
+        lblToggleVectors: '显示力与速度箭头',
+        lblToggleWell: '显示引力漏斗网',
+        statusBalanced: '刚刚好：稳稳绕圈！',
+        statusElliptical: '拉长了：椭圆轨道！',
+        statusNoGravity: '没有引力：沿直线飞走！',
+        statusEscaping: '速度太快：正在挣脱飞走！',
+        statusEscaped: '飞进深空啦！（点重置回来）',
+        statusFalling: '引力太强：正在掉向地球！',
+        statusCrashed: '掉到地球上啦！（点重置再试）',
+        card1Title: '一句话秒懂',
+        card1Body: '地球像有一双看不见的“引力大手”一直把月亮往里拉，同时月亮自己也在拼命往前直着飞跑；这两种力量配合得刚刚好，月亮就既不会掉到地球上，也不会飞走，只能一圈一圈稳稳绕着地球转！',
+        card2Title: '小朋友也能懂的故事与比喻',
+        card2Body: `<p>想象你在公园的大草坪上，把一个软软的发光毛绒小球绑在跳绳的一头，然后握紧绳子另一头，开心地甩着小球转圈圈。</p><p>这时，小球其实特别想沿着直线“嗖”地飞到天上去，就像月亮一直想在宇宙里笔直往前冲一样。可是你的小手紧紧拉着绳子，不断把小球往自己身边拽。这根绳子的拉力，就像地球那双看不见的“引力大手”！</p><p>如果你突然松开手，没有了绳子拉着，小球就会立刻笔直飞走；反过来，如果小球跑得太慢、停了下来，绳子就会把它拉回到你脚边。只有“小球努力往前跑”和“你的手轻轻往里拉”默契合作，小球才能围着你跳出圆圆的太空舞。地球和月亮，每天都在宇宙里玩着这个永远不会累的甩绳子游戏呢！</p>`,
+        card3Title: '科学原理深挖',
+        card3Body: `<p>从物理学来看，月亮绕地球公转，是<strong>万有引力</strong>与<strong>惯性运动</strong>共同作用的结果。任何有质量的物体之间都存在相互吸引力，地球的质量大约是月球的81倍，它在周围空间形成了一个强大的引力场，时刻产生指向地心的向心力。</p><p>与此同时，月球正以大约每秒1.02公里（每小时约3680公里）的切线速度向前运动。由于太空中几乎是真空，没有空气阻力让月球减速，根据牛顿第一定律（惯性定律），若没有外力干扰，月球就会沿直线飞离地球。</p><p>奇妙的是，地球引力每时每刻都在把月球的直线轨迹向内“掰弯”。在距离地球约38.4万公里的轨道上，月球每向前飞一段，就恰好被地球引力往下“拉弯”同样匹配地球曲率的弧度——科学家把这形象地称为“永远在向地球坠落，却总是完美错过地球”。只要速度与引力保持这种动态平衡，月球就会每27.3天稳定地完成一圈公转；若速度过大，轨道会被拉成椭圆甚至挣脱逃逸；若速度过小，月球就会坠向地球。</p>`,
+        card4Title: '动手玩一玩',
+        exp1Badge: '实验 1',
+        exp1Title: '如果地球突然“松手”会怎样？',
+        exp1Desc: '点击上方「关掉引力飞走」按钮（或把地球引力滑块拖到 0×）。观察蓝色引力光束和粉色箭头瞬间消失，月亮立刻顺着金色速度箭头笔直飞进深空！',
+        exp2Badge: '实验 2',
+        exp2Title: '月亮偷懒跑慢了会掉下来吗？',
+        exp2Desc: '点击「跑得太慢坠落」（或把月亮速度滑块拉低到 0.4×）。看看粉色引力箭头怎样压倒短短的金色箭头，把月亮顺着引力漏斗拉向地球！',
+        exp3Badge: '实验 3',
+        exp3Title: '拉出神奇的椭圆与宇宙大逃亡',
+        exp3Desc: '先点「刚好绕圈」并打开「引力漏斗网」，再慢慢把月亮速度拉到 1.25×，看看轨道如何被拉成大椭圆；继续推到 1.55×，见证月亮挣脱引力飞向远方！',
+        footerHome: '← 返回《3D 十万个为什么》首页',
+        footerCopy: '© One AI Team · 3D 十万个为什么互动科学馆'
+      },
+      en: {
+        htmlLang: 'en',
+        pageTitle: 'Why does the Moon orbit the Earth instead of drifting away? | 3D 100k Why',
+        brandName: '3D 100k Why',
+        pillTopic: 'Astronomy · Gravity & Orbits',
+        pillAge: 'Ages 4-6 Explorer',
+        mainQuestion: 'Why does the Moon orbit the Earth instead of drifting away?',
+        mainSubtitle: 'Drag to explore space, adjust Earth’s gravity and the Moon’s speed, and watch how inward pull and forward motion dance in balance!',
+        hudDist: 'Moon Distance',
+        hudSpeed: 'Moon Speed',
+        hudPull: 'Gravity Pull',
+        hudOrbits: 'Orbits Done',
+        legendGravity: 'Gravity Pull',
+        legendVelocity: 'Forward Speed',
+        legendTether: 'Invisible Gravity Hand',
+        dragHint: '🖱️ Drag to Orbit · Scroll to Zoom',
+        lblPresets: 'Experiments',
+        presetBalanced: 'Balanced Orbit',
+        presetNograv: 'No Gravity! Drift',
+        presetSlow: 'Too Slow! Fall In',
+        btnPause: 'Pause',
+        btnPlay: 'Play',
+        btnReset: 'Reset Orbit',
+        lblGravity: 'Earth’s Gravity (Inward Pull)',
+        lblSpeed: 'Moon’s Speed (Forward Zoom)',
+        hintGravMin: '0× Zero Gravity',
+        hintGravMid: '1.0× Real Earth',
+        hintGravMax: '2.2× Super Pull',
+        hintSpdMin: '0.2× Very Slow',
+        hintSpdMid: '1.0× Just Right',
+        hintSpdMax: '1.7× Hyper Fast',
+        lblToggleVectors: 'Show Force & Speed Arrows',
+        lblToggleWell: 'Show Gravity Well Grid',
+        statusBalanced: 'Just Right: Steady Orbit!',
+        statusElliptical: 'Stretched: Elliptical Orbit!',
+        statusNoGravity: 'No Gravity: Drifting Straight!',
+        statusEscaping: 'Too Fast: Escaping Earth!',
+        statusEscaped: 'Drifted into Space! (Press Reset)',
+        statusFalling: 'Strong Pull: Falling to Earth!',
+        statusCrashed: 'Fell to Earth! (Press Reset)',
+        card1Title: 'Quick Answer',
+        card1Body: 'Earth uses an invisible “gravity hand” to gently pull the Moon inward while the Moon keeps zooming forward. Because this inward pull and forward speed match perfectly, the Moon neither crashes into Earth nor drifts away—it circles us endlessly!',
+        card2Title: 'Kid-Friendly Story & Analogy',
+        card2Body: `<p>Imagine you are playing in a sunny park with a soft, glowing plush ball tied to the end of a jump rope. You hold the other end tightly and swing the ball around and around your head.</p><p>The ball really wants to zoom straight off into the sky, just like the Moon wants to race straight ahead through space. Meanwhile, your hand holds the rope and keeps pulling the ball back toward you—that rope is just like Earth’s invisible “gravity hand”!</p><p>What happens if you let go of the rope? Whoosh! The ball flies straight away into the grass. And what if the ball stops swinging forward? The pull brings it right back to your feet. Only when forward zooming and gentle inward pulling team up together does the ball dance in a happy circle. Earth and the Moon play this tireless cosmic jump-rope game every single day!</p>`,
+        card3Title: 'Deeper Science Mechanism',
+        card3Body: `<p>In physics, the Moon’s orbit is the result of two fundamental effects working together: <strong>universal gravitation</strong> and <strong>inertia</strong>. Every object with mass attracts every other mass. Because Earth is about 81 times more massive than the Moon, it creates a deep gravitational field that constantly exerts a centripetal pull toward Earth’s center.</p><p>At the same time, the Moon moves sideways at roughly 1.02 km/s (about 3,680 km/h). Since outer space is nearly a vacuum with almost no air resistance to slow it down, Newton’s First Law tells us the Moon would travel in a straight line forever if nothing pulled on it.</p><p>Earth’s gravity continuously bends that straight path inward. At an average distance of 384,400 km, the Moon’s curve of fall matches the curve of Earth’s surface—meaning the Moon is perpetually “falling around” Earth and never hitting it! This balance keeps it completing one orbit every 27.3 days. Extra speed stretches the circle into an ellipse or causes escape, while too little speed lets gravity pull the Moon inward.</p>`,
+        card4Title: 'Try It Yourself',
+        exp1Badge: 'Experiment 1',
+        exp1Title: 'What if Earth lets go?',
+        exp1Desc: 'Click “No Gravity! Drift” above (or slide Earth’s Gravity to 0×). Watch the cyan gravity tether and pink pull arrow vanish as the Moon shoots straight along the gold speed arrow!',
+        exp2Badge: 'Experiment 2',
+        exp2Title: 'What if the Moon slows down?',
+        exp2Desc: 'Click “Too Slow! Fall In” (or drag Moon’s Speed down to 0.4×). Notice how the pink gravity arrow overpowers the tiny gold arrow and pulls the Moon right down the gravity well!',
+        exp3Badge: 'Experiment 3',
+        exp3Title: 'Stretch an Oval & Escape Earth',
+        exp3Desc: 'Click “Balanced Orbit” with “Gravity Well Grid” on, then slowly raise Moon’s Speed to 1.25× to form a giant oval orbit. Push it to 1.55× to watch the Moon break free into deep space!',
+        footerHome: '← Back to 3D 100k Why Home',
+        footerCopy: '© One AI Team · 3D 100k Why Interactive Science Museum'
+      },
+      fr: {
+        htmlLang: 'fr',
+        pageTitle: 'Pourquoi la Lune tourne-t-elle autour de la Terre ? | 3D 100k Pourquoi',
+        brandName: '3D 100k Pourquoi',
+        pillTopic: 'Astronomie · Gravité & Orbites',
+        pillAge: '4-6 ans · Découverte',
+        mainQuestion: 'Pourquoi la Lune tourne-t-elle autour de la Terre ?',
+        mainSubtitle: 'Fais tourner l’espace, ajuste la gravité terrestre et la vitesse de la Lune pour voir comment l’attraction et l’élan créent une danse parfaite !',
+        hudDist: 'Distance Terre-Lune',
+        hudSpeed: 'Vitesse lunaire',
+        hudPull: 'Force de gravité',
+        hudOrbits: 'Tours effectués',
+        legendGravity: 'Gravité (attire)',
+        legendVelocity: 'Élan (avance)',
+        legendTether: 'Main invisible',
+        dragHint: '🖱️ Glisser pour tourner · Molette pour zoomer',
+        lblPresets: 'Scénarios',
+        presetBalanced: 'Orbite équilibrée',
+        presetNograv: 'Sans gravité !',
+        presetSlow: 'Trop lente ! Chute',
+        btnPause: 'Pause',
+        btnPlay: 'Lecture',
+        btnReset: 'Réinitialiser',
+        lblGravity: 'Gravité terrestre (force d’attraction)',
+        lblSpeed: 'Vitesse de la Lune (élan en avant)',
+        hintGravMin: '0× Zéro gravité',
+        hintGravMid: '1.0× Terre réelle',
+        hintGravMax: '2.2× Super gravité',
+        hintSpdMin: '0.2× Très lente',
+        hintSpdMid: '1.0× Équilibre',
+        hintSpdMax: '1.7× Ultra rapide',
+        lblToggleVectors: 'Afficher flèches force & vitesse',
+        lblToggleWell: 'Afficher le puits de gravité',
+        statusBalanced: 'Parfait : orbite bien ronde !',
+        statusElliptical: 'Allongée : orbite elliptique !',
+        statusNoGravity: 'Sans gravité : elle file tout droit !',
+        statusEscaping: 'Trop rapide : elle s’échappe !',
+        statusEscaped: 'Partie dans l’espace ! (Réinitialiser)',
+        statusFalling: 'Trop attirée : elle tombe !',
+        statusCrashed: 'Tombée sur Terre ! (Réinitialiser)',
+        card1Title: 'En un clin d’œil',
+        card1Body: 'La Terre possède une « main invisible » appelée gravité qui tire doucement la Lune vers elle, tandis que la Lune fonce sans cesse droit devant. Ces deux mouvements s’équilibrent si bien que la Lune ne tombe pas et ne s’enfuit pas : elle tourne en rond autour de nous !',
+        card2Title: 'L’histoire pour comprendre',
+        card2Body: `<p>Imagine-toi dans un grand parc en train de faire tourner une jolie balle en peluche attachée au bout d’une corde à sauter. Tu tiens fermement l’autre bout et tu la lances en cercle autour de toi.</p><p>La balle a très envie de partir tout droit dans le ciel, exactement comme la Lune veut filer tout droit dans l’espace. Mais ta main retient la corde et ramène la balle vers toi à chaque instant : cette corde, c’est la « main invisible » de la gravité terrestre !</p><p>Si tu lâches soudain la corde, zou ! La balle file en ligne droite loin de toi. Et si la balle arrête d’avancer, elle retombe directement à tes pieds. C’est seulement quand l’élan vers l’avant et la petite traction vers l’intérieur coopèrent que la balle danse en cercle. La Terre et la Lune jouent à ce grand jeu cosmique tous les jours sans jamais se fatiguer !</p>`,
+        card3Title: 'Le mécanisme scientifique',
+        card3Body: `<p>En physique, l’orbite de la Lune résulte de l’équilibre entre la <strong>gravitation universelle</strong> et l’<strong>inertie</strong>. Tout corps doté d’une masse attire les autres corps. Comme la Terre est environ 81 fois plus massive que la Lune, son champ gravitationnel exerce en permanence une force centripète dirigée vers le centre terrestre.</p><p>En parallèle, la Lune avance sur le côté à environ 1,02 km/s (près de 3 680 km/h). L’espace étant presque un vide absolu sans frottement d’air pour la freiner, la première loi de Newton explique qu’elle poursuivrait sa route en ligne droite si aucune force n’agissait sur elle.</p><p>À chaque seconde, la gravité terrestre courbe cette trajectoire droite vers l’intérieur. À 384 400 km de distance en moyenne, la Lune « tombe » continuellement vers la Terre tout en avançant assez vite pour suivre sa courbure sans jamais la toucher. Elle boucle ainsi un tour complet en 27,3 jours. Plus vite, l’orbite s’étire en ellipse ou mène à l’évasion ; moins vite, la Lune chute vers la Terre.</p>`,
+        card4Title: 'À toi de jouer',
+        exp1Badge: 'Expérience 1',
+        exp1Title: 'Et si la Terre lâchait la corde ?',
+        exp1Desc: 'Clique sur « Sans gravité ! » (ou règle la gravité sur 0×). Regarde le rayon bleu et la flèche rose disparaître : la Lune file aussitôt tout droit le long de la flèche dorée !',
+        exp2Badge: 'Expérience 2',
+        exp2Title: 'Que se passe-t-il si la Lune ralentit ?',
+        exp2Desc: 'Clique sur « Trop lente ! Chute » (ou baisse la vitesse à 0.4×). Observe la flèche rose de gravité l’emporter sur la petite flèche dorée et attirer la Lune au fond du puits !',
+        exp3Badge: 'Expérience 3',
+        exp3Title: 'Créer une grande ellipse et s’évader',
+        exp3Desc: 'Reviens sur « Orbite équilibrée » avec le puits de gravité activé, puis monte la vitesse à 1.25× pour étirer une grande ellipse, et à 1.55× pour voir la Lune s’échapper dans l’espace !',
+        footerHome: '← Retour à l’accueil 3D 100k Pourquoi',
+        footerCopy: '© One AI Team · Musée Interactif 3D 100k Pourquoi'
+      }
+    };
+
+    let currentLang = 'zh';
+    let lastStatusKey = 'balanced';
+
+    // =========================================================
+    // 2. DOM REFERENCES
+    // =========================================================
+    const stageFrame = document.getElementById('stage-frame');
+    const canvas = document.getElementById('scene-canvas');
+    const hudStatusBadge = document.getElementById('hud-status-badge');
+    const hudStatusText = document.getElementById('hud-status-text');
+    const hudValDist = document.getElementById('hud-val-dist');
+    const hudValSpeed = document.getElementById('hud-val-speed');
+    const hudValPull = document.getElementById('hud-val-pull');
+    const hudValOrbits = document.getElementById('hud-val-orbits');
+    const viewportLegend = document.getElementById('viewport-legend');
+
+    const sliderGravity = document.getElementById('slider-gravity');
+    const sliderSpeed = document.getElementById('slider-speed');
+    const readoutGravity = document.getElementById('readout-gravity');
+    const readoutSpeed = document.getElementById('readout-speed');
+    const toggleVectors = document.getElementById('toggle-vectors');
+    const toggleWell = document.getElementById('toggle-well');
+    const btnPlayPause = document.getElementById('btn-play-pause');
+    const btnPlayTxt = document.getElementById('btn-play-txt');
+    const btnReset = document.getElementById('btn-reset');
+    const presetButtons = Array.from(document.querySelectorAll('.preset-btn'));
+    const langButtons = Array.from(document.querySelectorAll('.lang-btn'));
+
+    // =========================================================
+    // 3. THREE.JS SCENE SETUP
+    // =========================================================
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x040814);
+    scene.fog = new THREE.FogExp2(0x040814, 0.011);
+
+    const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 260);
+
+    // Rich Museum-Grade Lighting
+    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e1b4b, 0.65);
+    scene.add(hemiLight);
+
+    const sunDirLight = new THREE.DirectionalLight(0xfff7ed, 2.35);
+    sunDirLight.position.set(22, 11, 16);
+    scene.add(sunDirLight);
+
+    const earthRimLight = new THREE.PointLight(0x38bdf8, 2.4, 30, 1.5);
+    earthRimLight.position.set(-8, 5, -9);
+    scene.add(earthRimLight);
+
+    const warmFillLight = new THREE.PointLight(0xfbbf24, 0.9, 26, 1.8);
+    warmFillLight.position.set(10, -6, 8);
+    scene.add(warmFillLight);
+
+    // =========================================================
+    // 4. PROCEDURAL TEXTURES (NO EXTERNAL IMAGES)
+    // =========================================================
+    function createGlowSpriteTexture(innerColor, midColor, outerColor) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 6, 128, 128, 128);
+      g.addColorStop(0, innerColor);
+      g.addColorStop(0.38, midColor);
+      g.addColorStop(1, outerColor);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createEarthTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      // Deep ocean gradient
+      const oceanGrad = ctx.createLinearGradient(0, 0, 0, 512);
+      oceanGrad.addColorStop(0, '#0ea5e9');
+      oceanGrad.addColorStop(0.18, '#0284c7');
+      oceanGrad.addColorStop(0.5, '#0369a1');
+      oceanGrad.addColorStop(0.82, '#0284c7');
+      oceanGrad.addColorStop(1, '#0ea5e9');
+      ctx.fillStyle = oceanGrad;
+      ctx.fillRect(0, 0, 1024, 512);
+
+      // Subtle ocean depth variations
+      for (let i = 0; i < 65; i++) {
+        const x = (i * 173) % 1024;
+        const y = 70 + ((i * 97) % 372);
+        const r = 28 + (i % 5) * 18;
+        const g = ctx.createRadialGradient(x, y, 4, x, y, r);
+        g.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+        g.addColorStop(1, 'rgba(3, 105, 161, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Stylized friendly continents
+      const landClusters = [
+        // Americas-like
+        { x: 215, y: 175, rx: 68, ry: 48, rot: -0.35, color: '#22c55e' },
+        { x: 255, y: 220, rx: 40, ry: 28, rot: 0.2, color: '#4ade80' },
+        { x: 295, y: 318, rx: 46, ry: 72, rot: 0.18, color: '#16a34a' },
+        // Eurasia & Africa-like
+        { x: 560, y: 160, rx: 115, ry: 52, rot: -0.08, color: '#22c55e' },
+        { x: 705, y: 185, rx: 88, ry: 56, rot: 0.15, color: '#4ade80' },
+        { x: 555, y: 285, rx: 62, ry: 78, rot: 0.08, color: '#84cc16' },
+        { x: 545, y: 250, rx: 45, ry: 26, rot: 0.0, color: '#eab308' }, // Sahara warmth
+        // Australia-like
+        { x: 795, y: 345, rx: 52, ry: 34, rot: -0.15, color: '#84cc16' },
+        { x: 790, y: 342, rx: 28, ry: 18, rot: 0.1, color: '#f59e0b' },
+        // Islands
+        { x: 875, y: 235, rx: 24, ry: 16, rot: -0.4, color: '#22c55e' },
+        { x: 420, y: 118, rx: 32, ry: 18, rot: 0.2, color: '#e2e8f0' } // Greenland
+      ];
+
+      for (const blob of landClusters) {
+        ctx.save();
+        ctx.translate(blob.x, blob.y);
+        ctx.rotate(blob.rot);
+        // Coastal shelf glow
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, blob.rx + 10, blob.ry + 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Main landmass
+        ctx.fillStyle = blob.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, blob.rx, blob.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Organic sub-lobes
+        ctx.beginPath();
+        ctx.ellipse(blob.rx * 0.45, -blob.ry * 0.25, blob.rx * 0.52, blob.ry * 0.48, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(-blob.rx * 0.4, blob.ry * 0.3, blob.rx * 0.46, blob.ry * 0.42, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Polar ice caps
+      const northIce = ctx.createLinearGradient(0, 0, 0, 54);
+      northIce.addColorStop(0, '#f8fafc');
+      northIce.addColorStop(0.7, '#e0f2fe');
+      northIce.addColorStop(1, 'rgba(224, 242, 254, 0)');
+      ctx.fillStyle = northIce;
+      ctx.fillRect(0, 0, 1024, 54);
+
+      const southIce = ctx.createLinearGradient(0, 456, 0, 512);
+      southIce.addColorStop(0, 'rgba(224, 242, 254, 0)');
+      southIce.addColorStop(0.35, '#e0f2fe');
+      southIce.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = southIce;
+      ctx.fillRect(0, 456, 1024, 56);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createCloudTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 1024, 512);
+
+      for (let i = 0; i < 85; i++) {
+        const x = (i * 199 + 41) % 1024;
+        const y = 48 + ((i * 83) % 416);
+        const rx = 26 + (i % 7) * 14;
+        const ry = 10 + (i % 5) * 6;
+        const g = ctx.createRadialGradient(x, y, 2, x, y, rx);
+        g.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+        g.addColorStop(0.6, 'rgba(241, 245, 249, 0.28)');
+        g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1, ry / rx);
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createMoonTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      // Warm pale lunar regolith base
+      ctx.fillStyle = '#e2dfd5';
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Subtle lunar maria (darker basalt plains)
+      const maria = [
+        { x: 135, y: 105, rx: 62, ry: 42 },
+        { x: 235, y: 125, rx: 74, ry: 46 },
+        { x: 355, y: 95, rx: 52, ry: 36 },
+        { x: 425, y: 155, rx: 48, ry: 34 },
+        { x: 85, y: 165, rx: 45, ry: 28 }
+      ];
+      for (const m of maria) {
+        const g = ctx.createRadialGradient(m.x, m.y, 4, m.x, m.y, m.rx);
+        g.addColorStop(0, 'rgba(136, 134, 128, 0.58)');
+        g.addColorStop(1, 'rgba(136, 134, 128, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(m.x, m.y, m.rx, m.ry, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Detailed sunlit craters
+      for (let i = 0; i < 72; i++) {
+        const x = (i * 137 + 23) % 512;
+        const y = 20 + ((i * 71 + 11) % 216);
+        const r = 4 + (i % 6) * 3.4;
+
+        // Outer bright ejecta rim
+        ctx.strokeStyle = 'rgba(255, 252, 240, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, r + 1.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Inner crater bowl shadow
+        const cg = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
+        cg.addColorStop(0, 'rgba(120, 118, 114, 0.55)');
+        cg.addColorStop(0.75, 'rgba(165, 162, 155, 0.35)');
+        cg.addColorStop(1, 'rgba(235, 232, 224, 0.1)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // =========================================================
+    // 5. STARFIELD & DISTANT SUN GLOW
+    // =========================================================
+    const starCount = 1500;
+    const starPos = new Float32Array(starCount * 3);
+    const starCol = new Float32Array(starCount * 3);
+    const palette = [
+      new THREE.Color(0xffffff),
+      new THREE.Color(0xbae6fd),
+      new THREE.Color(0xfef08a),
+      new THREE.Color(0xddd6fe)
+    ];
+
+    for (let i = 0; i < starCount; i++) {
+      const dist = 48 + Math.random() * 110;
+      const u = Math.random();
+      const v = Math.random();
+      const th = 2 * Math.PI * u;
+      const ph = Math.acos(2 * v - 1);
+      starPos[i * 3] = dist * Math.sin(ph) * Math.cos(th);
+      starPos[i * 3 + 1] = dist * Math.cos(ph);
+      starPos[i * 3 + 2] = dist * Math.sin(ph) * Math.sin(th);
+
+      const c = palette[i % palette.length];
+      const bright = 0.55 + Math.random() * 0.45;
+      starCol[i * 3] = c.r * bright;
+      starCol[i * 3 + 1] = c.g * bright;
+      starCol[i * 3 + 2] = c.b * bright;
+    }
+
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+    const starMat = new THREE.PointsMaterial({
+      size: 0.42,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false
+    });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    // Distant Sun glow sprite
+    const sunSpriteMat = new THREE.SpriteMaterial({
+      map: createGlowSpriteTexture('rgba(255,251,235,0.95)', 'rgba(253,224,71,0.38)', 'rgba(251,146,60,0)'),
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      depthWrite: false
+    });
+    const sunSprite = new THREE.Sprite(sunSpriteMat);
+    sunSprite.position.set(55, 26, 40);
+    sunSprite.scale.set(22, 22, 1);
+    scene.add(sunSprite);
+
+    // =========================================================
+    // 6. EARTH & ATMOSPHERE
+    // =========================================================
+    const R_EARTH = 2.05;
+    const R_MOON = 0.58;
+    const R0 = 7.4; // Nominal balanced orbit radius
+    const R_COLLIDE = R_EARTH + R_MOON + 0.14;
+
+    const earthGroup = new THREE.Group();
+    earthGroup.rotation.z = THREE.MathUtils.degToRad(23.4);
+    scene.add(earthGroup);
+
+    const earthMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(R_EARTH, 64, 48),
+      new THREE.MeshStandardMaterial({
+        map: createEarthTexture(),
+        roughness: 0.62,
+        metalness: 0.08
+      })
+    );
+    earthGroup.add(earthMesh);
+
+    const cloudMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(R_EARTH * 1.022, 48, 36),
+      new THREE.MeshStandardMaterial({
+        map: createCloudTexture(),
+        transparent: true,
+        opacity: 0.72,
+        roughness: 0.9,
+        depthWrite: false
+      })
+    );
+    earthGroup.add(cloudMesh);
+
+    // Atmospheric halo shell
+    const atmoShell = new THREE.Mesh(
+      new THREE.SphereGeometry(R_EARTH * 1.09, 48, 36),
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    earthGroup.add(atmoShell);
+
+    const earthGlowSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: createGlowSpriteTexture('rgba(56,189,248,0.45)', 'rgba(14,165,233,0.16)', 'rgba(2,132,199,0)'),
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false
+      })
+    );
+    earthGlowSprite.scale.set(7.6, 7.6, 1);
+    scene.add(earthGlowSprite);
+
+    // =========================================================
+    // 7. SPACETIME GRAVITY WELL GRID (DYNAMICALLY WARPED)
+    // =========================================================
+    const wellRings = 14;
+    const wellSpokes = 32;
+    const wellMaxR = 16.5;
+    const wellBaseY = -2.25;
+    const wellCoords = []; // store {x, z, r} for each vertex in LineSegments
+
+    // Concentric rings
+    for (let ir = 1; ir <= wellRings; ir++) {
+      const r = 1.6 + ((ir / wellRings) * (wellMaxR - 1.6));
+      for (let is = 0; is < wellSpokes; is++) {
+        const a1 = (is / wellSpokes) * Math.PI * 2;
+        const a2 = ((is + 1) / wellSpokes) * Math.PI * 2;
+        wellCoords.push(
+          { x: Math.cos(a1) * r, z: Math.sin(a1) * r, r },
+          { x: Math.cos(a2) * r, z: Math.sin(a2) * r, r }
+        );
+      }
+    }
+    // Radial spokes
+    for (let is = 0; is < wellSpokes; is += 2) {
+      const a = (is / wellSpokes) * Math.PI * 2;
+      for (let ir = 1; ir < wellRings; ir++) {
+        const r1 = 1.6 + ((ir / wellRings) * (wellMaxR - 1.6));
+        const r2 = 1.6 + (((ir + 1) / wellRings) * (wellMaxR - 1.6));
+        wellCoords.push(
+          { x: Math.cos(a) * r1, z: Math.sin(a) * r1, r: r1 },
+          { x: Math.cos(a) * r2, z: Math.sin(a) * r2, r: r2 }
+        );
+      }
+    }
+
+    const wellPosArray = new Float32Array(wellCoords.length * 3);
+    const wellColArray = new Float32Array(wellCoords.length * 3);
+    const wellGeo = new THREE.BufferGeometry();
+    wellGeo.setAttribute('position', new THREE.BufferAttribute(wellPosArray, 3));
+    wellGeo.setAttribute('color', new THREE.BufferAttribute(wellColArray, 3));
+
+    const wellMat = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.42,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const gravityWellMesh = new THREE.LineSegments(wellGeo, wellMat);
+    scene.add(gravityWellMesh);
+
+    let displayedWellDepth = 1.0;
+    function updateGravityWell(depthFactor) {
+      const posAttr = wellGeo.attributes.position;
+      const colAttr = wellGeo.attributes.color;
+      const innerCol = new THREE.Color(0x38bdf8);
+      const outerCol = new THREE.Color(0x6366f1);
+
+      for (let i = 0; i < wellCoords.length; i++) {
+        const pt = wellCoords[i];
+        const dip = depthFactor * 4.4 / (1 + Math.pow(pt.r / 2.75, 1.85));
+        posAttr.setXYZ(i, pt.x, wellBaseY - dip, pt.z);
+
+        const t = Math.min(1, pt.r / wellMaxR);
+        const fade = Math.max(0.08, 1 - t * 0.88);
+        const cR = THREE.MathUtils.lerp(innerCol.r, outerCol.r, t) * fade;
+        const cG = THREE.MathUtils.lerp(innerCol.g, outerCol.g, t) * fade;
+        const cB = THREE.MathUtils.lerp(innerCol.b, outerCol.b, t) * fade;
+        colAttr.setXYZ(i, cR, cG, cB);
+      }
+      posAttr.needsUpdate = true;
+      colAttr.needsUpdate = true;
+    }
+    updateGravityWell(1.0);
+
+    // Subtle dashed reference circle for the balanced orbit
+    const refCirclePts = [];
+    const refSegs = 96;
+    for (let i = 0; i <= refSegs; i++) {
+      const a = (i / refSegs) * Math.PI * 2;
+      refCirclePts.push(new THREE.Vector3(Math.cos(a) * R0, 0, Math.sin(a) * R0));
+    }
+    const refOrbitLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(refCirclePts),
+      new THREE.LineDashedMaterial({
+        color: 0x64748b,
+        dashSize: 0.35,
+        gapSize: 0.25,
+        transparent: true,
+        opacity: 0.4
+      })
+    );
+    refOrbitLine.computeLineDistances();
+    scene.add(refOrbitLine);
+
+    // =========================================================
+    // 8. THE MOON & GLOWING TRAIL
+    // =========================================================
+    const moonGroup = new THREE.Group();
+    scene.add(moonGroup);
+
+    const moonMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(R_MOON, 40, 32),
+      new THREE.MeshStandardMaterial({
+        map: createMoonTexture(),
+        roughness: 0.88,
+        metalness: 0.04,
+        emissive: new THREE.Color(0xfef3c7),
+        emissiveIntensity: 0.14
+      })
+    );
+    moonGroup.add(moonMesh);
+
+    const moonGlow = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: createGlowSpriteTexture('rgba(254,243,199,0.55)', 'rgba(251,191,36,0.18)', 'rgba(251,191,36,0)'),
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false
+      })
+    );
+    moonGlow.scale.set(2.4, 2.4, 1);
+    moonGroup.add(moonGlow);
+
+    // Impact ripple ring (visible if Moon crashes into Earth)
+    const impactRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.4, 0.72, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0xfb7185,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(impactRing);
+    let impactTimer = 0;
+
+    // Fading Orbit Trail (fixed pre-allocated buffer)
+    const MAX_TRAIL = 260;
+    const trailPositions = new Float32Array(MAX_TRAIL * 3);
+    const trailColors = new Float32Array(MAX_TRAIL * 3);
+    const trailHistory = [];
+    const trailGeo = new THREE.BufferGeometry();
+    trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+    trailGeo.setAttribute('color', new THREE.BufferAttribute(trailColors, 3));
+    const trailLine = new THREE.Line(
+      trailGeo,
+      new THREE.LineBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    trailLine.frustumCulled = false;
+    scene.add(trailLine);
+
+    function pushTrailPoint(vec) {
+      if (trailHistory.length > 0) {
+        const prev = trailHistory[trailHistory.length - 1];
+        if (prev.distanceToSquared(vec) < 0.025) return;
+      }
+      trailHistory.push(vec.clone());
+      if (trailHistory.length > MAX_TRAIL) {
+        trailHistory.shift();
+      }
+      refreshTrailBuffer();
+    }
+
+    function clearTrail() {
+      trailHistory.length = 0;
+      trailGeo.setDrawRange(0, 0);
+    }
+
+    function refreshTrailBuffer() {
+      const n = trailHistory.length;
+      const posAttr = trailGeo.attributes.position;
+      const colAttr = trailGeo.attributes.color;
+      const headCol = new THREE.Color(0xfde68a);
+      const tailCol = new THREE.Color(0x38bdf8);
+
+      for (let i = 0; i < n; i++) {
+        const p = trailHistory[i];
+        posAttr.setXYZ(i, p.x, p.y, p.z);
+        const frac = n > 1 ? i / (n - 1) : 1;
+        const alpha = Math.pow(frac, 1.8);
+        colAttr.setXYZ(
+          i,
+          THREE.MathUtils.lerp(tailCol.r, headCol.r, frac) * alpha,
+          THREE.MathUtils.lerp(tailCol.g, headCol.g, frac) * alpha,
+          THREE.MathUtils.lerp(tailCol.b, headCol.b, frac) * alpha
+        );
+      }
+      posAttr.needsUpdate = true;
+      colAttr.needsUpdate = true;
+      trailGeo.setDrawRange(0, n);
+    }
+
+    // =========================================================
+    // 9. FORCE & VELOCITY ARROWS + "INVISIBLE GRAVITY HAND" BEAM
+    // =========================================================
+    const vectorsGroup = new THREE.Group();
+    scene.add(vectorsGroup);
+
+    function createArrow3D(colorHex) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity: 0.95
+      });
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.065, 0.065, 1, 14),
+        mat
+      );
+      shaft.position.y = 0.5;
+      group.add(shaft);
+
+      const head = new THREE.Mesh(
+        new THREE.ConeGeometry(0.18, 0.44, 16),
+        mat
+      );
+      head.position.y = 1.0;
+      group.add(head);
+
+      group.userData = { shaft, head };
+      return group;
+    }
+
+    const UP_VEC = new THREE.Vector3(0, 1, 0);
+    const tmpDir = new THREE.Vector3();
+    const tmpQuat = new THREE.Quaternion();
+
+    function updateArrow3D(arrow, origin, vec, length) {
+      if (length < 0.12 || vec.lengthSq() < 1e-6) {
+        arrow.visible = false;
+        return;
+      }
+      arrow.visible = true;
+      const clampedLen = Math.min(4.6, length);
+      const headLen = Math.min(0.44, clampedLen * 0.42);
+      const shaftLen = Math.max(0.05, clampedLen - headLen);
+
+      arrow.position.copy(origin);
+      tmpDir.copy(vec).normalize();
+      tmpQuat.setFromUnitVectors(UP_VEC, tmpDir);
+      arrow.quaternion.copy(tmpQuat);
+
+      const { shaft, head } = arrow.userData;
+      shaft.scale.set(1, shaftLen, 1);
+      shaft.position.y = shaftLen * 0.5;
+      head.position.y = shaftLen + headLen * 0.5;
+    }
+
+    const gravityArrow = createArrow3D(0xfb7185); // Coral-Pink = Gravity Pull
+    const velocityArrow = createArrow3D(0xfbbf24); // Gold = Forward Speed
+    vectorsGroup.add(gravityArrow);
+    vectorsGroup.add(velocityArrow);
+
+    // Invisible Gravity Hand: Glowing Cyan Beam + Inward-Flowing Energy Beads
+    const tetherLineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(R0, 0, 0)
+    ]);
+    const tetherLineMat = new THREE.LineBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.45,
+      blending: THREE.AdditiveBlending
+    });
+    const tetherLine = new THREE.Line(tetherLineGeo, tetherLineMat);
+    vectorsGroup.add(tetherLine);
+
+    const BEAD_COUNT = 8;
+    const gravityBeads = [];
+    const beadGeo = new THREE.SphereGeometry(0.11, 12, 12);
+    const beadMat = new THREE.MeshBasicMaterial({
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0.88,
+      blending: THREE.AdditiveBlending
+    });
+    for (let i = 0; i < BEAD_COUNT; i++) {
+      const b = new THREE.Mesh(beadGeo, beadMat);
+      vectorsGroup.add(b);
+      gravityBeads.push(b);
+    }
+
+    // =========================================================
+    // 10. REAL-TIME NEWTONIAN ORBITAL PHYSICS (RK4)
+    // =========================================================
+    const OMEGA0 = (Math.PI * 2) / 10.5; // ~10.5 sec per nominal orbit
+    const V0 = OMEGA0 * R0;
+    const GM0 = V0 * V0 * R0;
+
+    let gravityScale = 1.0;
+    let speedScale = 1.0;
+    let isPlaying = true;
+    let simState = 'running'; // 'running' | 'crashed' | 'escaped'
+
+    const moonPos = new THREE.Vector3(R0, 0, 0);
+    const moonVel = new THREE.Vector3(0, 0, -V0);
+    let totalSweptAngle = 0;
+    let prevAngle = 0;
+    let elapsedTime = 0;
+
+    function accelAt(px, pz, gm) {
+      const r2 = px * px + pz * pz;
+      const r = Math.sqrt(r2);
+      if (r < 0.001 || gm <= 0) return { ax: 0, az: 0 };
+      const f = -gm / (r2 * r);
+      return { ax: px * f, az: pz * f };
+    }
+
+    function stepPhysicsRK4(dt) {
+      const gm = GM0 * gravityScale;
+      const x0 = moonPos.x, z0 = moonPos.z;
+      const vx0 = moonVel.x, vz0 = moonVel.z;
+
+      const a1 = accelAt(x0, z0, gm);
+      const k1x = vx0, k1z = vz0, k1vx = a1.ax, k1vz = a1.az;
+
+      const x2 = x0 + 0.5 * dt * k1x;
+      const z2 = z0 + 0.5 * dt * k1z;
+      const vx2 = vx0 + 0.5 * dt * k1vx;
+      const vz2 = vz0 + 0.5 * dt * k1vz;
+      const a2 = accelAt(x2, z2, gm);
+      const k2x = vx2, k2z = vz2, k2vx = a2.ax, k2vz = a2.az;
+
+      const x3 = x0 + 0.5 * dt * k2x;
+      const z3 = z0 + 0.5 * dt * k2z;
+      const vx3 = vx0 + 0.5 * dt * k2vx;
+      const vz3 = vz0 + 0.5 * dt * k2vz;
+      const a3 = accelAt(x3, z3, gm);
+      const k3x = vx3, k3z = vz3, k3vx = a3.ax, k3vz = a3.az;
+
+      const x4 = x0 + dt * k3x;
+      const z4 = z0 + dt * k3z;
+      const vx4 = vx0 + dt * k3vx;
+      const vz4 = vz0 + dt * k3vz;
+      const a4 = accelAt(x4, z4, gm);
+      const k4x = vx4, k4z = vz4, k4vx = a4.ax, k4vz = a4.az;
+
+      moonPos.x = x0 + (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+      moonPos.z = z0 + (dt / 6) * (k1z + 2 * k2z + 2 * k3z + k4z);
+      moonVel.x = vx0 + (dt / 6) * (k1vx + 2 * k2vx + 2 * k3vx + k4vx);
+      moonVel.z = vz0 + (dt / 6) * (k1vz + 2 * k2vz + 2 * k3vz + k4vz);
+    }
+
+    function resetOrbit(newGrav = gravityScale, newSpd = speedScale) {
+      gravityScale = newGrav;
+      speedScale = newSpd;
+      sliderGravity.value = gravityScale.toFixed(2);
+      sliderSpeed.value = speedScale.toFixed(2);
+      readoutGravity.textContent = `${gravityScale.toFixed(2)} ×`;
+      readoutSpeed.textContent = `${speedScale.toFixed(2)} ×`;
+
+      moonPos.set(R0, 0, 0);
+      moonVel.set(0, 0, -V0 * speedScale);
+      totalSweptAngle = 0;
+      prevAngle = Math.atan2(moonPos.z, moonPos.x);
+      simState = 'running';
+      impactTimer = 0;
+      impactRing.material.opacity = 0;
+      clearTrail();
+      pushTrailPoint(moonPos);
+
+      if (!isPlaying) {
+        isPlaying = true;
+        updatePlayButtonLabel();
+      }
+      updateVisualsFromPhysics(0);
+    }
+
+    function classifyOrbitStatus() {
+      if (simState === 'crashed') return 'crashed';
+      if (simState === 'escaped') return 'escaped';
+      if (gravityScale < 0.02) return 'noGravity';
+
+      const r = moonPos.length();
+      const v = moonVel.length();
+      const gm = GM0 * gravityScale;
+      const energy = 0.5 * v * v - gm / r;
+      if (energy >= -0.02) return 'escaping';
+
+      const h = moonPos.x * moonVel.z - moonPos.z * moonVel.x;
+      const disc = 1 + (2 * energy * h * h) / (gm * gm);
+      const ecc = Math.sqrt(Math.max(0, disc));
+      const periapsis = ((h * h) / gm) / (1 + ecc);
+
+      if (periapsis <= R_COLLIDE) return 'falling';
+      if (ecc < 0.14) return 'balanced';
+      return 'elliptical';
+    }
+
+    function updateHudStatus(statusKey) {
+      lastStatusKey = statusKey;
+      const t = I18N[currentLang];
+      const map = {
+        balanced: { text: t.statusBalanced, cls: '' },
+        elliptical: { text: t.statusElliptical, cls: 'state-elliptical' },
+        noGravity: { text: t.statusNoGravity, cls: 'state-escape' },
+        escaping: { text: t.statusEscaping, cls: 'state-escape' },
+        escaped: { text: t.statusEscaped, cls: 'state-escape' },
+        falling: { text: t.statusFalling, cls: 'state-danger' },
+        crashed: { text: t.statusCrashed, cls: 'state-danger' }
+      };
+      const entry = map[statusKey] || map.balanced;
+      hudStatusText.textContent = entry.text;
+      hudStatusBadge.className = 'hud-status-badge' + (entry.cls ? ' ' + entry.cls : '');
+    }
+
+    function updateVisualsFromPhysics(dt) {
+      moonGroup.position.copy(moonPos);
+      // Tidally locked feel: Moon faces Earth gently
+      moonMesh.rotation.y = Math.atan2(-moonPos.x, -moonPos.z);
+
+      const r = moonPos.length();
+      const v = moonVel.length();
+      const pullRatio = gravityScale <= 0.001 ? 0 : gravityScale * Math.pow(R0 / Math.max(r, R_COLLIDE), 2);
+
+      // Update Vectors & Gravity Beam
+      const showVec = toggleVectors.checked;
+      vectorsGroup.visible = showVec;
+      viewportLegend.style.opacity = showVec ? '1' : '0';
+
+      if (showVec) {
+        const inwardDir = new THREE.Vector3(-moonPos.x, 0, -moonPos.z);
+        const gravArrowLen = gravityScale <= 0.01 ? 0 : Math.min(4.2, 1.55 * Math.pow(pullRatio, 0.55));
+        const velArrowLen = simState === 'crashed' ? 0 : Math.min(4.2, 1.75 * (v / V0));
+
+        // Offset arrows slightly from Moon surface so they look crisp
+        const moonEdgeIn = inwardDir.clone().normalize().multiplyScalar(R_MOON * 0.95).add(moonPos);
+        updateArrow3D(gravityArrow, moonEdgeIn, inwardDir, gravArrowLen);
+        updateArrow3D(velocityArrow, moonPos, moonVel, velArrowLen);
+
+        // Gravity Tether Beam & Flowing Energy Beads
+        const hasGravity = gravityScale > 0.02 && simState !== 'escaped';
+        tetherLine.visible = hasGravity;
+        if (hasGravity) {
+          const linePos = tetherLineGeo.attributes.position;
+          linePos.setXYZ(0, 0, 0, 0);
+          linePos.setXYZ(1, moonPos.x, moonPos.y, moonPos.z);
+          linePos.needsUpdate = true;
+          tetherLineMat.opacity = Math.min(0.65, 0.18 + gravityScale * 0.25);
+        }
+
+        for (let i = 0; i < BEAD_COUNT; i++) {
+          const bead = gravityBeads[i];
+          bead.visible = hasGravity && r > R_EARTH + 0.6;
+          if (bead.visible) {
+            // Beads flow inward from Moon toward Earth!
+            const phase = ((elapsedTime * (0.45 + gravityScale * 0.35) + i / BEAD_COUNT) % 1);
+            const fracFromEarth = 1 - phase; // 1 = Moon, 0 = Earth
+            const minFrac = (R_EARTH + 0.15) / r;
+            const maxFrac = Math.max(minFrac, (r - R_MOON) / r);
+            const tPos = THREE.MathUtils.lerp(minFrac, maxFrac, fracFromEarth);
+            bead.position.set(moonPos.x * tPos, 0, moonPos.z * tPos);
+            const s = (0.65 + 0.45 * Math.sin(phase * Math.PI)) * Math.min(1.4, 0.65 + gravityScale * 0.4);
+            bead.scale.setScalar(s);
+          }
+        }
+      }
+
+      // Smoothly update Gravity Well funnel depth
+      gravityWellMesh.visible = toggleWell.checked;
+      const targetWellDepth = gravityScale;
+      if (Math.abs(displayedWellDepth - targetWellDepth) > 0.002) {
+        displayedWellDepth = THREE.MathUtils.lerp(displayedWellDepth, targetWellDepth, Math.min(1, dt * 8 + 0.05));
+        updateGravityWell(displayedWellDepth);
+      }
+
+      // Impact ring animation if crashed
+      if (simState === 'crashed') {
+        impactTimer += dt;
+        const pulse = (impactTimer * 1.4) % 1;
+        const dir = moonPos.clone().normalize();
+        impactRing.position.copy(dir.multiplyScalar(R_EARTH + 0.08));
+        impactRing.lookAt(dir.clone().multiplyScalar(10));
+        impactRing.scale.setScalar(0.8 + pulse * 2.2);
+        impactRing.material.opacity = (1 - pulse) * 0.85;
+      }
+
+      // Update Live Floating HUD Numbers
+      const distKm = Math.round((r / R0) * 384400);
+      const speedKmS = (v / V0) * 1.02;
+      hudValDist.textContent = `${distKm.toLocaleString()} km`;
+      hudValSpeed.textContent = `${speedKmS.toFixed(2)} km/s`;
+      hudValPull.textContent = `${pullRatio.toFixed(2)} ×`;
+      hudValOrbits.textContent = (Math.abs(totalSweptAngle) / (Math.PI * 2)).toFixed(1);
+
+      const statusKey = classifyOrbitStatus();
+      updateHudStatus(statusKey);
+    }
+
+    // =========================================================
+    // 11. CUSTOM VANILLA SPHERICAL CAMERA CONTROLS (NO ADDONS)
+    // =========================================================
+    const camState = {
+      theta: 0.62,
+      phi: 0.96,
+      radius: 17.5,
+      targetTheta: 0.62,
+      targetPhi: 0.96,
+      targetRadius: 17.5,
+      isDragging: false,
+      lastX: 0,
+      lastY: 0,
+      pinchDist: 0
+    };
+
+    function updateCameraTransform() {
+      camState.theta += (camState.targetTheta - camState.theta) * 0.12;
+      camState.phi += (camState.targetPhi - camState.phi) * 0.12;
+      camState.radius += (camState.targetRadius - camState.radius) * 0.12;
+
+      const sinPhi = Math.sin(camState.phi);
+      camera.position.set(
+        camState.radius * sinPhi * Math.sin(camState.theta),
+        camState.radius * Math.cos(camState.phi),
+        camState.radius * sinPhi * Math.cos(camState.theta)
+      );
+      camera.lookAt(0, -0.35, 0);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      camState.isDragging = true;
+      camState.lastX = e.clientX;
+      camState.lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!camState.isDragging) return;
+      const dx = e.clientX - camState.lastX;
+      const dy = e.clientY - camState.lastY;
+      camState.lastX = e.clientX;
+      camState.lastY = e.clientY;
+      camState.targetTheta -= dx * 0.0075;
+      camState.targetPhi = Math.max(0.22, Math.min(Math.PI - 0.35, camState.targetPhi - dy * 0.007));
+    });
+
+    const endDrag = (e) => {
+      camState.isDragging = false;
+      if (e && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camState.targetRadius = Math.max(7.2, Math.min(34, camState.targetRadius + e.deltaY * 0.012));
+    }, { passive: false });
+
+    // Pinch-to-zoom for touch screens
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        camState.isDragging = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        camState.pinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        if (camState.pinchDist > 0) {
+          const delta = camState.pinchDist - dist;
+          camState.targetRadius = Math.max(7.2, Math.min(34, camState.targetRadius + delta * 0.045));
+        }
+        camState.pinchDist = dist;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      camState.pinchDist = 0;
+    });
+
+    // =========================================================
+    // 12. UI EVENT LISTENERS & LANGUAGE SWITCHING
+    // =========================================================
+    function setActivePresetButton(name) {
+      presetButtons.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.preset === name);
+      });
+    }
+
+    function updatePlayButtonLabel() {
+      const t = I18N[currentLang];
+      btnPlayPause.firstChild.textContent = isPlaying ? '⏸ ' : '▶ ';
+      btnPlayTxt.textContent = isPlaying ? t.btnPause : t.btnPlay;
+    }
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.preset;
+        setActivePresetButton(p);
+        if (p === 'balanced') {
+          resetOrbit(1.0, 1.0);
+        } else if (p === 'nograv') {
+          resetOrbit(0.0, 1.0);
+        } else if (p === 'slow') {
+          resetOrbit(1.35, 0.4);
+        }
+      });
+    });
+
+    sliderGravity.addEventListener('input', () => {
+      gravityScale = parseFloat(sliderGravity.value);
+      readoutGravity.textContent = `${gravityScale.toFixed(2)} ×`;
+      setActivePresetButton('');
+      if (simState !== 'running') {
+        resetOrbit(gravityScale, speedScale);
+      }
+    });
+
+    sliderSpeed.addEventListener('input', () => {
+      speedScale = parseFloat(sliderSpeed.value);
+      readoutSpeed.textContent = `${speedScale.toFixed(2)} ×`;
+      setActivePresetButton('');
+
+      if (simState !== 'running') {
+        resetOrbit(gravityScale, speedScale);
+        return;
+      }
+      // Immediately scale live velocity vector so user sees real-time orbital response!
+      const curLen = moonVel.length();
+      if (curLen > 0.001) {
+        moonVel.setLength(V0 * speedScale);
+      } else {
+        const tangent = new THREE.Vector3(-moonPos.z, 0, moonPos.x).normalize();
+        moonVel.copy(tangent.multiplyScalar(V0 * speedScale));
+      }
+    });
+
+    btnPlayPause.addEventListener('click', () => {
+      if (simState !== 'running') {
+        resetOrbit(gravityScale, speedScale);
+        return;
+      }
+      isPlaying = !isPlaying;
+      updatePlayButtonLabel();
+    });
+
+    btnReset.addEventListener('click', () => {
+      setActivePresetButton('balanced');
+      resetOrbit(1.0, 1.0);
+    });
+
+    toggleVectors.addEventListener('change', () => updateVisualsFromPhysics(0));
+    toggleWell.addEventListener('change', () => updateVisualsFromPhysics(0));
+
+    function applyLanguage(lang) {
+      currentLang = I18N[lang] ? lang : 'zh';
+      const t = I18N[currentLang];
+
+      document.documentElement.lang = t.htmlLang;
+      document.title = t.pageTitle;
+
+      document.getElementById('brand-name').textContent = t.brandName;
+      document.getElementById('pill-topic').textContent = t.pillTopic;
+      document.getElementById('pill-age').textContent = t.pillAge;
+      document.getElementById('main-question').textContent = t.mainQuestion;
+      document.getElementById('main-subtitle').textContent = t.mainSubtitle;
+
+      document.getElementById('hud-lbl-dist').textContent = t.hudDist;
+      document.getElementById('hud-lbl-speed').textContent = t.hudSpeed;
+      document.getElementById('hud-lbl-pull').textContent = t.hudPull;
+      document.getElementById('hud-lbl-orbits').textContent = t.hudOrbits;
+
+      document.getElementById('legend-gravity').textContent = t.legendGravity;
+      document.getElementById('legend-velocity').textContent = t.legendVelocity;
+      document.getElementById('legend-tether').textContent = t.legendTether;
+      document.getElementById('drag-hint').textContent = t.dragHint;
+
+      document.getElementById('lbl-presets').textContent = t.lblPresets;
+      document.getElementById('preset-balanced-txt').textContent = t.presetBalanced;
+      document.getElementById('preset-nograv-txt').textContent = t.presetNograv;
+      document.getElementById('preset-slow-txt').textContent = t.presetSlow;
+      document.getElementById('btn-reset-txt').textContent = t.btnReset;
+      updatePlayButtonLabel();
+
+      document.getElementById('lbl-gravity').textContent = t.lblGravity;
+      document.getElementById('lbl-speed').textContent = t.lblSpeed;
+      document.getElementById('hint-grav-min').textContent = t.hintGravMin;
+      document.getElementById('hint-grav-mid').textContent = t.hintGravMid;
+      document.getElementById('hint-grav-max').textContent = t.hintGravMax;
+      document.getElementById('hint-spd-min').textContent = t.hintSpdMin;
+      document.getElementById('hint-spd-mid').textContent = t.hintSpdMid;
+      document.getElementById('hint-spd-max').textContent = t.hintSpdMax;
+
+      document.getElementById('lbl-toggle-vectors').textContent = t.lblToggleVectors;
+      document.getElementById('lbl-toggle-well').textContent = t.lblToggleWell;
+
+      document.getElementById('card1-title').textContent = t.card1Title;
+      document.getElementById('card1-body').textContent = t.card1Body;
+      document.getElementById('card2-title').textContent = t.card2Title;
+      document.getElementById('card2-body').innerHTML = t.card2Body;
+      document.getElementById('card3-title').textContent = t.card3Title;
+      document.getElementById('card3-body').innerHTML = t.card3Body;
+      document.getElementById('card4-title').textContent = t.card4Title;
+
+      document.getElementById('exp1-badge').textContent = t.exp1Badge;
+      document.getElementById('exp1-title').textContent = t.exp1Title;
+      document.getElementById('exp1-desc').textContent = t.exp1Desc;
+      document.getElementById('exp2-badge').textContent = t.exp2Badge;
+      document.getElementById('exp2-title').textContent = t.exp2Title;
+      document.getElementById('exp2-desc').textContent = t.exp2Desc;
+      document.getElementById('exp3-badge').textContent = t.exp3Badge;
+      document.getElementById('exp3-title').textContent = t.exp3Title;
+      document.getElementById('exp3-desc').textContent = t.exp3Desc;
+
+      document.getElementById('footer-home').textContent = t.footerHome;
+      document.getElementById('footer-copy').textContent = t.footerCopy;
+
+      langButtons.forEach((b) => b.classList.toggle('active', b.dataset.lang === currentLang));
+      updateHudStatus(lastStatusKey);
+    }
+
+    langButtons.forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    // =========================================================
+    // 13. RESIZE HANDLING & MAIN ANIMATION LOOP
+    // =========================================================
+    function handleResize() {
+      const w = Math.max(1, stageFrame.clientWidth);
+      const h = Math.max(1, stageFrame.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+
+    window.addEventListener('resize', handleResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(handleResize).observe(stageFrame);
+    }
+    handleResize();
+
+    // Initialize trail and visuals
+    pushTrailPoint(moonPos);
+    updateVisualsFromPhysics(0);
+
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.max(0, Math.min(0.08, (now - lastTime) / 1000));
+      lastTime = now;
+      elapsedTime += dt;
+
+      // Earth & cloud gentle spin + subtle star drift
+      earthMesh.rotation.y += dt * 0.22;
+      cloudMesh.rotation.y += dt * 0.28;
+      starField.rotation.y += dt * 0.008;
+
+      if (isPlaying && simState === 'running') {
+        const subSteps = 4;
+        const subDt = dt / subSteps;
+        for (let s = 0; s < subSteps; s++) {
+          stepPhysicsRK4(subDt);
+          const dist = moonPos.length();
+          if (dist <= R_COLLIDE) {
+            moonPos.setLength(R_COLLIDE);
+            moonVel.set(0, 0, 0);
+            simState = 'crashed';
+            break;
+          }
+          if (dist >= 25.5) {
+            simState = 'escaped';
+            break;
+          }
+        }
+
+        // Accumulate swept angle for orbit counter
+        const curAngle = Math.atan2(moonPos.z, moonPos.x);
+        let dAngle = curAngle - prevAngle;
+        if (dAngle > Math.PI) dAngle -= Math.PI * 2;
+        if (dAngle < -Math.PI) dAngle += Math.PI * 2;
+        totalSweptAngle += dAngle;
+        prevAngle = curAngle;
+
+        pushTrailPoint(moonPos);
+      }
+
+      updateVisualsFromPhysics(dt);
+      updateCameraTransform();
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
